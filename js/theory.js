@@ -980,10 +980,10 @@
       rel: (kpc) => `Outlines ${MAJOR_KEY_NAMES[kpc]} Mixolydian`,
     },
     dom7_blues: {
-      name: "Dom 7 Blues", family: "major", vampSuffix: "7", vampQuality: "7", preferFlats: false,
+      name: "Dom 7 Blues", family: "minor", vampSuffix: "7", vampQuality: "7", preferFlats: false,
       intervals: [[0, "R"], [3, "b3"], [4, "3"], [7, "5"], [10, "b7"]], added: [3],
-      desc: (n) => `Hybrid blues arpeggio (1 b3 3 5 b7) — Dominant 7 with the passing minor 3rd (${n(3)}) to hammer/slide straight into the Major 3rd (${n(4)}).`,
-      rel: () => "Classic blues b3 → 3 scoop built into Dom 7",
+      desc: (n) => `Hybrid blues arpeggio (1 b3 3 5 b7) — anchored to your Minor Pentatonic boxes with the Major 3rd (${n(4)}) right next to the passing b3 (${n(3)}).`,
+      rel: (kpc) => `Lives inside ${MAJOR_KEY_NAMES[kpc]} Minor Pentatonic boxes + Major 3rd`,
     },
     maj7: {
       name: "Major 7", family: "major", vampSuffix: "maj7", vampQuality: "maj7", preferFlats: false,
