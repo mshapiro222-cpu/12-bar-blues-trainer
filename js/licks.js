@@ -903,7 +903,7 @@
         const baseMidi = T.getFretMidi(nt.s, fret);
         const bendSemi = bendSemitonesForArt(nt.art);
         const targetPc = ((baseMidi + Math.round(bendSemi)) % 12 + 12) % 12;
-        const toneInfo = T.getChordToneInfo(barObj.chord, targetPc);
+        const toneInfo = T.getChordToneInfo(barObj.chord, targetPc) || T.getExtensionToneInfo(barObj.chord, targetPc);
 
         return {
           stringIndex: nt.s,
@@ -949,10 +949,18 @@
   }
 
   // Maps swung offbeats (.67) <-> straight offbeats (.5) when user toggles feel,
-  // while preserving true triplets (.33 + .67) and 16th-note subdivisions (.25).
+  // while preserving true triplets (.33 + .67) and licks containing 16th-note subdivisions (.25/.75).
   function getEffectiveEventBeat(evObj, allEvents, feel) {
     const base = Math.floor(evObj.beat + 0.0001);
     const frac = evObj.beat - base;
+    if (feel === "shuffle") {
+      // Never swing straight licks that contain 16th-note subdivisions anywhere in the lick
+      const hasSixteenths = allEvents.some((other) => {
+        const f = other.beat - Math.floor(other.beat + 0.0001);
+        return Math.abs(f - 0.25) < 0.04 || Math.abs(f - 0.75) < 0.04;
+      });
+      if (hasSixteenths) return evObj.beat;
+    }
     const hasInnerSubdiv = allEvents.some(
       (other) =>
         other.bar === evObj.bar &&

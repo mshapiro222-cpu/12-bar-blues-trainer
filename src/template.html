@@ -13,7 +13,7 @@
     <header class="topbar">
       <div class="brand">
         <div class="brand-title">Mike's 12-Bar Blues Chord-Tone Trainer</div>
-        <div class="brand-sub">v12 · 0–17 Frets · Universal Offline Single-File · TAB Layout (e → E)</div>
+        <div class="brand-sub">v13 · 0–17 Frets · Universal Offline Single-File · TAB Layout (e → E)</div>
       </div>
 
       <!-- TOUCH DEVICES ONLY: Collapse/expand controls + quick Play/Stop (hidden on mouse desktop) -->
@@ -26,20 +26,31 @@
         </button>
       </div>
 
-      <nav class="mode-tabs" role="tablist" aria-label="Trainer modes">
-        <button id="tabJam" class="mode-tab active" type="button" role="tab" aria-selected="true">
-          12-Bar Jam &amp; Target
-        </button>
-        <button id="tabDrill" class="mode-tab" type="button" role="tab" aria-selected="false">
-          Drills
-        </button>
-        <button id="tabLicks" class="mode-tab" type="button" role="tab" aria-selected="false">
-          Blues Phrasing
-        </button>
-        <button id="tabScales" class="mode-tab" type="button" role="tab" aria-selected="false">
-          Scales &amp; Arpeggios
-        </button>
-      </nav>
+      <div class="topbar-right">
+        <div id="desktopFocusWrap" class="desktop-focus-wrap">
+          <button id="desktopQuickPlayBtn" type="button" class="btn btn-primary desktop-quick-play hidden">
+            ▶ Play
+          </button>
+          <button id="focusViewBtn" type="button" class="focus-view-btn" aria-pressed="false" title="Collapse top controls for a clean 3-foot playing view (F)">
+            Focus (F)
+          </button>
+        </div>
+
+        <nav class="mode-tabs" role="tablist" aria-label="Trainer modes">
+          <button id="tabJam" class="mode-tab active" type="button" role="tab" aria-selected="true">
+            12-Bar Jam &amp; Target
+          </button>
+          <button id="tabDrill" class="mode-tab" type="button" role="tab" aria-selected="false">
+            Drills
+          </button>
+          <button id="tabLicks" class="mode-tab" type="button" role="tab" aria-selected="false">
+            Blues Phrasing
+          </button>
+          <button id="tabScales" class="mode-tab" type="button" role="tab" aria-selected="false">
+            Scales &amp; Arpeggios
+          </button>
+        </nav>
+      </div>
     </header>
 
     <!-- TAB 1: MAIN JAM CONTROLS -->
@@ -195,7 +206,7 @@
     <section id="drillNavSection" class="panel drill-nav-panel hidden">
       <div id="drillSwitcher" class="drill-switcher" role="tablist" aria-label="Drill types">
         <button type="button" class="drill-pill" data-drill="onenote">
-          One Note (All 6) <span class="pill-tag">Metronome</span>
+          One Note <span class="pill-tag">Strings</span>
         </button>
         <button type="button" class="drill-pill" data-drill="shapes">
           Interval Shapes <span class="pill-tag">Guitar</span>
@@ -203,10 +214,10 @@
         <button type="button" class="drill-pill" data-drill="findear">
           Find by Ear <span class="pill-tag">Guitar</span>
         </button>
-        <button type="button" class="drill-pill active" data-drill="earquiz">
+        <button type="button" class="drill-pill" data-drill="earquiz">
           Interval Ear Quiz <span class="pill-tag">Quiz</span>
         </button>
-        <button type="button" class="drill-pill" data-drill="chordtone">
+        <button type="button" class="drill-pill active" data-drill="chordtone">
           Chord-Tone Quiz <span class="pill-tag">Harmony</span>
         </button>
       </div>
@@ -214,7 +225,7 @@
 
     <!-- TAB 2: COLLAPSIBLE DRILL SETTINGS PANEL -->
     <section id="drillControls" class="panel controls-panel hidden">
-      <!-- 1. One Note (All 6) Settings -->
+      <!-- 1. One Note Settings -->
       <div id="cfg-onenote" class="control-row hidden">
         <div class="control-group">
           <span class="label">Order</span>
@@ -236,9 +247,16 @@
           <div id="onSingleSeg" class="segmented note-pick-seg"></div>
         </div>
         <div class="control-group">
+          <span class="label">Strings</span>
+          <div id="onStrSetSeg" class="segmented">
+            <button type="button" class="seg-btn active" data-val="all6">All 6</button>
+            <button type="button" class="seg-btn" data-val="dgb">D–G–B</button>
+          </div>
+        </div>
+        <div class="control-group">
           <span class="label">Direction</span>
           <div id="onDirSeg" class="segmented">
-            <button type="button" class="seg-btn active" data-val="up">Up (E→e)</button>
+            <button type="button" class="seg-btn active" data-val="up">Up</button>
             <button type="button" class="seg-btn" data-val="updown">Up &amp; Back</button>
           </div>
         </div>
@@ -250,9 +268,32 @@
             <button type="button" class="seg-btn" data-val="hidden">Hidden</button>
           </div>
         </div>
-        <div class="control-group compact-slider">
-          <label class="label" for="onBpmSlider">Tempo: <strong id="onBpmVal">50</strong> BPM</label>
-          <input id="onBpmSlider" type="range" min="35" max="100" step="5" value="50" />
+        <div class="control-group">
+          <span class="label">Speed</span>
+          <div id="onSpeedSeg" class="segmented">
+            <button type="button" class="seg-btn" data-val="7">Very Slow (7s)</button>
+            <button type="button" class="seg-btn active" data-val="5">Slow (5s)</button>
+            <button type="button" class="seg-btn" data-val="3">Fast (3s)</button>
+            <button type="button" class="seg-btn" data-val="1">Very Fast (1s)</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <span class="label">Mode</span>
+          <div id="onModeSeg" class="segmented">
+            <button type="button" class="seg-btn active" data-val="auto">Auto</button>
+            <button type="button" class="seg-btn" data-val="manual">Manual</button>
+          </div>
+        </div>
+        <div id="onPauseWrap" class="control-group">
+          <label class="label" for="onPauseSelect">Note Pause</label>
+          <select id="onPauseSelect" class="root-select" aria-label="Pause between notes">
+            <option value="0">Off (0s)</option>
+            <option value="3">3s</option>
+            <option value="5">5s</option>
+            <option value="10" selected>10s</option>
+            <option value="15">15s</option>
+            <option value="20">20s</option>
+          </select>
         </div>
         <div class="control-group">
           <span class="label">Ear Check</span>
@@ -276,9 +317,21 @@
             <button type="button" class="seg-btn" data-val="eadg">E – A – D – G</button>
           </div>
         </div>
-        <div class="control-group bpm-group">
-          <label class="label" for="shSecSlider">Think Time: <strong id="shSecVal">10.0</strong>s</label>
-          <input id="shSecSlider" type="range" min="2" max="15" step="0.5" value="10" />
+        <div class="control-group">
+          <span class="label">Mode</span>
+          <div id="shModeSeg" class="segmented">
+            <button type="button" class="seg-btn active" data-val="auto">Auto</button>
+            <button type="button" class="seg-btn" data-val="manual">Manual</button>
+          </div>
+        </div>
+        <div id="shPaceWrap" class="control-group">
+          <span class="label">Think Time</span>
+          <div id="shPaceSeg" class="segmented">
+            <button type="button" class="seg-btn" data-val="30">30s</button>
+            <button type="button" class="seg-btn" data-val="20">20s</button>
+            <button type="button" class="seg-btn" data-val="15">15s</button>
+            <button type="button" class="seg-btn active" data-val="10">10s</button>
+          </div>
         </div>
       </div>
 
@@ -291,18 +344,43 @@
             <button type="button" class="seg-btn" data-val="all12">All 12</button>
           </div>
         </div>
-        <div class="control-group bpm-group">
-          <label class="label" for="feSecSlider">Think Time: <strong id="feSecVal">10.0</strong>s</label>
-          <input id="feSecSlider" type="range" min="2" max="15" step="0.5" value="10" />
+        <div class="control-group">
+          <span class="label">Mode</span>
+          <div id="feModeSeg" class="segmented">
+            <button type="button" class="seg-btn active" data-val="auto">Auto</button>
+            <button type="button" class="seg-btn" data-val="manual">Manual</button>
+          </div>
+        </div>
+        <div id="fePaceWrap" class="control-group">
+          <span class="label">Think Time</span>
+          <div id="fePaceSeg" class="segmented">
+            <button type="button" class="seg-btn" data-val="30">30s</button>
+            <button type="button" class="seg-btn" data-val="20">20s</button>
+            <button type="button" class="seg-btn" data-val="15">15s</button>
+            <button type="button" class="seg-btn active" data-val="10">10s</button>
+          </div>
         </div>
         <div class="control-group">
           <span class="label">While Hunting</span>
-          <label class="toggle-chip"><input id="feAutoRepeat" type="checkbox" checked /><span>Auto-Repeat Tone (2.5s)</span></label>
+          <label class="toggle-chip"><input id="feAutoRepeat" type="checkbox" checked /><span>Auto-Repeat (2.5s)</span></label>
+        </div>
+        <div class="control-group">
+          <span class="label">String Hint</span>
+          <div class="pos-inline">
+            <label class="toggle-chip" title="Highlight one target string in yellow while hunting (all octave positions still reveal at the end)">
+              <input id="feStringHint" type="checkbox" />
+              <span>Yellow String</span>
+            </label>
+            <div id="feHintBiasSeg" class="segmented chip-disabled">
+              <button type="button" class="seg-btn active" data-val="dgb">Prefer D–G–B</button>
+              <button type="button" class="seg-btn" data-val="random">Pure Random</button>
+            </div>
+          </div>
         </div>
       </div>
 
       <!-- 4. Interval Ear Quiz Settings (1 clean desktop row) -->
-      <div id="cfg-earquiz" class="control-row eq-settings-row">
+      <div id="cfg-earquiz" class="control-row eq-settings-row hidden">
         <div class="control-group">
           <span class="label">Level</span>
           <div id="eqLevelSeg" class="segmented">
@@ -361,7 +439,7 @@
       </div>
 
       <!-- 5. Chord-Tone Ear Quiz Settings (Degree heard over sustained I7 / i7 chord) -->
-      <div id="cfg-chordtone" class="control-row eq-settings-row hidden">
+      <div id="cfg-chordtone" class="control-row eq-settings-row">
         <div class="control-group">
           <span class="label">Chord</span>
           <div id="ctChordSeg" class="segmented">
@@ -435,9 +513,10 @@
           </div>
           <div class="stage-actions">
             <div id="shTimer" class="timer-pill">10.0s</div>
+            <button id="shReplayBtn" type="button" class="btn btn-ghost" title="Replay root pitch (Space)">♪ Replay Root</button>
             <button id="shStartBtn" type="button" class="btn btn-primary">▶ Start</button>
-            <button id="shNextBtn" type="button" class="btn btn-ghost">Next</button>
-            <button id="shRevealBtn" type="button" class="btn btn-accent">Reveal &amp; Hear</button>
+            <button id="shNextBtn" type="button" class="btn btn-ghost" title="Next prompt (N or Enter)">Next →</button>
+            <button id="shRevealBtn" type="button" class="btn btn-accent" title="Reveal shapes &amp; hear interval (R)">Reveal &amp; Hear</button>
           </div>
         </div>
       </div>
@@ -453,16 +532,16 @@
           </div>
           <div class="stage-actions">
             <div id="feTimer" class="timer-pill">10.0s</div>
-            <button id="feReplayBtn" type="button" class="btn btn-ghost">♪ Replay</button>
+            <button id="feReplayBtn" type="button" class="btn btn-ghost" title="Replay pitch (Space)">♪ Replay</button>
             <button id="feStartBtn" type="button" class="btn btn-primary">▶ Start</button>
-            <button id="feNextBtn" type="button" class="btn btn-ghost">Next Tone</button>
-            <button id="feRevealBtn" type="button" class="btn btn-accent">Reveal</button>
+            <button id="feNextBtn" type="button" class="btn btn-ghost" title="Next tone (N or Enter)">Next Tone →</button>
+            <button id="feRevealBtn" type="button" class="btn btn-accent" title="Reveal exact octave spots (R)">Reveal</button>
           </div>
         </div>
       </div>
 
       <!-- STAGE 4: Interval Ear Quiz (Mobile-Portrait-First) -->
-      <div id="stage-earquiz" class="drill-stage-inner">
+      <div id="stage-earquiz" class="drill-stage-inner hidden">
         <div class="quiz-header-row">
           <div class="score-box">
             <span>Score:</span>
@@ -485,7 +564,7 @@
       </div>
 
       <!-- STAGE 5: Chord-Tone Ear Quiz (Hear a degree over I7 / i7 harmony) -->
-      <div id="stage-chordtone" class="drill-stage-inner hidden">
+      <div id="stage-chordtone" class="drill-stage-inner">
         <div class="quiz-header-row">
           <div class="score-box">
             <span>Score:</span>

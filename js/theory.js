@@ -152,9 +152,37 @@
     const chord = barObj.chord;
     const nextChord = nextBarObj ? nextBarObj.chord : chord;
     const walkType = chord.bassWalk || "dom";
-    const thirdStep = walkType === "dom" ? 4 : 3;
-    const fifthStep = walkType === "halfdim" ? 6 : 7;
-    const steadyFourthStep = walkType === "dom" ? 9 : 10;
+    let thirdStep = 4;
+    let fifthStep = 7;
+    let steadyFourthStep = 9;
+    let straightBeat4Step = 10;
+    let thirdRole = "3";
+    let fifthRole = "5";
+    let fourthRole = "6";
+    let straightBeat4Role = "b7";
+
+    if (walkType === "maj") {
+      thirdStep = 4; fifthStep = 7; steadyFourthStep = 9; straightBeat4Step = 9;
+      thirdRole = "3"; fifthRole = "5"; fourthRole = "6"; straightBeat4Role = "6";
+    } else if (walkType === "sus4") {
+      thirdStep = 5; fifthStep = 7; steadyFourthStep = 5; straightBeat4Step = 5;
+      thirdRole = "4"; fifthRole = "5"; fourthRole = "4"; straightBeat4Role = "4";
+    } else if (walkType === "aug") {
+      thirdStep = 4; fifthStep = 8; steadyFourthStep = 12; straightBeat4Step = 4;
+      thirdRole = "3"; fifthRole = "#5"; fourthRole = "R"; straightBeat4Role = "3";
+    } else if (walkType === "min") {
+      thirdStep = 3; fifthStep = 7; steadyFourthStep = 10; straightBeat4Step = 3;
+      thirdRole = "b3"; fifthRole = "5"; fourthRole = "b7"; straightBeat4Role = "b3";
+    } else if (walkType === "min_triad") {
+      thirdStep = 3; fifthStep = 7; steadyFourthStep = 12; straightBeat4Step = 3;
+      thirdRole = "b3"; fifthRole = "5"; fourthRole = "R"; straightBeat4Role = "b3";
+    } else if (walkType === "halfdim") {
+      thirdStep = 3; fifthStep = 6; steadyFourthStep = 10; straightBeat4Step = 3;
+      thirdRole = "b3"; fifthRole = "b5"; fourthRole = "b7"; straightBeat4Role = "b3";
+    } else if (walkType === "dim") {
+      thirdStep = 3; fifthStep = 6; steadyFourthStep = 9; straightBeat4Step = 9;
+      thirdRole = "b3"; fifthRole = "b5"; fourthRole = "bb7"; straightBeat4Role = "bb7";
+    }
 
     const rootSpot = pickBassRootSpot(chord.rootPc, keyName, bassPosMode);
     const nextRootSpot = pickBassRootSpot(nextChord.rootPc, keyName, bassPosMode);
@@ -168,7 +196,7 @@
     const approachTargetMidi = Math.max(28, nextRootSpot.midi + approachDir);
 
     function noteNameForPc(pc, role) {
-      const found = chord.tones.find((t) => t.pc === normPc(pc));
+      const found = chord.tones ? chord.tones.find((t) => t.pc === normPc(pc)) : null;
       if (found && role !== "app") return found.note;
       return pcToName(pc, keyCfg.preferFlats);
     }
@@ -177,7 +205,7 @@
       const spot = pickBassNoteSpot(targetMidi, keyName, bassPosMode, anchor || rootSpot);
       const pc = normPc(spot.midi);
       const note = noteNameForPc(pc, role);
-      const nextNote = nextChord.tones[0] ? nextChord.tones[0].note : pcToName(nextChord.rootPc, keyCfg.preferFlats);
+      const nextNote = nextChord.tones && nextChord.tones[0] ? nextChord.tones[0].note : pcToName(nextChord.rootPc, keyCfg.preferFlats);
       const desc = isApproach ? `${note} (→${nextNote})` : `${note} (${role})`;
       return {
         beatLabel,
@@ -192,27 +220,29 @@
       };
     }
 
+    function fixApproachStep(step) {
+      if (chordChanges && step.pc !== approachPc) {
+        const fixed = pickBassNoteSpot(28 + ((approachPc - 4 + 12) % 12), keyName, bassPosMode, nextRootSpot);
+        step.stringIndex = fixed.stringIndex;
+        step.fret = fixed.fret;
+        step.midi = fixed.midi;
+        step.pc = approachPc;
+        step.note = pcToName(approachPc, keyCfg.preferFlats);
+        const nextNote = nextChord.tones && nextChord.tones[0] ? nextChord.tones[0].note : pcToName(nextChord.rootPc, keyCfg.preferFlats);
+        step.desc = `${step.note} (→${nextNote})`;
+      }
+      return step;
+    }
+
     const rMidi = rootSpot.midi;
-    const thirdRole = walkType === "dom" ? "3" : "b3";
-    const fifthRole = walkType === "halfdim" ? "b5" : "5";
-    const fourthRole = walkType === "dom" ? "6" : "b7";
 
     if (feel === "shuffle") {
       const s0 = makeStep("1", rMidi, "R", false, rootSpot);
       const s1 = makeStep("2", rMidi + thirdStep, thirdRole, false, rootSpot);
       const s2 = makeStep("3", rMidi + fifthStep, fifthRole, false, s1);
       const s3 = chordChanges
-        ? makeStep("4", approachTargetMidi, "app", true, nextRootSpot)
+        ? fixApproachStep(makeStep("4", approachTargetMidi, "app", true, nextRootSpot))
         : makeStep("4", rMidi + steadyFourthStep, fourthRole, false, s2);
-      // Guarantee approach pitch class matches audio.js exactly
-      if (chordChanges && s3.pc !== approachPc) {
-        const fixed = pickBassNoteSpot(28 + ((approachPc - 4 + 12) % 12), keyName, bassPosMode, nextRootSpot);
-        s3.stringIndex = fixed.stringIndex;
-        s3.fret = fixed.fret;
-        s3.midi = fixed.midi;
-        s3.pc = approachPc;
-        s3.note = pcToName(approachPc, keyCfg.preferFlats);
-      }
       return { chordName: chord.name, steps: [s0, s1, s2, s3] };
     } else {
       // Straight-8th pocket (6 hits: 1, &2, 3, &3, 4, &4)
@@ -220,11 +250,9 @@
       const s1 = makeStep("2&", rMidi, "R", false, rootSpot);
       const s2 = makeStep("3", rMidi + fifthStep, fifthRole, false, rootSpot);
       const s3 = makeStep("3&", rMidi, "R", false, rootSpot);
-      const b4Offset = walkType === "dom" ? 10 : thirdStep;
-      const b4Role = walkType === "dom" ? "b7" : thirdRole;
-      const s4 = makeStep("4", rMidi + b4Offset, b4Role, false, s2);
+      const s4 = makeStep("4", rMidi + straightBeat4Step, straightBeat4Role, false, s2);
       const s5 = chordChanges
-        ? makeStep("4&", approachTargetMidi, "app", true, nextRootSpot)
+        ? fixApproachStep(makeStep("4&", approachTargetMidi, "app", true, nextRootSpot))
         : makeStep("4&", rMidi + fifthStep, fifthRole, false, s4);
       return { chordName: chord.name, steps: [s0, s1, s2, s3, s4, s5] };
     }
@@ -1210,6 +1238,58 @@
     Eb: { midi: 51, stringIndex: 5, fret: 11, name: "Eb" },
   };
 
+  // v13: Key-signature-accurate sharp/flat spelling for Tab 4 Scales & Arpeggios across all 12 keys
+  function shouldUseFlatsForScaleOrArp(keyName, itemId, item) {
+    const k = ALL_12_KEYS[keyName];
+    if (k && k.flats) return true; // Bb, Db, Eb, F, Ab
+    if (keyName === "F#" || keyName === "B") return false;
+    if (keyName === "C") {
+      return !new Set(["ionian", "lydian", "major_pent", "maj_triad", "sus4", "aug_triad", "maj7", "maj9"]).has(itemId);
+    }
+    if (keyName === "G") {
+      return item.family === "minor" || itemId === "major_blues";
+    }
+    if (keyName === "D") {
+      return item.family === "minor" && itemId !== "dom7_blues";
+    }
+    if (keyName === "A") {
+      return new Set(["blues", "phrygian", "locrian", "dim_triad", "m7b5", "dim7"]).has(itemId);
+    }
+    if (keyName === "E") {
+      return new Set(["blues", "locrian", "dim_triad", "m7b5", "dim7"]).has(itemId);
+    }
+    return Boolean(item.preferFlats);
+  }
+
+  // v13: Register-normalized Chord-Tone Ear Quiz chord builder across all 12 keys:
+  // - Bass root always sits warmly in D2..Db3 (MIDI 38..49, no muddy C2 rumble or octave cliffs)
+  // - 4-note Rhodes voicing always folds cleanly into Eb3..D4 (MIDI 51..62)
+  // - Target guitar pitch always sits in E4..Eb5 (MIDI 64..75, guaranteed >= 2 semitones above chord top)
+  function buildChordToneQuizChord(rootName, chordType) {
+    const pc = DRILL_NOTE_PC[rootName] !== undefined ? DRILL_NOTE_PC[rootName] : 9;
+    const isMin = chordType === "min7";
+    const bassRoot = 38 + ((pc - 2 + 12) % 12); // D2 (38) .. Db3 (49)
+    const offsets = isMin ? [0, 3, 7, 10] : [0, 4, 7, 10];
+    const voicing = offsets
+      .map((semi) => {
+        const tonePc = (pc + semi) % 12;
+        return 51 + ((tonePc - 3 + 12) % 12); // Eb3 (51) .. D4 (62)
+      })
+      .sort((a, b) => a - b);
+    return {
+      name: `${rootName}${isMin ? "m7" : "7"}`,
+      rootPc: pc,
+      quality: isMin ? "m7" : "7",
+      bassRoot,
+      voicing,
+    };
+  }
+
+  function chordToneQuizTargetMidi(rootPc, semi) {
+    const targetPc = normPc(rootPc + semi);
+    return 64 + ((targetPc - 4 + 12) % 12); // E4 (64) .. Eb5 (75), strictly >= 2 semitones above chord top (62)
+  }
+
   // Tab 2.5 Chord-Tone Ear Quiz (degree heard over sustained I7 or i7 chord)
   const CT_DEGREES = {
     0:  { semi: 0,  sym: "R",   name: "Root",         resDom: [0],         resMin: [0] },
@@ -1220,7 +1300,7 @@
     6:  { semi: 6,  sym: "b5",  name: "Blue Note b5", resDom: [6, 7, 0],   resMin: [6, 5, 3, 0] },
     7:  { semi: 7,  sym: "5",   name: "Perfect 5th",  resDom: [7, 0],      resMin: [7, 0] },
     9:  { semi: 9,  sym: "6",   name: "6th / 13th",   resDom: [9, 7, 0],   resMin: [9, 7, 0] },
-    10: { semi: 10, sym: "b7",  name: "Minor 7th",    resDom: [10, 0],     resMin: [10, 0] },
+    10: { semi: 10, sym: "b7",  name: "Minor 7th",    resDom: [10, 12],    resMin: [10, 12] },
   };
   const CT_POOLS = {
     dom7: {
@@ -1271,5 +1351,8 @@
     buildBarBassPlan,
     computeBoxInstances,
     buildVampBarObj,
+    shouldUseFlatsForScaleOrArp,
+    buildChordToneQuizChord,
+    chordToneQuizTargetMidi,
   };
 })();

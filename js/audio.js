@@ -52,6 +52,7 @@
       this.droneNodes = null;
       this.activeDrillVoices = [];
       this.activeQuizChordBuses = [];
+      this.ksCache = new Map();
       this.onBeatVisual = null;
       this.onBassNoteVisual = null; // callback({ barObj, nextBarObj, feel, stepIndex })
     }
@@ -281,19 +282,32 @@
       this.timerId = window.setInterval(() => this._scheduler(), 25);
     }
 
-    // v12: Sample-accurate Web Audio lookahead metronome for Tab 2 One Note drill
-    startMetronome({ bpm, onScheduleBeat }) {
+    // v12/v13: Sample-accurate Web Audio lookahead metronome supporting exact second steps & variable pauses
+    startMetronome({ intervalSec, bpm, onScheduleBeat }) {
       this.ensureContext();
       if (this.isPlaying) this.stop();
       this._initTransportBuses();
       this.playbackKind = "metronome";
-      this.bpm = bpm || 50;
+      this.bpm = bpm || (intervalSec ? 60.0 / intervalSec : 50);
       this.countInRemaining = 0;
-      this.metronomeConfig = { onScheduleBeat };
+      this.metronomeConfig = {
+        intervalSec: intervalSec || 60.0 / this.bpm,
+        onScheduleBeat,
+      };
       this.isPlaying = true;
       this.nextBeatTime = this.ctx.currentTime + 0.04;
       this._scheduler();
       this.timerId = window.setInterval(() => this._scheduler(), 25);
+    }
+
+    setMetronomeIntervalSec(sec) {
+      if (!this.metronomeConfig) return;
+      this.metronomeConfig.intervalSec = sec;
+      this.bpm = 60.0 / sec;
+      // If switching from a very slow step (e.g. 7s) to a faster one (1s), pull nextBeatTime closer
+      if (this.ctx && this.nextBeatTime > this.ctx.currentTime + sec + 0.08) {
+        this.nextBeatTime = this.ctx.currentTime + Math.min(sec, 0.25);
+      }
     }
 
     updateVampBar(barObj) {
@@ -448,10 +462,19 @@
           this.nextBeatTime += 60.0 / this.bpm;
         } else if (this.playbackKind === "metronome" && this.metronomeConfig) {
           const beatTime = this.nextBeatTime;
-          this.nextBeatTime += 60.0 / this.bpm;
+          let stepSec = this.metronomeConfig.intervalSec || 60.0 / this.bpm;
           if (this.metronomeConfig.onScheduleBeat) {
-            this.metronomeConfig.onScheduleBeat(beatTime);
+            const customStep = this.metronomeConfig.onScheduleBeat(beatTime);
+            if (customStep === null) {
+              // Callback signaled end of finite pass (e.g. One Note Manual mode)
+              this.nextBeatTime = Infinity;
+              break;
+            }
+            if (typeof customStep === "number" && customStep > 0) {
+              stepSec = customStep;
+            }
           }
+          this.nextBeatTime += stepSec;
         } else if (this.playbackKind === "lick" && this.lickConfig) {
           if (this.lickConfig.finishedScheduling) break;
           this._scheduleLickBeat(this.currentBar, this.currentBeat, this.nextBeatTime);
@@ -840,18 +863,19 @@
       this._playStickClick(time, Boolean(accent), this.transportLeadBus || this.masterGain);
     }
 
-    // v11/v12: Karplus-Strong physical-modeled clean plucked guitar (sample-accurate start time)
-    playDrillNoteAt(midi, startTime, durationSec, gainScale) {
-      this.ensureContext();
+    // v11/v12/v13: Karplus-Strong physical-modeled clean plucked guitar with PCM buffer cache
+    _getKsBuffer(midi, dur) {
       const sr = this.ctx.sampleRate;
-      const t = Math.max(this.ctx.currentTime + 0.004, startTime);
-      const dur = Math.max(0.24, durationSec || 0.95);
-      const scale = gainScale !== undefined ? gainScale : 1.0;
+      const durBucket = Math.round(dur * 10) / 10;
+      const cacheKey = `${midi}:${durBucket}`;
+      if (this.ksCache.has(cacheKey)) {
+        return this.ksCache.get(cacheKey);
+      }
       const fr = GCT.Theory.midiToFreq(midi);
       const bright = 0.56;
       const period = sr / fr - (1 - bright); // compensate 1-sample lowpass phase delay for exact pitch
       const N = Math.max(2, Math.floor(period));
-      const len = Math.floor(sr * (dur + 0.15));
+      const len = Math.floor(sr * (durBucket + 0.15));
       const buf = this.ctx.createBuffer(1, len, sr);
       const d = buf.getChannelData(0);
 
@@ -879,6 +903,21 @@
         const s1 = i1 >= 0 && i1 + 1 < len ? d[i1] + frac1 * (d[i1 + 1] - d[i1]) : 0;
         d[i] = decay * (bright * s0 + (1 - bright) * s1);
       }
+
+      if (this.ksCache.size >= 160) {
+        const firstKey = this.ksCache.keys().next().value;
+        this.ksCache.delete(firstKey);
+      }
+      this.ksCache.set(cacheKey, buf);
+      return buf;
+    }
+
+    playDrillNoteAt(midi, startTime, durationSec, gainScale) {
+      this.ensureContext();
+      const t = Math.max(this.ctx.currentTime + 0.004, startTime);
+      const dur = Math.max(0.24, durationSec || 0.95);
+      const scale = gainScale !== undefined ? gainScale : 1.0;
+      const buf = this._getKsBuffer(midi, dur);
 
       const src = this.ctx.createBufferSource();
       src.buffer = buf;
@@ -1061,18 +1100,29 @@
         }
       }
 
-      // Delayed subtle vocal vibrato LFO on held notes
+      // Delayed subtle vocal vibrato LFO on held notes (modulates both oscillators to prevent beating)
       if (o.vibrato && dur >= 0.4) {
         const lfo = this.ctx.createOscillator();
         const lfoGain = this.ctx.createGain();
         lfo.type = "sine";
         lfo.frequency.setValueAtTime(5.3, now);
         const depthHz = baseFreq * 0.0085;
+        const rampEnd = now + Math.min(0.35, dur * 0.45);
         lfoGain.gain.setValueAtTime(0.0001, now);
         lfoGain.gain.setValueAtTime(0.0001, now + 0.15);
-        lfoGain.gain.linearRampToValueAtTime(depthHz, now + Math.min(0.35, dur * 0.45));
+        lfoGain.gain.linearRampToValueAtTime(depthHz, rampEnd);
         lfo.connect(lfoGain);
         lfoGain.connect(osc1.frequency);
+        if (harmonicMult === 1) {
+          lfoGain.connect(osc2.frequency);
+        } else {
+          const lfoGain2 = this.ctx.createGain();
+          lfoGain2.gain.setValueAtTime(0.0001, now);
+          lfoGain2.gain.setValueAtTime(0.0001, now + 0.15);
+          lfoGain2.gain.linearRampToValueAtTime(depthHz * harmonicMult, rampEnd);
+          lfo.connect(lfoGain2);
+          lfoGain2.connect(osc2.frequency);
+        }
         lfo.start(now);
         lfo.stop(now + dur + 0.14);
       }

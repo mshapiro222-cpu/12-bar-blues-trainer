@@ -13,6 +13,10 @@
     bb7: { fill: "#38bdf8", text: "#041b29" },
     "5": { fill: "#a78bfa", text: "#180f2e" },
     b5: { fill: "#a78bfa", text: "#180f2e" },
+    "9": { fill: "#e879f9", text: "#230728" },
+    "13": { fill: "#e879f9", text: "#230728" },
+    "#9": { fill: "#e879f9", text: "#230728" },
+    b9: { fill: "#e879f9", text: "#230728" },
     added: { fill: "#f472b6", text: "#260516" },
     other: { fill: "#cbd5e1", text: "#0f172a" },
     pass: { fill: "#e2e8f0", text: "#0f172a" },
@@ -558,7 +562,7 @@
                   el("circle", {
                     cx: x,
                     cy: y,
-                    r: 11.5,
+                    r: 12.5,
                     fill: "rgba(16, 185, 129, 0.10)",
                     stroke: "#10b981",
                     "stroke-width": 1.8,
@@ -571,9 +575,9 @@
                     "text",
                     {
                       x,
-                      y: y + 4.1,
+                      y: y + 4.4,
                       fill: "#34d399",
-                      "font-size": text.length > 2 ? 10 : 11.5,
+                      "font-size": text.length > 2 ? 11 : 12.5,
                       "font-weight": 700,
                       "font-family": "Segoe UI, system-ui, sans-serif",
                       "text-anchor": "middle",
@@ -583,11 +587,11 @@
                   )
                 );
               } else {
-                let radius = 13.5;
+                let radius = 14.5;
                 if (isFifth) {
-                  radius = 11;
+                  radius = 12;
                 } else if (focus === "blues" && isThird && thirdStyle === "solid-sm") {
-                  radius = 11;
+                  radius = 12;
                 }
                 const opacity = inFocusArea ? 1 : 0.13;
 
@@ -606,9 +610,9 @@
                     "text",
                     {
                       x,
-                      y: y + 4.2,
+                      y: y + 4.5,
                       fill: style.text,
-                      "font-size": text.length > 2 ? 10 : 11.5,
+                      "font-size": text.length > 2 ? 11 : 12.5,
                       "font-weight": 800,
                       "font-family": "Segoe UI, system-ui, sans-serif",
                       "text-anchor": "middle",
@@ -627,7 +631,7 @@
                 el("circle", {
                   cx: x,
                   cy: y,
-                  r: 10.5,
+                  r: 11.5,
                   fill: EXT_COLOR.fill,
                   opacity: extOp,
                 })
@@ -637,9 +641,9 @@
                   "text",
                   {
                     x,
-                    y: y + 3.8,
+                    y: y + 4.1,
                     fill: EXT_COLOR.text,
-                    "font-size": extText.length > 2 ? 9.5 : 10.5,
+                    "font-size": extText.length > 2 ? 10.5 : 11.5,
                     "font-weight": 800,
                     "font-family": "Segoe UI, system-ui, sans-serif",
                     "text-anchor": "middle",
@@ -671,13 +675,13 @@
           if (m.fret < 0 || m.fret > this.maxFret) continue;
           const y = this.stringYs[m.stringIndex];
           const x = this._fretCenterX(m.fret);
-          const r = m.pulse ? 14 : 12.5;
+          const r = m.pulse ? 15 : 13.5;
           if (m.pulse) {
             frag.appendChild(
               el("circle", {
                 cx: x,
                 cy: y,
-                r: 18,
+                r: 19,
                 fill: "none",
                 stroke: "#fde68a",
                 "stroke-width": 2.2,
@@ -701,9 +705,9 @@
               "text",
               {
                 x,
-                y: y + 4.2,
+                y: y + 4.5,
                 fill: m.textColor || "#042117",
-                "font-size": lbl.length > 2 ? 10 : 12,
+                "font-size": lbl.length > 2 ? 11 : 13,
                 "font-weight": 800,
                 "font-family": "Consolas, monospace",
                 "text-anchor": "middle",
@@ -760,12 +764,12 @@
             const x = this._fretCenterX(f);
             const r =
               role === "R"
-                ? 13.5
+                ? 14.5
                 : isAdd
-                  ? 12.5
+                  ? 13.5
                   : role === "3" || role === "b3" || role === "b7" || role === "7" || role === "bb7"
-                    ? 12
-                    : 11;
+                    ? 13
+                    : 12;
             const isSwept = sr.activeSweepKey === keyStr;
             const op = isSwept ? 1 : inPrimary ? 1 : inNeighbor ? 0.62 : 0.18;
 
@@ -810,9 +814,9 @@
                 "text",
                 {
                   x,
-                  y: y + 4.1,
+                  y: y + 4.4,
                   fill: col.text,
-                  "font-size": lbl.length > 2 ? 9.5 : lbl.length > 1 ? 10.5 : 12,
+                  "font-size": lbl.length > 2 ? 10.5 : lbl.length > 1 ? 11.5 : 13,
                   "font-weight": 800,
                   "font-family": "Consolas, monospace",
                   "text-anchor": "middle",

@@ -96,6 +96,53 @@ body {
   min-width: 88px;
 }
 
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.desktop-focus-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.focus-view-btn {
+  background: var(--panel-2);
+  color: #cbd5e1;
+  border: 1px solid #354259;
+  border-radius: 9px;
+  padding: 8px 12px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+}
+
+.focus-view-btn:hover {
+  background: #273349;
+  border-color: #60a5fa;
+  color: #fff;
+}
+
+.focus-view-btn.active {
+  background: rgba(59, 130, 246, 0.22);
+  border-color: #60a5fa;
+  color: #93c5fd;
+}
+
+.desktop-quick-play {
+  padding: 7px 14px;
+  font-size: 0.85rem;
+  min-width: 84px;
+}
+
+body.desktop-focus-active .controls-panel {
+  display: none !important;
+}
+
 .mode-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -512,8 +559,8 @@ input[type="range"] {
 }
 
 .beat-dot {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   background: var(--panel-2);
   border: 1px solid var(--border);
@@ -521,7 +568,7 @@ input[type="range"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   font-weight: 700;
   transition: transform 0.08s, background 0.08s, color 0.08s;
 }
@@ -629,7 +676,8 @@ input[type="range"] {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 8px 12px;
+  min-height: 42px;
+  padding: 9px 13px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -645,6 +693,7 @@ input[type="range"] {
 .bar-cell.in-loop {
   background: #17243a;
   border-color: #3b82f6;
+  border-left: 3px solid #60a5fa;
 }
 
 .bar-cell.loop-pick-start {
@@ -675,56 +724,6 @@ input[type="range"] {
   font-size: 0.76rem;
   color: var(--muted);
   font-weight: 600;
-}
-
-/* Drill Banner */
-.drill-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 14px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 14px 16px;
-}
-
-.drill-status {
-  font-size: 0.8rem;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.drill-prompt {
-  font-size: 1.55rem;
-  font-weight: 800;
-  color: #fff;
-  margin-top: 2px;
-}
-
-.drill-prompt .hl-string {
-  color: var(--c-third);
-}
-
-.drill-prompt .hl-target {
-  color: var(--c-root);
-}
-
-.drill-meta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.drill-timer {
-  font-size: 1.35rem;
-  font-weight: 800;
-  font-family: Consolas, "Cascadia Mono", monospace;
-  color: var(--c-seventh);
-  min-width: 56px;
-  text-align: right;
 }
 
 /* Fretboard */
@@ -774,11 +773,6 @@ input[type="range"] {
 
 .leg-dim {
   opacity: 0.42;
-}
-
-.fretboard-tip {
-  font-size: 0.78rem;
-  color: var(--muted);
 }
 
 .fretboard-wrap {
@@ -1094,6 +1088,13 @@ input[type="range"] {
   .brand-title {
     font-size: 1.15rem;
   }
+  .topbar-right {
+    width: 100%;
+    order: 2;
+  }
+  .desktop-focus-wrap {
+    display: none !important;
+  }
   .mode-tabs {
     width: 100%;
     order: 2;
@@ -1118,6 +1119,9 @@ input[type="range"] {
 }
 
 @media (pointer: coarse) {
+  .desktop-focus-wrap {
+    display: none !important;
+  }
   .mobile-controls-bar {
     display: flex;
   }
@@ -1184,6 +1188,10 @@ input[type="range"] {
     padding: 4px 10px;
     font-size: 0.76rem;
     min-width: 68px;
+  }
+  .topbar-right {
+    width: auto;
+    order: 2;
   }
   .mode-tabs {
     width: auto;
@@ -1300,9 +1308,6 @@ input[type="range"] {
   .dot {
     width: 9px;
     height: 9px;
-  }
-  .fretboard-tip {
-    display: none;
   }
   .fretboard-wrap {
     padding: 2px 4px;

@@ -15,6 +15,10 @@
     bb7: { fill: "#38bdf8", text: "#041b29" },
     "5": { fill: "#a78bfa", text: "#180f2e" },
     b5: { fill: "#a78bfa", text: "#180f2e" },
+    "9": { fill: "#e879f9", text: "#230728" },
+    "13": { fill: "#e879f9", text: "#230728" },
+    "#9": { fill: "#e879f9", text: "#230728" },
+    b9: { fill: "#e879f9", text: "#230728" },
     added: { fill: "#f472b6", text: "#260516" },
     other: { fill: "#cbd5e1", text: "#0f172a" },
     pass: { fill: "#f1f5f9", text: "#0f172a" },
@@ -54,31 +58,38 @@
     loopPickStage: "idle", // "idle" | "start" | "end"
     loopPickStartIdx: -1,
     mobileControlsCollapsed: false,
+    desktopFocusView: false,
 
-    // Tab 2: Overhauled Drills state (5 focused drills)
-    activeDrill: "earquiz", // "onenote" | "shapes" | "findear" | "earquiz" | "chordtone"
+    // Tab 2: Overhauled Drills state (5 focused drills; defaults to Chord-Tone Ear Quiz)
+    activeDrill: "chordtone", // "onenote" | "shapes" | "findear" | "earquiz" | "chordtone"
     drillRunning: false,
-    // 2.1 One Note (All 6 Strings)
+    // 2.1 One Note
     onOrder: "circle4", // "circle4" | "random" | "single"
     onPool: "naturals", // "naturals" | "all12"
     onSingle: "E",
+    onStrSet: "all6", // "all6" | "dgb"
     onDir: "up", // "up" | "updown"
     onGuide: "show", // "show" | "flash" | "hidden"
-    onBpm: 50,
+    onSpeedSec: 5, // 7 (Very Slow) | 5 (Slow) | 3 (Fast) | 1 (Very Fast)
+    onMode: "auto", // "auto" | "manual"
+    onPauseSec: 10, // 0 | 3 | 5 | 10 | 15 | 20
     onRefNote: true,
     onRunning: false,
+    onFinishedManualPass: false,
+    onEpoch: 0,
     onDeck: [],
     onDeckIdx: 0,
     onSeqPos: -1,
-    onBreather: 0,
+    onPauseRemaining: 0,
     onVisualNote: null,
     onVisualNextNote: null,
     onVisualStrIdx: -1,
-    onVisualBreather: 0,
+    onVisualPauseSec: 0,
     // 2.2 Interval Shapes
     shPool: "blues", // "blues" | "all"
     shStr: "ea", // "ea" | "eadg"
-    shSec: 10.0,
+    shMode: "auto", // "auto" | "manual"
+    shSec: 10, // 30 | 20 | 15 | 10
     shRunning: false,
     shTimerId: null,
     shEndMs: 0,
@@ -86,8 +97,11 @@
     shCur: null,
     // 2.3 Find by Ear
     fePool: "naturals", // "naturals" | "all12"
-    feSec: 10.0,
+    feMode: "auto", // "auto" | "manual"
+    feSec: 10, // 30 | 20 | 15 | 10
     feAutoRepeat: true,
+    feStringHint: false,
+    feHintBias: "dgb", // "dgb" | "random"
     feRunning: false,
     feTimerId: null,
     feRepeatTimerId: null,
@@ -158,6 +172,7 @@
     scalesSweepKey: null,
     scalesSweepTimers: [],
     scalesVisibleNotes: [],
+    scalesCachedPayload: null,
 
     // Opt-in 4-string Bass Fretboard state (OFF by default)
     showBass: false,
@@ -268,6 +283,32 @@
     quickPlay.classList.toggle("hidden", !collapsed || !canQuickPlay);
     quickPlay.textContent = isPlayingNow ? "■ Stop" : "▶ Play";
     quickPlay.classList.toggle("playing", isPlayingNow);
+
+    syncDesktopFocusUi();
+  }
+
+  function syncDesktopFocusUi() {
+    const active = Boolean(state.desktopFocusView);
+    document.body.classList.toggle("desktop-focus-active", active);
+    const fBtn = $("focusViewBtn");
+    const qPlay = $("desktopQuickPlayBtn");
+    if (fBtn) {
+      fBtn.classList.toggle("active", active);
+      fBtn.setAttribute("aria-pressed", String(active));
+      fBtn.textContent = active ? "Controls ▾ (F)" : "Focus (F)";
+    }
+    if (qPlay) {
+      const canQuickPlay = state.mode === "jam" || state.mode === "lick" || state.mode === "scales";
+      const isPlayingNow = audio.isPlaying && audio.playbackKind !== "metronome";
+      qPlay.classList.toggle("hidden", !active || !canQuickPlay);
+      qPlay.textContent = isPlayingNow ? "■ Stop" : "▶ Play";
+      qPlay.classList.toggle("playing", isPlayingNow);
+    }
+  }
+
+  function toggleDesktopFocusView() {
+    state.desktopFocusView = !state.desktopFocusView;
+    syncDesktopFocusUi();
   }
 
   function applyAutoCollapseForViewport() {
@@ -346,18 +387,45 @@
         ["Hear Current Chord (4s)", "C"],
         ["Guide Tones Only", "G"],
         ["Hide / Reveal Neck", "H"],
+        ["Focus View (Collapse Controls)", "F"],
         ["Reset to Bar 1", "R"],
         ["Loop Bar Range", "Shift + Click"],
         ["Click Fret (PC)", "Hear Note"],
         ["Toggle This Card", "?"],
       ];
     } else if (state.mode === "drill") {
-      title = "Drills Shortcuts";
-      rows = [
-        ["Start / Stop / Play Quiz", "Space"],
-        ["Click Fret (PC)", "Hear Pitch"],
-        ["Toggle This Card", "?"],
-      ];
+      if (state.activeDrill === "onenote") {
+        title = "One Note Shortcuts";
+        rows = [
+          ["Start / Stop (or Repeat)", "Space"],
+          ["Next Note", "N / Enter"],
+          ["Focus View (Collapse Controls)", "F"],
+          ["Click Fret (PC)", "Hear Pitch"],
+          ["Toggle This Card", "?"],
+        ];
+      } else if (state.activeDrill === "shapes" || state.activeDrill === "findear") {
+        const isManual =
+          state.activeDrill === "shapes" ? state.shMode === "manual" : state.feMode === "manual";
+        title = state.activeDrill === "shapes" ? "Interval Shapes Shortcuts" : "Find by Ear Shortcuts";
+        rows = [
+          [isManual ? "Replay Pitch" : "Start / Stop", "Space"],
+          ["Reveal Answer", "R"],
+          ["Next Prompt", "N / Enter"],
+          ["Focus View (Collapse Controls)", "F"],
+          ["Click Fret (PC)", "Hear Pitch"],
+          ["Toggle This Card", "?"],
+        ];
+      } else {
+        title = state.activeDrill === "chordtone" ? "Chord-Tone Quiz Shortcuts" : "Interval Ear Quiz Shortcuts";
+        rows = [
+          ["Play / Replay Audio", "Space"],
+          ["Pick Answer Button", "1 – 9"],
+          ["Next Question", "N / Enter"],
+          ["Focus View (Collapse Controls)", "F"],
+          ["Click Fret (PC)", "Hear Pitch"],
+          ["Toggle This Card", "?"],
+        ];
+      }
     } else if (state.mode === "lick") {
       title = "Blues Phrasing Shortcuts";
       rows = [
@@ -365,6 +433,7 @@
         ["Step Previous / Next Note", "← / →"],
         ["Previous / Next Lick", "[ / ]"],
         ["Cycle Audio Mode (incl. Echo)", "M"],
+        ["Focus View (Collapse Controls)", "F"],
         ["Click Fret / TAB Note", "Hear Note"],
         ["Toggle This Card", "?"],
       ];
@@ -374,6 +443,7 @@
         ["Play / Stop Backing", "Space"],
         ["Full Neck", "0"],
         ["Jump to Box 1 – 5", "1 – 5"],
+        ["Focus View (Collapse Controls)", "F"],
         ["Click Fret (PC)", "Hear Note"],
         ["Toggle This Card", "?"],
       ];
@@ -640,13 +710,17 @@
     const activeKey =
       state.mode === "jam"
         ? state.keyName
-        : state.mode === "drill"
-          ? state.drillKey
-          : state.lickKey;
+        : state.mode === "scales"
+          ? state.scalesKey
+          : state.mode === "lick"
+            ? state.lickKey
+            : state.keyName;
 
     fretboard.setMaxFret(state.mode === "drill" ? 12 : Theory.MAX_FRET);
     const drillRender = state.mode === "drill" ? buildDrillFretboardPayload() : null;
-    const scalesRender = state.mode === "scales" ? buildScalesFretboardPayload() : null;
+    const scalesRender =
+      state.mode === "scales" ? (state.scalesCachedPayload || buildScalesFretboardPayload()) : null;
+    state.scalesCachedPayload = null;
     fretboard.render({
       mode: state.mode,
       keyName: activeKey,
@@ -812,6 +886,9 @@
       setSegmentedActive("lickSpeedGroup", "speed", "1");
       $("lickBpmSlider").value = String(state.lickBpm);
       $("lickBpmValue").textContent = String(state.lickBpm);
+    } else {
+      // v13: Preserve user's chosen Shuffle/Straight feel on key changes
+      state.lickData.feel = state.lickFeel;
     }
     state.lickActiveEventIdx = -1;
     state.lickCurrentBar = 0;
@@ -1306,7 +1383,25 @@
   }
 
   function getOneNoteStringSeq() {
+    if (state.onStrSet === "dgb") {
+      return state.onDir === "updown" ? [3, 2, 1, 2, 3] : [3, 2, 1];
+    }
     return state.onDir === "updown" ? [5, 4, 3, 2, 1, 0, 1, 2, 3, 4, 5] : [5, 4, 3, 2, 1, 0];
+  }
+
+  function getOneNoteDisplayStrings() {
+    return state.onStrSet === "dgb" ? [3, 2, 1] : [5, 4, 3, 2, 1, 0];
+  }
+
+  function syncOneNoteModeUi() {
+    const isManual = state.onMode === "manual";
+    const pauseSel = $("onPauseSelect");
+    const pauseWrap = $("onPauseWrap");
+    if (pauseSel) pauseSel.disabled = isManual;
+    if (pauseWrap) {
+      pauseWrap.style.opacity = isManual ? "0.42" : "1";
+      pauseWrap.style.pointerEvents = isManual ? "none" : "";
+    }
   }
 
   function currentOneNote() {
@@ -1324,11 +1419,11 @@
     const note = state.onRunning && state.onVisualNote ? state.onVisualNote : currentOneNote();
     const nextNote = state.onRunning && state.onVisualNextNote ? state.onVisualNextNote : nextOneNoteName();
     const pc = Theory.DRILL_NOTE_PC[note];
-    const activeStrIdx = state.onRunning && state.onVisualBreather === 0 ? state.onVisualStrIdx : -1;
+    const activeStrIdx = state.onRunning && state.onVisualPauseSec === 0 ? state.onVisualStrIdx : -1;
 
     const badge = $("onBadge");
-    if (state.onRunning && state.onVisualBreather > 0) {
-      badge.textContent = "Next";
+    if (state.onRunning && state.onVisualPauseSec > 0) {
+      badge.textContent = `${state.onVisualPauseSec}s`;
       badge.classList.add("breather");
     } else {
       badge.textContent = note;
@@ -1338,7 +1433,7 @@
 
     const strip = $("onStringStrip");
     strip.innerHTML = "";
-    [5, 4, 3, 2, 1, 0].forEach((si) => {
+    getOneNoteDisplayStrings().forEach((si) => {
       const s = Theory.STRINGS[si];
       const fret = fretForNoteOnString(pc, s.openMidi);
       const showFret = state.onGuide === "show" || (state.onGuide === "flash" && si === activeStrIdx);
@@ -1351,30 +1446,48 @@
     renderFretboard();
   }
 
-  // v12: Sample-accurate Web Audio lookahead beat scheduler for One Note (All 6 Strings)
+  // v12/v13: Sample-accurate Web Audio lookahead beat scheduler for One Note
   function scheduleOneNoteBeat(beatTime) {
-    if (!state.onRunning) return;
-    if (state.onBreather > 0) {
-      const breatherCount = state.onBreather;
+    if (!state.onRunning) return null;
+    const epoch = state.onEpoch;
+
+    if (state.onPauseRemaining > 0) {
+      const remSec = state.onPauseRemaining;
       const note = currentOneNote();
       const nextNote = nextOneNoteName();
-      state.onBreather--;
-      audio.playStickClickAt(beatTime, false);
+      state.onPauseRemaining--;
+      if (remSec <= 2) {
+        audio.playStickClickAt(beatTime, false);
+      }
       audio.scheduleUiAt(beatTime, () => {
-        if (!state.onRunning) return;
+        if (!state.onRunning || state.onEpoch !== epoch) return;
         state.onVisualNote = note;
         state.onVisualNextNote = nextNote;
         state.onVisualStrIdx = -1;
-        state.onVisualBreather = breatherCount;
-        $("onMain").innerHTML = `Get ready for <span class="hl-blue">${note}</span>… (${breatherCount})`;
+        state.onVisualPauseSec = remSec;
+        $("onMain").innerHTML = `Next up: <span class="hl-blue">${note}</span> in <strong>${remSec}s</strong>…`;
         renderOneNoteStage();
       });
-      return;
+      return 1.0;
     }
 
     const seq = getOneNoteStringSeq();
     state.onSeqPos++;
     if (state.onSeqPos >= seq.length) {
+      if (state.onMode === "manual") {
+        const doneNote = currentOneNote();
+        const upcoming = nextOneNoteName();
+        audio.scheduleUiAt(beatTime, () => {
+          if (!state.onRunning || state.onEpoch !== epoch) return;
+          stopOneNote(true);
+          state.onFinishedManualPass = true;
+          $("onMain").innerHTML =
+            `Done with <span class="hl-amber">${doneNote}</span> — click <span class="hl-green">Next Note →</span> (<strong>N</strong>) for <span class="hl-blue">${upcoming}</span>, or <strong>Space</strong> to repeat`;
+          renderOneNoteStage();
+        });
+        return null;
+      }
+
       state.onSeqPos = -1;
       if (state.onOrder !== "single") {
         state.onDeckIdx++;
@@ -1383,9 +1496,10 @@
           state.onDeckIdx = 0;
         }
       }
-      state.onBreather = 2;
-      scheduleOneNoteBeat(beatTime);
-      return;
+      if (state.onPauseSec > 0) {
+        state.onPauseRemaining = state.onPauseSec;
+      }
+      return scheduleOneNoteBeat(beatTime);
     }
 
     const si = seq[state.onSeqPos];
@@ -1399,62 +1513,85 @@
 
     audio.playStickClickAt(beatTime, isAccent);
     if (state.onRefNote) {
-      audio.playDrillNoteAt(midi, beatTime + 0.008, Math.min(0.95, (60 / state.onBpm) * 0.85), 0.78);
+      audio.playDrillNoteAt(midi, beatTime + 0.008, Math.min(1.15, state.onSpeedSec * 0.85), 0.78);
     }
 
     const sName = si === 5 ? "Low E" : si === 0 ? "High e" : s.label;
     audio.scheduleUiAt(beatTime, () => {
-      if (!state.onRunning) return;
+      if (!state.onRunning || state.onEpoch !== epoch) return;
       state.onVisualNote = note;
       state.onVisualNextNote = nextNote;
       state.onVisualStrIdx = si;
-      state.onVisualBreather = 0;
+      state.onVisualPauseSec = 0;
       $("onMain").innerHTML =
         `Play <span class="hl-amber">${note}</span> on <span class="hl-blue">${sName} string</span>` +
         (state.onGuide !== "hidden" ? ` (Fret ${fret})` : "");
       renderOneNoteStage();
     });
+    return state.onSpeedSec;
   }
 
   function startOneNote() {
     audio.ensureContext();
+    state.onEpoch++;
     state.onRunning = true;
+    state.onFinishedManualPass = false;
     state.onSeqPos = -1;
-    state.onBreather = 0;
+    state.onPauseRemaining = 0;
     state.onVisualNote = currentOneNote();
     state.onVisualNextNote = nextOneNoteName();
     state.onVisualStrIdx = -1;
-    state.onVisualBreather = 0;
+    state.onVisualPauseSec = 0;
     $("onStartBtn").textContent = "■ Stop";
     $("onStartBtn").classList.add("playing");
     updateDrillRunningFlag();
     audio.startMetronome({
-      bpm: state.onBpm,
+      intervalSec: state.onSpeedSec,
       onScheduleBeat: scheduleOneNoteBeat,
     });
   }
 
-  function stopOneNote() {
+  function stopOneNote(keepCustomPrompt) {
+    state.onEpoch++;
     state.onRunning = false;
     if (audio.isPlaying && audio.playbackKind === "metronome") {
       audio.stop();
     }
     state.onSeqPos = -1;
-    state.onBreather = 0;
+    state.onPauseRemaining = 0;
     state.onVisualNote = null;
     state.onVisualNextNote = null;
     state.onVisualStrIdx = -1;
-    state.onVisualBreather = 0;
+    state.onVisualPauseSec = 0;
     $("onStartBtn").textContent = "▶ Start";
     $("onStartBtn").classList.remove("playing");
     updateDrillRunningFlag();
-    if (state.mode === "drill" && state.activeDrill === "onenote") {
+    if (!keepCustomPrompt && state.mode === "drill" && state.activeDrill === "onenote") {
+      state.onFinishedManualPass = false;
       $("onMain").innerHTML = `Ready — press <span class="hl-green">Start</span> to find every <span class="hl-amber">${currentOneNote()}</span>`;
       renderOneNoteStage();
     }
   }
 
   // --- 2.2 Interval Shapes (From Root Anchor) ---
+  function syncShapesModeUi() {
+    const isManual = state.shMode === "manual";
+    if (isManual && state.shRunning) {
+      stopShapes();
+    }
+    const paceWrap = $("shPaceWrap");
+    if (paceWrap) {
+      paceWrap.style.opacity = isManual ? "0.4" : "1";
+      paceWrap.style.pointerEvents = isManual ? "none" : "";
+    }
+    $("shTimer").classList.toggle("hidden", isManual);
+    $("shStartBtn").classList.toggle("hidden", isManual);
+    if (!isManual && !state.shRunning) {
+      $("shTimer").textContent = `${state.shSec.toFixed(1)}s`;
+    }
+    renderShortcutsPopover();
+  }
+
   function generateShapePrompt() {
     const rootPool = state.shStr === "ea" ? [5, 4] : [5, 4, 3, 2];
     const ivPool =
@@ -1480,24 +1617,30 @@
 
   function nextShapePrompt(auto) {
     audio.ensureContext();
+    audio.stopDrillAudio();
+    const runAuto = Boolean(auto && state.shMode === "auto");
     state.shCur = generateShapePrompt();
     state.shPhase = "think";
     state.shEndMs = performance.now() + state.shSec * 1000;
     const c = state.shCur;
     const rStrName = c.rStr === 5 ? "Low E" : Theory.STRINGS[c.rStr].label;
-    $("shKicker").textContent = "Root sounded — grab the target interval nearby on your guitar";
+    $("shKicker").textContent =
+      state.shMode === "manual"
+        ? "Manual mode — take your time, Space replays root, R reveals, N/Enter for next"
+        : "Root sounded — grab the target interval nearby on your guitar";
     $("shMain").innerHTML =
       `Find the <span class="hl-green">${c.iv.name} (${c.iv.sym})</span> from <span class="hl-amber">${c.rName}</span> (${rStrName}, Fret ${c.rFret})`;
     $("shTimer").textContent = `${state.shSec.toFixed(1)}s`;
     audio.playDrillNote(c.rMidi, 0, 0.9, 0.95);
     renderFretboard();
-    if (auto && state.shTimerId === null) {
+    if (runAuto && state.shTimerId === null) {
       state.shTimerId = window.setInterval(tickShapes, 100);
     }
   }
 
   function revealShapeNow() {
     audio.ensureContext();
+    audio.stopDrillAudio();
     if (!state.shCur) {
       nextShapePrompt(false);
       return;
@@ -1518,7 +1661,7 @@
   }
 
   function tickShapes() {
-    if (!state.shRunning) return;
+    if (!state.shRunning || state.shMode !== "auto") return;
     const rem = Math.max(0, (state.shEndMs - performance.now()) / 1000);
     if (state.shPhase === "think") {
       $("shTimer").textContent = `${rem.toFixed(1)}s`;
@@ -1539,6 +1682,53 @@
   }
 
   // --- 2.3 Find by Ear (Pitch Match) ---
+  function syncFindEarModeUi() {
+    const isManual = state.feMode === "manual";
+    if (isManual && state.feRunning) {
+      stopFindEar();
+    }
+    const paceWrap = $("fePaceWrap");
+    if (paceWrap) {
+      paceWrap.style.opacity = isManual ? "0.4" : "1";
+      paceWrap.style.pointerEvents = isManual ? "none" : "";
+    }
+    $("feTimer").classList.toggle("hidden", isManual);
+    $("feStartBtn").classList.toggle("hidden", isManual);
+    if (!isManual && !state.feRunning) {
+      $("feTimer").textContent = `${state.feSec.toFixed(1)}s`;
+    }
+    const biasSeg = $("feHintBiasSeg");
+    if (biasSeg) {
+      biasSeg.classList.toggle("chip-disabled", !state.feStringHint);
+    }
+    renderShortcutsPopover();
+  }
+
+  function pickFindEarHintString(spots, bias) {
+    if (!spots || !spots.length) return -1;
+    if (bias === "dgb") {
+      const dgb = spots.filter((sp) => sp.stringIndex >= 1 && sp.stringIndex <= 3);
+      if (dgb.length) {
+        const mid = dgb.filter((sp) => sp.fret >= 1 && sp.fret <= 10);
+        const pickFrom = mid.length ? mid : dgb;
+        return pickFrom[Math.floor(Math.random() * pickFrom.length)].stringIndex;
+      }
+    }
+    return spots[Math.floor(Math.random() * spots.length)].stringIndex;
+  }
+
+  function restartFindEarRepeatTimer() {
+    window.clearInterval(state.feRepeatTimerId);
+    state.feRepeatTimerId = null;
+    if (state.feAutoRepeat && state.feCur && !state.feCur.revealed) {
+      state.feRepeatTimerId = window.setInterval(() => {
+        if (state.feCur && !state.feCur.revealed && state.mode === "drill" && state.activeDrill === "findear") {
+          audio.playDrillNote(state.feCur.midi, 0, 1.15, 0.85);
+        }
+      }, 2600);
+    }
+  }
+
   function generateFindEar() {
     const natPcs = new Set([0, 2, 4, 5, 7, 9, 11]);
     const pool = [];
@@ -1553,40 +1743,48 @@
       const f = midi - s.openMidi;
       if (f >= 0 && f <= 12) spots.push({ stringIndex: s.index, fret: f });
     });
-    return { midi, name, spots, revealed: false };
+    const hintStringIndex = pickFindEarHintString(spots, state.feHintBias);
+    return { midi, name, spots, hintStringIndex, revealed: false };
   }
 
   function nextFindEar(auto) {
     audio.ensureContext();
+    audio.stopDrillAudio();
     window.clearInterval(state.feRepeatTimerId);
+    state.feRepeatTimerId = null;
+    const runAuto = Boolean(auto && state.feMode === "auto");
     state.feCur = generateFindEar();
     state.fePhase = "think";
     state.feEndMs = performance.now() + state.feSec * 1000;
-    $("feKicker").textContent = "Listen — match this exact pitch on your guitar, then say the note name";
-    $("feMain").innerHTML = `Hunting by ear… <span class="hl-blue">(exact octave spots on frets 0–12)</span>`;
-    $("feTimer").textContent = auto ? `${state.feSec.toFixed(1)}s` : "—";
+    const hintStrObj = state.feCur.hintStringIndex >= 0 ? Theory.STRINGS[state.feCur.hintStringIndex] : null;
+    const hintStrLabel =
+      hintStrObj ? (hintStrObj.index === 5 ? "Low E" : hintStrObj.index === 0 ? "High e" : hintStrObj.label) : "";
+    $("feKicker").textContent =
+      state.feMode === "manual"
+        ? "Manual mode — Space replays pitch, R reveals all octave spots, N/Enter for next"
+        : "Listen — match this exact pitch on your guitar, then say the note name";
+    $("feMain").innerHTML = state.feStringHint && hintStrLabel
+      ? `Hunting by ear on the <span class="hl-amber">${hintStrLabel} string</span>… <span class="hl-blue">(exact octave, frets 0–12)</span>`
+      : `Hunting by ear… <span class="hl-blue">(exact octave spots on frets 0–12)</span>`;
+    $("feTimer").textContent = runAuto ? `${state.feSec.toFixed(1)}s` : `${state.feSec.toFixed(1)}s`;
     audio.playDrillNote(state.feCur.midi, 0, 1.35, 1.0);
     renderFretboard();
 
-    if (state.feAutoRepeat) {
-      state.feRepeatTimerId = window.setInterval(() => {
-        if (state.feCur && !state.feCur.revealed && state.mode === "drill" && state.activeDrill === "findear") {
-          audio.playDrillNote(state.feCur.midi, 0, 1.15, 0.85);
-        }
-      }, 2600);
-    }
-    if (auto && state.feTimerId === null) {
+    restartFindEarRepeatTimer();
+    if (runAuto && state.feTimerId === null) {
       state.feTimerId = window.setInterval(tickFindEar, 100);
     }
   }
 
   function revealFindEarNow() {
     audio.ensureContext();
+    audio.stopDrillAudio();
     if (!state.feCur) {
       nextFindEar(false);
       return;
     }
     window.clearInterval(state.feRepeatTimerId);
+    state.feRepeatTimerId = null;
     const c = state.feCur;
     if (!c.revealed) {
       c.revealed = true;
@@ -1603,7 +1801,7 @@
   }
 
   function tickFindEar() {
-    if (!state.feRunning) return;
+    if (!state.feRunning || state.feMode !== "auto") return;
     const rem = Math.max(0, (state.feEndMs - performance.now()) / 1000);
     if (state.fePhase === "think") {
       $("feTimer").textContent = `${rem.toFixed(1)}s`;
@@ -1756,18 +1954,11 @@
   }
 
   function buildChordToneChordObj(rootName, chordType) {
-    const vampKey = rootName === "Gb" ? "F#" : rootName;
-    const quality = chordType === "min7" ? "m7" : "7";
-    const bar = Theory.buildVampBarObj(vampKey, quality);
-    const displayLabel = `${rootName}${chordType === "min7" ? "m7" : "7"}`;
-    return { ...bar.chord, name: displayLabel };
+    return Theory.buildChordToneQuizChord(rootName, chordType);
   }
 
-  function chordToneTargetMidi(rootMidi, semi) {
-    let m = rootMidi + semi;
-    // Keep target guitar note singing clearly above the Rhodes chord bed (MIDI 58..74)
-    if (m < 58) m += 12;
-    return m;
+  function chordToneTargetMidi(chordObj, semi) {
+    return Theory.chordToneQuizTargetMidi(chordObj.rootPc, semi);
   }
 
   function renderChordToneButtons() {
@@ -1812,7 +2003,7 @@
     }
     const root = pickChordToneRoot();
     const chordObj = buildChordToneChordObj(root.name, state.ctChordType);
-    const targetMidi = chordToneTargetMidi(root.midi, semi);
+    const targetMidi = chordToneTargetMidi(chordObj, semi);
     state.ctCur = { root, chordObj, chordType: state.ctChordType, semi, targetMidi };
     state.ctAnswered = false;
     state.ctPickedSemi = null;
@@ -1837,7 +2028,7 @@
     if (state.ctAnswered) {
       state.ctCompareSemi = semi;
       const deg = Theory.CT_DEGREES[semi];
-      const cmpMidi = chordToneTargetMidi(root.midi, semi);
+      const cmpMidi = chordToneTargetMidi(chordObj, semi);
       const tNote = quizNoteName(root.name, cmpMidi, semi);
       $("ctFeedback").innerHTML =
         `<span>Comparing: <strong>${deg.name} (${deg.sym} · ${tNote})</strong> over ${chordObj.name}</span><span class="quiz-subhint">Tap Next → when ready</span>`;
@@ -1878,9 +2069,9 @@
     if (state.activeDrill === "onenote") {
       const note = state.onRunning && state.onVisualNote ? state.onVisualNote : currentOneNote();
       const pc = Theory.DRILL_NOTE_PC[note];
-      highlightStringIdx = state.onRunning && state.onVisualBreather === 0 ? state.onVisualStrIdx : -1;
+      highlightStringIdx = state.onRunning && state.onVisualPauseSec === 0 ? state.onVisualStrIdx : -1;
       if (state.onGuide === "show") {
-        [5, 4, 3, 2, 1, 0].forEach((si) => {
+        getOneNoteDisplayStrings().forEach((si) => {
           const fret = fretForNoteOnString(pc, Theory.STRINGS[si].openMidi);
           const isAct = si === highlightStringIdx;
           markers.push({
@@ -1925,18 +2116,23 @@
           });
         });
       }
-    } else if (state.activeDrill === "findear" && state.feCur && state.feCur.revealed) {
+    } else if (state.activeDrill === "findear" && state.feCur) {
       const c = state.feCur;
-      c.spots.forEach((sp) => {
-        markers.push({
-          stringIndex: sp.stringIndex,
-          fret: sp.fret,
-          label: c.name,
-          color: "#10b981",
-          textColor: "#042117",
-          pulse: true,
+      if (!c.revealed && state.feStringHint && c.hintStringIndex >= 0) {
+        highlightStringIdx = c.hintStringIndex;
+      } else if (c.revealed) {
+        c.spots.forEach((sp) => {
+          const isHinted = Boolean(state.feStringHint && sp.stringIndex === c.hintStringIndex);
+          markers.push({
+            stringIndex: sp.stringIndex,
+            fret: sp.fret,
+            label: c.name,
+            color: isHinted ? "#f59e0b" : "#10b981",
+            textColor: isHinted ? "#140d00" : "#042117",
+            pulse: true,
+          });
         });
-      });
+      }
     } else if (state.activeDrill === "earquiz" && state.eqCur && state.eqAnswered) {
       const { root, semi, octShift } = state.eqCur;
       const showSemi = state.eqCompareSemi !== null ? state.eqCompareSemi : semi;
@@ -1968,29 +2164,36 @@
         });
       }
     } else if (state.activeDrill === "chordtone" && state.ctCur && state.ctAnswered) {
-      const { root, semi } = state.ctCur;
+      const { chordObj, semi } = state.ctCur;
       const showSemi = state.ctCompareSemi !== null ? state.ctCompareSemi : semi;
       const color = state.ctCompareSemi !== null ? "#38bdf8" : "#10b981";
-      const tMidi = chordToneTargetMidi(root.midi, showSemi);
-      markers.push({
-        stringIndex: root.stringIndex,
-        fret: root.fret,
-        label: "R",
-        color: "#f59e0b",
-        textColor: "#140d00",
-      });
-      let best = null;
-      for (let si = root.stringIndex; si >= 0; si--) {
-        const f = tMidi - Theory.STRINGS[si].openMidi;
-        if (f >= 0 && f <= 12) {
-          const dist = Math.abs(f - root.fret) + (si === root.stringIndex ? 0.5 : 0);
-          if (!best || dist < best.dist) best = { stringIndex: si, fret: f, dist };
+      const tMidi = chordToneTargetMidi(chordObj, showSemi);
+      const rMidi = tMidi - (showSemi === 0 ? 12 : showSemi);
+      // Find best ergonomic (Root, Target) pair on frets 0..12
+      let bestPair = null;
+      for (let rsi = 5; rsi >= 1; rsi--) {
+        const rf = rMidi - Theory.STRINGS[rsi].openMidi;
+        if (rf < 0 || rf > 12) continue;
+        for (let tsi = rsi; tsi >= 0; tsi--) {
+          const tf = tMidi - Theory.STRINGS[tsi].openMidi;
+          if (tf < 0 || tf > 12) continue;
+          const dist = Math.abs(tf - rf) + Math.abs(rf - 5) * 0.2 + (tsi === rsi ? 0.6 : 0);
+          if (!bestPair || dist < bestPair.dist) {
+            bestPair = { rsi, rf, tsi, tf, dist };
+          }
         }
       }
-      if (best) {
+      if (bestPair) {
         markers.push({
-          stringIndex: best.stringIndex,
-          fret: best.fret,
+          stringIndex: bestPair.rsi,
+          fret: bestPair.rf,
+          label: "R",
+          color: "#f59e0b",
+          textColor: "#140d00",
+        });
+        markers.push({
+          stringIndex: bestPair.tsi,
+          fret: bestPair.tf,
           label: Theory.CT_DEGREES[showSemi].sym,
           color,
           textColor: "#041b29",
@@ -2022,8 +2225,15 @@
     if (id === "onenote") {
       state.onDeck = buildOneNoteDeck();
       state.onDeckIdx = 0;
+      syncOneNoteModeUi();
       $("onMain").innerHTML = `Ready — press <span class="hl-green">Start</span> to find every <span class="hl-amber">${currentOneNote()}</span>`;
       renderOneNoteStage();
+    } else if (id === "shapes") {
+      syncShapesModeUi();
+      renderFretboard();
+    } else if (id === "findear") {
+      syncFindEarModeUi();
+      renderFretboard();
     } else if (id === "earquiz") {
       renderQuizButtons();
       renderFretboard();
@@ -2033,6 +2243,7 @@
     } else {
       renderFretboard();
     }
+    renderShortcutsPopover();
   }
 
   // ===== TAB 4: SCALES & ARPEGGIOS =====
@@ -2052,8 +2263,9 @@
   function buildScalesFretboardPayload() {
     const isArp = state.scalesSubmode === "arps";
     const k = Theory.ALL_12_KEYS[state.scalesKey] || Theory.ALL_12_KEYS.A;
+    const itemId = isArp ? state.arpsId : state.scalesId;
     const item = getActiveScaleOrArp();
-    const useFlats = k.flats || Boolean(item.preferFlats);
+    const useFlats = Theory.shouldUseFlatsForScaleOrArp(state.scalesKey, itemId, item);
     const noteNames = useFlats ? Theory.FLAT_NAMES : Theory.SHARP_NAMES;
     const roleMap = new Map(item.intervals);
     const addedSet = new Set(item.added || []);
@@ -2167,8 +2379,9 @@
   function renderScalesInfoAndControls() {
     const isArp = state.scalesSubmode === "arps";
     const k = Theory.ALL_12_KEYS[state.scalesKey] || Theory.ALL_12_KEYS.A;
+    const itemId = isArp ? state.arpsId : state.scalesId;
     const item = getActiveScaleOrArp();
-    const useFlats = k.flats || Boolean(item.preferFlats);
+    const useFlats = Theory.shouldUseFlatsForScaleOrArp(state.scalesKey, itemId, item);
     const noteNames = useFlats ? Theory.FLAT_NAMES : Theory.SHARP_NAMES;
     const noteForSemi = (semi) => noteNames[(k.pc + semi) % 12];
     const addedSet = new Set(item.added || []);
@@ -2195,6 +2408,7 @@
     $("scalesBpmWrap").style.opacity = isVamp ? "1" : "0.4";
 
     const payload = buildScalesFretboardPayload();
+    state.scalesCachedPayload = payload;
 
     $("scaleNameBadge").textContent = `${state.scalesKey} ${item.name}`;
     const strLabel =
@@ -2434,6 +2648,9 @@
 
     $("styleSelect").addEventListener("change", (ev) => {
       state.styleId = ev.target.value;
+      const style = Theory.BLUES_STYLES[state.styleId] || Theory.BLUES_STYLES.classic;
+      state.showExtensions = Boolean(style.hasExtensions);
+      $("chkExtensions").checked = state.showExtensions;
       rebuildProgression();
     });
 
@@ -2486,6 +2703,18 @@
     const mobileQuickPlay = $("mobileQuickPlayBtn");
     if (mobileQuickPlay) {
       mobileQuickPlay.addEventListener("click", () => {
+        if (state.mode === "lick") toggleLickPlay();
+        else if (state.mode === "scales") toggleScalesPlay();
+        else if (state.mode === "jam") togglePlay();
+      });
+    }
+    const focusViewBtn = $("focusViewBtn");
+    if (focusViewBtn) {
+      focusViewBtn.addEventListener("click", toggleDesktopFocusView);
+    }
+    const desktopQuickPlay = $("desktopQuickPlayBtn");
+    if (desktopQuickPlay) {
+      desktopQuickPlay.addEventListener("click", () => {
         if (state.mode === "lick") toggleLickPlay();
         else if (state.mode === "scales") toggleScalesPlay();
         else if (state.mode === "jam") togglePlay();
@@ -2639,6 +2868,7 @@
       state.onDeck = buildOneNoteDeck();
       state.onDeckIdx = 0;
       state.onSeqPos = -1;
+      state.onPauseRemaining = 0;
       renderOneNoteStage();
     });
     bindSegVal("onPoolSeg", (v) => {
@@ -2653,6 +2883,12 @@
       state.onDeckIdx = 0;
       renderOneNoteStage();
     });
+    bindSegVal("onStrSetSeg", (v) => {
+      state.onStrSet = v;
+      state.onSeqPos = -1;
+      state.onPauseRemaining = 0;
+      renderOneNoteStage();
+    });
     bindSegVal("onDirSeg", (v) => {
       state.onDir = v;
       state.onSeqPos = -1;
@@ -2662,38 +2898,64 @@
       state.onGuide = v;
       renderOneNoteStage();
     });
-    $("onBpmSlider").addEventListener("input", (ev) => {
-      state.onBpm = Number(ev.target.value);
-      $("onBpmVal").textContent = String(state.onBpm);
+    bindSegVal("onSpeedSeg", (v) => {
+      state.onSpeedSec = Number(v);
       if (state.onRunning && audio.playbackKind === "metronome") {
-        audio.bpm = state.onBpm;
+        audio.setMetronomeIntervalSec(state.onSpeedSec);
       }
+    });
+    bindSegVal("onModeSeg", (v) => {
+      state.onMode = v;
+      state.onFinishedManualPass = false;
+      syncOneNoteModeUi();
+    });
+    $("onPauseSelect").addEventListener("change", (ev) => {
+      state.onPauseSec = Number(ev.target.value);
     });
     $("onRefNote").addEventListener("change", (ev) => {
       state.onRefNote = ev.target.checked;
     });
     $("onStartBtn").addEventListener("click", () => (state.onRunning ? stopOneNote() : startOneNote()));
     $("onSkipBtn").addEventListener("click", () => {
+      const wasRunning = state.onRunning;
+      const shouldStartAfter = wasRunning || (state.onMode === "manual" && state.onFinishedManualPass);
+      if (wasRunning) stopOneNote(true);
+      state.onEpoch++;
       if (state.onOrder !== "single") state.onDeckIdx++;
       state.onSeqPos = -1;
-      state.onBreather = 0;
+      state.onPauseRemaining = 0;
       state.onVisualNote = null;
       state.onVisualNextNote = null;
       state.onVisualStrIdx = -1;
-      state.onVisualBreather = 0;
-      if (!state.onRunning) {
+      state.onVisualPauseSec = 0;
+      state.onFinishedManualPass = false;
+      if (shouldStartAfter) {
+        startOneNote();
+      } else {
         $("onMain").innerHTML = `Ready — press <span class="hl-green">Start</span> to find every <span class="hl-amber">${currentOneNote()}</span>`;
+        renderOneNoteStage();
       }
-      renderOneNoteStage();
     });
 
     // 2.2 Interval Shapes bindings
     bindSegVal("shPoolSeg", (v) => { state.shPool = v; });
     bindSegVal("shStrSeg", (v) => { state.shStr = v; });
-    $("shSecSlider").addEventListener("input", (ev) => {
-      state.shSec = Number(ev.target.value);
-      $("shSecVal").textContent = state.shSec.toFixed(1);
+    bindSegVal("shModeSeg", (v) => {
+      state.shMode = v;
+      syncShapesModeUi();
+    });
+    bindSegVal("shPaceSeg", (v) => {
+      state.shSec = Number(v);
       if (!state.shRunning) $("shTimer").textContent = `${state.shSec.toFixed(1)}s`;
+    });
+    $("shReplayBtn").addEventListener("click", () => {
+      audio.ensureContext();
+      if (state.shCur) {
+        audio.stopDrillAudio();
+        audio.playDrillNote(state.shCur.rMidi, 0, 0.9, 0.95);
+      } else {
+        nextShapePrompt(false);
+      }
     });
     $("shStartBtn").addEventListener("click", () => {
       if (state.shRunning) stopShapes();
@@ -2705,19 +2967,51 @@
         nextShapePrompt(true);
       }
     });
-    $("shNextBtn").addEventListener("click", () => nextShapePrompt(state.shRunning));
+    $("shNextBtn").addEventListener("click", () => nextShapePrompt(state.shMode === "auto" && state.shRunning));
     $("shRevealBtn").addEventListener("click", revealShapeNow);
 
     // 2.3 Find by Ear bindings
     bindSegVal("fePoolSeg", (v) => { state.fePool = v; });
-    $("feSecSlider").addEventListener("input", (ev) => {
-      state.feSec = Number(ev.target.value);
-      $("feSecVal").textContent = state.feSec.toFixed(1);
+    bindSegVal("feModeSeg", (v) => {
+      state.feMode = v;
+      syncFindEarModeUi();
+    });
+    bindSegVal("fePaceSeg", (v) => {
+      state.feSec = Number(v);
       if (!state.feRunning) $("feTimer").textContent = `${state.feSec.toFixed(1)}s`;
     });
     $("feAutoRepeat").addEventListener("change", (ev) => {
       state.feAutoRepeat = ev.target.checked;
-      if (!state.feAutoRepeat) window.clearInterval(state.feRepeatTimerId);
+      if (!state.feAutoRepeat) {
+        window.clearInterval(state.feRepeatTimerId);
+        state.feRepeatTimerId = null;
+      } else {
+        restartFindEarRepeatTimer();
+      }
+    });
+    $("feStringHint").addEventListener("change", (ev) => {
+      state.feStringHint = ev.target.checked;
+      syncFindEarModeUi();
+      if (state.feCur && !state.feCur.revealed) {
+        const hs = state.feCur.hintStringIndex >= 0 ? Theory.STRINGS[state.feCur.hintStringIndex] : null;
+        const lbl = hs ? (hs.index === 5 ? "Low E" : hs.index === 0 ? "High e" : hs.label) : "";
+        $("feMain").innerHTML = state.feStringHint && lbl
+          ? `Hunting by ear on the <span class="hl-amber">${lbl} string</span>… <span class="hl-blue">(exact octave, frets 0–12)</span>`
+          : `Hunting by ear… <span class="hl-blue">(exact octave spots on frets 0–12)</span>`;
+      }
+      renderFretboard();
+    });
+    bindSegVal("feHintBiasSeg", (v) => {
+      state.feHintBias = v;
+      if (state.feCur && !state.feCur.revealed) {
+        state.feCur.hintStringIndex = pickFindEarHintString(state.feCur.spots, state.feHintBias);
+        if (state.feStringHint) {
+          const hs = state.feCur.hintStringIndex >= 0 ? Theory.STRINGS[state.feCur.hintStringIndex] : null;
+          const lbl = hs ? (hs.index === 5 ? "Low E" : hs.index === 0 ? "High e" : hs.label) : "";
+          $("feMain").innerHTML = `Hunting by ear on the <span class="hl-amber">${lbl} string</span>… <span class="hl-blue">(exact octave, frets 0–12)</span>`;
+        }
+        renderFretboard();
+      }
     });
     $("feStartBtn").addEventListener("click", () => {
       if (state.feRunning) stopFindEar();
@@ -2729,11 +3023,16 @@
         nextFindEar(true);
       }
     });
-    $("feNextBtn").addEventListener("click", () => nextFindEar(state.feRunning));
+    $("feNextBtn").addEventListener("click", () => nextFindEar(state.feMode === "auto" && state.feRunning));
     $("feRevealBtn").addEventListener("click", revealFindEarNow);
     $("feReplayBtn").addEventListener("click", () => {
-      if (state.feCur) audio.playDrillNote(state.feCur.midi, 0, 1.35, 1.0);
-      else nextFindEar(false);
+      if (state.feCur) {
+        audio.stopDrillAudio();
+        audio.playDrillNote(state.feCur.midi, 0, 1.35, 1.0);
+        restartFindEarRepeatTimer();
+      } else {
+        nextFindEar(false);
+      }
     });
 
     // 2.4 Interval Ear Quiz bindings
@@ -3104,6 +3403,10 @@
         }
         return;
       }
+      if (ev.key === "f" || ev.key === "F") {
+        toggleDesktopFocusView();
+        return;
+      }
       if (ev.code === "Space") {
         ev.preventDefault();
         if (state.mode === "jam") togglePlay();
@@ -3111,10 +3414,36 @@
         else if (state.mode === "scales") toggleScalesPlay();
         else if (state.mode === "drill") {
           if (state.activeDrill === "onenote") state.onRunning ? stopOneNote() : startOneNote();
-          else if (state.activeDrill === "shapes") $("shStartBtn").click();
-          else if (state.activeDrill === "findear") $("feStartBtn").click();
-          else if (state.activeDrill === "chordtone") $("ctPlayBtn").click();
+          else if (state.activeDrill === "shapes") {
+            if (state.shMode === "manual") $("shReplayBtn").click();
+            else $("shStartBtn").click();
+          } else if (state.activeDrill === "findear") {
+            if (state.feMode === "manual") $("feReplayBtn").click();
+            else $("feStartBtn").click();
+          } else if (state.activeDrill === "chordtone") $("ctPlayBtn").click();
           else $("eqPlayBtn").click();
+        }
+      } else if (state.mode === "drill") {
+        if (ev.key === "n" || ev.key === "N" || ev.key === "Enter") {
+          if (ev.key === "Enter" && tag === "BUTTON") return;
+          ev.preventDefault();
+          if (state.activeDrill === "onenote") $("onSkipBtn").click();
+          else if (state.activeDrill === "shapes") $("shNextBtn").click();
+          else if (state.activeDrill === "findear") $("feNextBtn").click();
+          else if (state.activeDrill === "chordtone") $("ctNextBtn").click();
+          else $("eqNextBtn").click();
+        } else if (ev.key === "r" || ev.key === "R") {
+          if (state.activeDrill === "shapes") revealShapeNow();
+          else if (state.activeDrill === "findear") revealFindEarNow();
+        } else if (ev.key >= "1" && ev.key <= "9") {
+          const idx = Number(ev.key) - 1;
+          if (state.activeDrill === "earquiz") {
+            const btns = $("eqButtonsGrid").querySelectorAll(".quiz-btn");
+            if (btns[idx]) btns[idx].click();
+          } else if (state.activeDrill === "chordtone") {
+            const btns = $("ctButtonsGrid").querySelectorAll(".quiz-btn");
+            if (btns[idx]) btns[idx].click();
+          }
         }
       } else if (state.mode === "jam") {
         if (ev.key === "h" || ev.key === "H") {
@@ -3222,6 +3551,9 @@
     rebuildProgression();
     renderQuizButtons();
     renderChordToneButtons();
+    syncOneNoteModeUi();
+    syncShapesModeUi();
+    syncFindEarModeUi();
     syncLoopRangeUi();
     applyAutoCollapseForViewport();
     syncMobileControlsBar();
