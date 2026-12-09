@@ -1,0 +1,7 @@
+# Local version backup folders (Git tracks version history directly)
+v*-backup/
+
+# OS metadata
+Thumbs.db
+Desktop.ini
+.DS_Store

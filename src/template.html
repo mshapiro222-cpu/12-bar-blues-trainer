@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mike's 12-Bar Blues Chord-Tone Trainer</title>
+  <style>
+/*__INLINE_CSS__*/
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-title">Mike's 12-Bar Blues Chord-Tone Trainer</div>
+        <div class="brand-sub">v9 · 0–17 Frets · Universal Offline Single-File · TAB Layout (e → E)</div>
+      </div>
+
+      <!-- TOUCH DEVICES ONLY: Collapse/expand controls + quick Play/Stop (hidden on mouse desktop) -->
+      <div id="mobileControlsBar" class="mobile-controls-bar">
+        <button id="mobileControlsToggle" type="button" class="mobile-controls-toggle" aria-expanded="true">
+          Controls ▴
+        </button>
+        <button id="mobileQuickPlayBtn" type="button" class="btn btn-primary mobile-quick-play">
+          ▶ Play
+        </button>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Trainer modes">
+        <button id="tabJam" class="mode-tab active" type="button" role="tab" aria-selected="true">
+          12-Bar Jam &amp; Target
+        </button>
+        <button id="tabDrill" class="mode-tab" type="button" role="tab" aria-selected="false">
+          Interval &amp; Note Drill
+        </button>
+        <button id="tabLicks" class="mode-tab" type="button" role="tab" aria-selected="false">
+          Blues Phrasing &amp; Turnarounds
+        </button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: MAIN JAM CONTROLS -->
+    <section id="jamControls" class="panel controls-panel">
+      <div class="control-row">
+        <div class="control-group">
+          <span class="label">Key</span>
+          <div id="keyGroup" class="segmented key-seg">
+            <button type="button" class="seg-btn active" data-key="A">A</button>
+            <button type="button" class="seg-btn" data-key="E">E</button>
+            <button type="button" class="seg-btn" data-key="G">G</button>
+            <button type="button" class="seg-btn" data-key="B">B</button>
+            <button type="button" class="seg-btn" data-key="C">C</button>
+            <button type="button" class="seg-btn" data-key="D">D</button>
+            <button type="button" class="seg-btn" data-key="Bb">Bb</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="label" for="styleSelect">Blues Style</label>
+          <select id="styleSelect" class="style-select" aria-label="Blues progression style">
+            <optgroup label="Major Blues (12-Bar)">
+              <option value="classic" selected>Classic 12-Bar (I7 · IV7 · V7)</option>
+              <option value="quick">Quick-Change (IV7 in Bar 2)</option>
+              <option value="smooth">Smooth Blues (I13 · IV9 · V9)</option>
+              <option value="gritty">Gritty Blues (I7 · IV9 · V7#9)</option>
+            </optgroup>
+            <optgroup label="Minor Blues (12-Bar)">
+              <option value="minor_modern">Minor — Modern (i7 · iv7 · bVI7 · V7#9)</option>
+              <option value="minor_jazz">Minor — Jazz / iiø–V (Bar 4 I7 · iiø7 · V7b9)</option>
+              <option value="minor_modal">Minor — Modal (i7 · iv7 · v7)</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <span class="label">Feel</span>
+          <div id="feelGroup" class="segmented">
+            <button type="button" class="seg-btn active" data-feel="shuffle">Shuffle</button>
+            <button type="button" class="seg-btn" data-feel="straight">Straight</button>
+          </div>
+        </div>
+
+        <div class="control-group bpm-group">
+          <label class="label" for="bpmSlider">Tempo: <strong id="bpmValue">92</strong> BPM</label>
+          <input id="bpmSlider" type="range" min="55" max="150" value="92" />
+        </div>
+
+        <div class="transport-actions">
+          <label class="toggle-chip countin-chip" title="Play 1 bar of stick clicks (1-2-3-4) before playback starts">
+            <input id="chkCountIn" type="checkbox" />
+            <span>Count-In</span>
+          </label>
+          <button id="playBtn" type="button" class="btn btn-primary">▶ Play</button>
+          <button id="resetBtn" type="button" class="btn btn-ghost" title="Reset to Bar 1 (R)">↺ Bar 1</button>
+        </div>
+      </div>
+
+      <div class="control-row secondary-row">
+        <div class="control-group">
+          <span class="label">Fretboard Focus</span>
+          <div id="focusGroup" class="segmented">
+            <button type="button" class="seg-btn active" data-focus="blues">Blues Targets</button>
+            <button type="button" class="seg-btn" data-focus="all">All Chord Tones</button>
+            <button type="button" class="seg-btn" data-focus="guide">Guide Tones Only</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="label">Labels</span>
+          <div id="labelGroup" class="segmented">
+            <button type="button" class="seg-btn active" data-label="interval">Intervals</button>
+            <button type="button" class="seg-btn" data-label="note">Notes</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="label">Lookahead</span>
+          <div id="lookaheadGroup" class="segmented">
+            <button type="button" class="seg-btn active" data-lookahead="off">Off</button>
+            <button type="button" class="seg-btn" data-lookahead="beat3">Beat 3</button>
+            <button type="button" class="seg-btn" data-lookahead="beat4">Beat 4</button>
+          </div>
+        </div>
+
+        <div class="control-group toggles-group">
+          <label class="toggle-chip">
+            <input id="chkPentatonic" type="checkbox" checked />
+            <span>Ghost Pentatonic</span>
+          </label>
+          <label id="extChip" class="toggle-chip chip-disabled" title="Available on Smooth, Gritty, and Minor Modern/Jazz styles">
+            <input id="chkExtensions" type="checkbox" disabled />
+            <span>Extensions (9/13/#9)</span>
+          </label>
+          <label class="toggle-chip">
+            <input id="chkHideFretboard" type="checkbox" />
+            <span>Hide Neck (H)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="control-row secondary-row row-clamp-mix">
+        <div class="control-group">
+          <span class="label">Position Clamp</span>
+          <div id="clampPresets" class="segmented">
+            <button type="button" class="seg-btn" data-min="0" data-max="17">Full</button>
+            <button type="button" class="seg-btn" data-min="0" data-max="4">0–4</button>
+            <button type="button" class="seg-btn active" data-min="4" data-max="8">4–8</button>
+            <button type="button" class="seg-btn" data-min="7" data-max="11">7–11</button>
+            <button type="button" class="seg-btn" data-min="10" data-max="14">10–14</button>
+            <button type="button" class="seg-btn" data-min="12" data-max="17">12–17</button>
+          </div>
+        </div>
+
+        <div class="control-group custom-clamp">
+          <span class="label">Custom Frets</span>
+          <div class="clamp-inputs">
+            <select id="minFretSelect" aria-label="Minimum fret"></select>
+            <span class="muted">to</span>
+            <select id="maxFretSelect" aria-label="Maximum fret"></select>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="label">Strings</span>
+          <div class="strings-row">
+            <div id="stringGroup" class="segmented">
+              <button type="button" class="seg-btn active" data-strings="all">All</button>
+              <button type="button" class="seg-btn" data-strings="dgb">D-G-B</button>
+              <button type="button" class="seg-btn" data-strings="dgbe">D-G-B-e</button>
+              <button type="button" class="seg-btn" data-strings="gbe">G-B-e</button>
+            </div>
+            <label id="hideOthersChip" class="toggle-chip chip-disabled" title="Hide notes on unselected strings instead of dimming them">
+              <input id="chkHideOthers" type="checkbox" checked disabled />
+              <span>Hide Others</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="control-group mix-group">
+          <span class="label">Backing Mix</span>
+          <div class="mix-chips">
+            <label class="toggle-chip"><input id="chkChords" type="checkbox" checked /><span>Keys</span></label>
+            <label class="toggle-chip"><input id="chkBass" type="checkbox" checked /><span>Bass</span></label>
+            <label class="toggle-chip"><input id="chkDrums" type="checkbox" checked /><span>Drums</span></label>
+            <label class="toggle-chip"><input id="chkClick" type="checkbox" /><span>Click</span></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: D/G/B DRILL CONTROLS -->
+    <section id="drillControls" class="panel controls-panel hidden">
+      <div class="control-row">
+        <div class="control-group">
+          <span class="label">Key Context</span>
+          <div id="drillKeyGroup" class="segmented key-seg">
+            <button type="button" class="seg-btn active" data-key="A">A</button>
+            <button type="button" class="seg-btn" data-key="E">E</button>
+            <button type="button" class="seg-btn" data-key="G">G</button>
+            <button type="button" class="seg-btn" data-key="B">B</button>
+            <button type="button" class="seg-btn" data-key="C">C</button>
+            <button type="button" class="seg-btn" data-key="D">D</button>
+            <button type="button" class="seg-btn" data-key="Bb">Bb</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="label">Drill Prompt Type</span>
+          <div id="drillTypeGroup" class="segmented">
+            <button type="button" class="seg-btn active" data-dtype="chordtone">Chord Tones (3rd / b7 / Root)</button>
+            <button type="button" class="seg-btn" data-dtype="note">Any Note Name</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="label">Fret Zone</span>
+          <div id="drillZoneGroup" class="segmented">
+            <button type="button" class="seg-btn active" data-zmin="1" data-zmax="12">Frets 1–12</button>
+            <button type="button" class="seg-btn" data-zmin="4" data-zmax="10">Mid Neck 4–10</button>
+            <button type="button" class="seg-btn" data-zmin="0" data-zmax="12">Include Open</button>
+          </div>
+        </div>
+
+        <div class="control-group bpm-group">
+          <label class="label" for="drillSecSlider">Think Time: <strong id="drillSecVal">3.5</strong>s</label>
+          <input id="drillSecSlider" type="range" min="1.5" max="7" step="0.5" value="3.5" />
+        </div>
+
+        <div class="transport-actions">
+          <button id="drillStartBtn" type="button" class="btn btn-primary">▶ Start Drill</button>
+          <button id="drillNextBtn" type="button" class="btn btn-ghost">Next Prompt</button>
+        </div>
+      </div>
+
+      <div class="drill-banner">
+        <div class="drill-prompt-box">
+          <div id="drillStatus" class="drill-status">Press Start Drill or Next Prompt — targets D, G, and B strings only</div>
+          <div id="drillPrompt" class="drill-prompt">Ready for Interval &amp; Note practice</div>
+        </div>
+        <div class="drill-meta">
+          <div id="drillTimer" class="drill-timer">—</div>
+          <button id="drillRevealBtn" type="button" class="btn btn-ghost">Reveal &amp; Hear Now</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BLUES PHRASING & TURNAROUNDS -->
+    <section id="licksControls" class="panel controls-panel hidden">
+      <div class="control-row">
+        <div class="control-group">
+          <span class="label">Key</span>
+          <div id="lickKeyGroup" class="segmented key-seg">
+            <button type="button" class="seg-btn active" data-key="A">A</button>
+            <button type="button" class="seg-btn" data-key="E">E</button>
+            <button type="button" class="seg-btn" data-key="G">G</button>
+            <button type="button" class="seg-btn" data-key="B">B</button>
+            <button type="button" class="seg-btn" data-key="C">C</button>
+            <button type="button" class="seg-btn" data-key="D">D</button>
+            <button type="button" class="seg-btn" data-key="Bb">Bb</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="label">Category</span>
+          <div id="lickCatGroup" class="segmented">
+            <button type="button" class="seg-btn" data-cat="i7_openings">I7 Openings</button>
+            <button type="button" class="seg-btn" data-cat="i_to_iv">I7 → IV7</button>
+            <button type="button" class="seg-btn" data-cat="iv_to_i">IV7 → I7</button>
+            <button type="button" class="seg-btn active" data-cat="turnarounds">Turnarounds</button>
+            <button type="button" class="seg-btn" data-cat="cliches">Rock-Blues Clichés</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="label" for="lickSelect">Lick / Turnaround</label>
+          <div class="lick-picker-row">
+            <button id="lickPrevBtn" type="button" class="btn-mini" title="Previous lick ([)">‹</button>
+            <select id="lickSelect" class="style-select lick-select" aria-label="Select blues lick"></select>
+            <button id="lickNextBtn" type="button" class="btn-mini" title="Next lick (])">›</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="label">Feel</span>
+          <div id="lickFeelGroup" class="segmented">
+            <button type="button" class="seg-btn active" data-lfeel="shuffle">Shuffle</button>
+            <button type="button" class="seg-btn" data-lfeel="straight">Straight</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-row secondary-row">
+        <div class="control-group">
+          <span class="label">Audio Mode (M)</span>
+          <div id="lickAudioGroup" class="segmented">
+            <button type="button" class="seg-btn" data-laudio="lick">Lick Only</button>
+            <button type="button" class="seg-btn active" data-laudio="both">Lick + Band</button>
+            <button type="button" class="seg-btn" data-laudio="band">Band Only</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="label">Lead Tone</span>
+          <div id="lickToneGroup" class="segmented">
+            <button type="button" class="seg-btn active" data-ltone="amp">Warm Amp</button>
+            <button type="button" class="seg-btn" data-ltone="clean">Clean</button>
+            <button type="button" class="seg-btn" data-ltone="rhodes">Rhodes</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="label">Speed</span>
+          <div id="lickSpeedGroup" class="segmented">
+            <button type="button" class="seg-btn" data-speed="0.65">65%</button>
+            <button type="button" class="seg-btn" data-speed="0.8">80%</button>
+            <button type="button" class="seg-btn active" data-speed="1">100%</button>
+          </div>
+        </div>
+
+        <div class="control-group compact-slider">
+          <label class="label" for="lickBpmSlider">Tempo: <strong id="lickBpmValue">90</strong> BPM</label>
+          <input id="lickBpmSlider" type="range" min="45" max="140" value="90" />
+        </div>
+
+        <div class="control-group compact-slider">
+          <label class="label" for="lickVolSlider">Lick Vol: <strong id="lickVolValue">100</strong>%</label>
+          <input id="lickVolSlider" type="range" min="0" max="150" step="5" value="100" />
+        </div>
+
+        <div class="transport-actions">
+          <label class="toggle-chip countin-chip">
+            <input id="chkLickLoop" type="checkbox" checked />
+            <span>Loop</span>
+          </label>
+          <label class="toggle-chip countin-chip" title="Play 1 bar of stick clicks (1-2-3-4) before the lick starts">
+            <input id="chkLickCountIn" type="checkbox" />
+            <span>Count-In</span>
+          </label>
+          <button id="lickPlayBtn" type="button" class="btn btn-primary">▶ Play</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: INTERACTIVE TABLATURE CARD -->
+    <section id="lickTabSection" class="panel lick-tab-panel hidden">
+      <div class="lick-header-row">
+        <div class="lick-title-wrap">
+          <span id="lickTitle" class="lick-title">Classic Chromatic Pedal Turnaround</span>
+          <span id="lickWhy" class="lick-why"></span>
+        </div>
+        <div class="beat-wrap">
+          <span id="lickCountInTag" class="countin-tag hidden">COUNT-IN</span>
+          <div class="beat-dots" id="lickBeatDots" aria-label="Lick beat indicator">
+            <span class="beat-dot" data-beat="0">1</span>
+            <span class="beat-dot" data-beat="1">2</span>
+            <span class="beat-dot" data-beat="2">3</span>
+            <span class="beat-dot" data-beat="3">4</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="lickBarsStrip" class="lick-bars-strip"></div>
+
+      <div class="tab-wrap">
+        <div id="tabSvgHost"></div>
+      </div>
+
+      <div class="tab-key-row">
+        <span class="tab-symbol-key">
+          <strong>TAB Key:</strong> <code>h</code> = hammer-on · <code>p</code> = pull-off · <code>/</code> = slide · <code>b</code> = bend · <code>^</code> = ¼ blues curl · <code>~</code> = vibrato
+        </span>
+        <span class="tab-shortcuts">Click any note or use <strong>← / →</strong> to step · <strong>[ / ]</strong> prev/next lick · <strong>M</strong> audio mode</span>
+      </div>
+    </section>
+
+    <!-- TAB 1: LIVE STATUS & 12-BAR PROGRESSION -->
+    <section id="progressionSection" class="panel progression-panel">
+      <div class="prog-top">
+        <div class="status-strip">
+          <div class="now-chord">
+            <span class="status-kicker">NOW PLAYING</span>
+            <span id="currentChordBadge" class="chord-badge">A7</span>
+            <span id="currentRoman" class="roman-badge">I7</span>
+            <button id="hearChordBtn" type="button" class="btn-mini" title="Ring the current chord for 4 seconds (C)">
+              ♪ Hear Chord
+            </button>
+            <span id="currentToneSummary" class="tone-summary">R: A · 3: C# · 5: E · b7: G</span>
+          </div>
+
+          <div class="beat-wrap">
+            <span id="countInTag" class="countin-tag hidden">COUNT-IN</span>
+            <div class="beat-dots" id="beatDots" aria-label="Beat indicator">
+              <span class="beat-dot" data-beat="0">1</span>
+              <span class="beat-dot" data-beat="1">2</span>
+              <span class="beat-dot" data-beat="2">3</span>
+              <span class="beat-dot" data-beat="3">4</span>
+            </div>
+          </div>
+
+          <div class="next-chord">
+            <span class="status-kicker">NEXT BAR</span>
+            <span id="nextChordBadge" class="next-badge">A7</span>
+            <span id="voiceLeadHint" class="vl-hint">Hold steady</span>
+          </div>
+        </div>
+
+        <div class="bar-grid-header">
+          <span class="bar-help">Tap a bar to jump · Use Loop Range (or Shift-click) to loop bars (e.g., Bars 4–5 or 9–12)</span>
+          <div class="bar-header-actions">
+            <button id="clearLoopBtn" type="button" class="btn-link hidden">Clear Bar Loop</button>
+            <button id="loopRangeBtn" type="button" class="btn-mini" title="Tap start bar, then end bar to loop a range">
+              Loop Range
+            </button>
+            <button id="focusPromptToggleBtn" type="button" class="btn-mini" title="Show a blues practice constraint">
+              Focus Prompt
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hidden by default until user clicks Focus Prompt -->
+      <div id="focusPromptBar" class="focus-prompt-bar hidden" role="status">
+        <div class="focus-prompt-content">
+          <span id="focusPromptTag" class="focus-tag">Constraint</span>
+          <span id="focusPromptText" class="focus-text"></span>
+        </div>
+        <div class="focus-prompt-actions">
+          <button id="focusPromptNextBtn" type="button" class="btn-mini">↻ Next</button>
+          <button id="focusPromptCloseBtn" type="button" class="btn-mini" aria-label="Close focus prompt">✕</button>
+        </div>
+      </div>
+
+      <div id="barGrid" class="bar-grid" role="group" aria-label="12-bar blues progression"></div>
+    </section>
+
+    <!-- SHARED SVG FRETBOARD -->
+    <section class="panel fretboard-panel">
+      <div class="fretboard-header">
+        <div class="legend">
+          <span class="leg-item"><i class="dot dot-r"></i>Root (R)</span>
+          <span class="leg-item"><i class="dot dot-7"></i>Minor 7th (b7)</span>
+          <span class="leg-item"><i class="dot dot-5"></i>5th / b5</span>
+          <span class="leg-item"><i class="dot dot-3"></i>3rd / b3 (Target)</span>
+          <span id="legFlavor3" class="leg-item"><i class="dot dot-3-hollow"></i>3rd (Flavor / Pickup)</span>
+          <span id="legExt" class="leg-item hidden"><i class="dot dot-ext"></i>Extension (9/13/#9/b9)</span>
+          <span id="legPent" class="leg-item"><i class="dot dot-pent"></i>Minor Pentatonic</span>
+          <span id="legNext" class="leg-item leg-dim"><i class="dot dot-next"></i>Next-Chord Lookahead</span>
+        </div>
+        <div id="fretboardTip" class="fretboard-tip">Click fret to hear · Space = Play · C = Hear Chord · G = Guide Only · H = Hide</div>
+      </div>
+
+      <div id="fretboardWrap" class="fretboard-wrap">
+        <div id="fretboardHost"></div>
+        <div id="earModeCurtain" class="ear-curtain hidden">
+          <div>Ear Mode Active — Press <strong>H</strong> or uncheck <em>Hide Neck</em> to reveal</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPT-IN BASS FRETBOARD TOGGLE (Outside & below Guitar Fretboard box; default OFF) -->
+    <div id="bassToggleStrip" class="bass-toggle-strip">
+      <label class="toggle-chip bass-toggle-chip">
+        <input id="chkShowBass" type="checkbox" />
+        <span>Show Bass Fretboard (G – D – A – E)</span>
+      </label>
+    </div>
+
+    <!-- OPT-IN 4-STRING BASS FRETBOARD PANEL (Hidden by default) -->
+    <section id="bassPanel" class="panel bass-panel hidden">
+      <div class="bass-header">
+        <div class="bass-header-left">
+          <span class="bass-title">Bass Fretboard (G · D · A · E)</span>
+          <div id="bassPosGroup" class="segmented bass-pos-seg">
+            <button type="button" class="seg-btn active" data-bpos="box">Fretted Box</button>
+            <button type="button" class="seg-btn" data-bpos="open">Open Low</button>
+          </div>
+          <span class="leg-item bass-leg"><i class="dot dot-bass-now"></i>Playing Now</span>
+          <span class="leg-item bass-leg muted"><i class="dot dot-bass-path"></i>Bar Path</span>
+        </div>
+        <div id="bassFormulaReadout" class="bass-formula"></div>
+      </div>
+
+      <div class="fretboard-wrap">
+        <div id="bassFretboardHost"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+/*__INLINE_JS__*/
+  </script>
+</body>
+</html>
