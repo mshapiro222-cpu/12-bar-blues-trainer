@@ -841,15 +841,398 @@
     return moves.join("  |  ");
   }
 
+  // ===== v10: ALL 12 KEYS, SCALES, ARPEGGIOS, BOX 1-5 MATH & DRILLS DATA =====
+  const ALL_12_KEYS = {
+    A:    { pc: 9,  flats: false },
+    Bb:   { pc: 10, flats: true  },
+    B:    { pc: 11, flats: false },
+    C:    { pc: 0,  flats: false },
+    Db:   { pc: 1,  flats: true  },
+    D:    { pc: 2,  flats: false },
+    Eb:   { pc: 3,  flats: true  },
+    E:    { pc: 4,  flats: false },
+    F:    { pc: 5,  flats: true  },
+    "F#": { pc: 6,  flats: false },
+    G:    { pc: 7,  flats: false },
+    Ab:   { pc: 8,  flats: true  },
+  };
+  const MAJOR_KEY_NAMES = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+
+  // Exact 2-note-per-string Minor Pentatonic box offsets from low-E root fret (TAB order 0=e..5=E)
+  const PENT_BOXES = {
+    1: { span: [0, 3],  s: [[0, 3],   [0, 3],   [0, 2],  [0, 2],  [0, 2],   [0, 3]]   },
+    2: { span: [2, 5],  s: [[3, 5],   [3, 5],   [2, 4],  [2, 5],  [2, 5],   [3, 5]]   },
+    3: { span: [4, 8],  s: [[5, 7],   [5, 8],   [4, 7],  [5, 7],  [5, 7],   [5, 7]]   },
+    4: { span: [7, 10], s: [[7, 10],  [8, 10],  [7, 9],  [7, 9],  [7, 10],  [7, 10]]  },
+    5: { span: [9, 12], s: [[10, 12], [10, 12], [9, 12], [9, 12], [10, 12], [10, 12]] },
+  };
+
+  const SCALES = {
+    minor_pent: {
+      name: "Minor Pentatonic", family: "minor", vampSuffix: "7", vampQuality: "7", preferFlats: true,
+      intervals: [[0, "R"], [3, "b3"], [5, "4"], [7, "5"], [10, "b7"]], added: [],
+      desc: () => "5-note foundation of blues & rock (1 b3 4 5 b7) — 2 notes per string in every box.",
+      rel: (kpc) => `Shares boxes & notes with ${MAJOR_KEY_NAMES[(kpc + 3) % 12]} Major Pentatonic`,
+    },
+    blues: {
+      name: "Blues Scale", family: "minor", vampSuffix: "7", vampQuality: "7", preferFlats: true,
+      intervals: [[0, "R"], [3, "b3"], [5, "4"], [6, "b5"], [7, "5"], [10, "b7"]], added: [6],
+      desc: (n) => `Minor Pentatonic with the gritty flat-5 blue note (${n(6)}) — pass through b5 into 4 or 5.`,
+      rel: (kpc) => `Same 5 boxes as ${MAJOR_KEY_NAMES[kpc]} Minor Pentatonic + b5`,
+    },
+    major_pent: {
+      name: "Major Pentatonic", family: "major", vampSuffix: "7", vampQuality: "7", preferFlats: false,
+      intervals: [[0, "R"], [2, "2"], [4, "3"], [7, "5"], [9, "6"]], added: [],
+      desc: () => "Sweet, melodic 5-note scale (1 2 3 5 6) — classic B.B. King, Allman Brothers & country-blues sound.",
+      rel: (kpc) => `Exact same 5 boxes as ${MAJOR_KEY_NAMES[(kpc + 9) % 12]} Minor Pentatonic`,
+    },
+    major_blues: {
+      name: "Major Blues", family: "major", vampSuffix: "7", vampQuality: "7", preferFlats: false,
+      intervals: [[0, "R"], [2, "2"], [3, "b3"], [4, "3"], [7, "5"], [9, "6"]], added: [3],
+      desc: (n) => `Major Pentatonic + sliding minor 3rd (${n(3)}) resolving up into the sweet Major 3rd (${n(4)}).`,
+      rel: (kpc) => `Exact same notes & boxes as ${MAJOR_KEY_NAMES[(kpc + 9) % 12]} Blues Scale`,
+    },
+    ionian: {
+      name: "Ionian (Major)", family: "major", vampSuffix: "maj7", vampQuality: "maj7", preferFlats: false,
+      intervals: [[0, "R"], [2, "2"], [4, "3"], [5, "4"], [7, "5"], [9, "6"], [11, "7"]], added: [5, 11],
+      desc: (n) => `1st mode of Major (1 2 3 4 5 6 7) — standard Major scale (Major Pentatonic + 4 ${n(5)} & 7 ${n(11)}).`,
+      rel: (kpc) => `Relative minor: ${MAJOR_KEY_NAMES[(kpc + 9) % 12]} Natural Minor`,
+    },
+    dorian: {
+      name: "Dorian", family: "minor", vampSuffix: "m7", vampQuality: "m7", preferFlats: false,
+      intervals: [[0, "R"], [2, "2"], [3, "b3"], [5, "4"], [7, "5"], [9, "6"], [10, "b7"]], added: [2, 9],
+      desc: (n) => `2nd mode of Major (1 2 b3 4 5 6 b7) — Natural Minor with a raised 6 (${n(9)}) for a brighter, soulful minor sound.`,
+      rel: (kpc) => `Same notes as ${MAJOR_KEY_NAMES[(kpc + 10) % 12]} Major`,
+    },
+    phrygian: {
+      name: "Phrygian", family: "minor", vampSuffix: "m7", vampQuality: "m7", preferFlats: true,
+      intervals: [[0, "R"], [1, "b2"], [3, "b3"], [5, "4"], [7, "5"], [8, "b6"], [10, "b7"]], added: [1, 8],
+      desc: (n) => `3rd mode of Major (1 b2 b3 4 5 b6 b7) — Natural Minor with a flat b2 (${n(1)}) for dark Spanish/metal tension.`,
+      rel: (kpc) => `Same notes as ${MAJOR_KEY_NAMES[(kpc + 8) % 12]} Major`,
+    },
+    lydian: {
+      name: "Lydian", family: "major", vampSuffix: "maj7", vampQuality: "maj7", preferFlats: false,
+      intervals: [[0, "R"], [2, "2"], [4, "3"], [6, "#4"], [7, "5"], [9, "6"], [11, "7"]], added: [6, 11],
+      desc: (n) => `4th mode of Major (1 2 3 #4 5 6 7) — Major scale with a raised #4 (${n(6)}) for a bright, floating sound.`,
+      rel: (kpc) => `Same notes as ${MAJOR_KEY_NAMES[(kpc + 7) % 12]} Major`,
+    },
+    mixolydian: {
+      name: "Mixolydian", family: "major", vampSuffix: "7", vampQuality: "7", preferFlats: false,
+      intervals: [[0, "R"], [2, "2"], [4, "3"], [5, "4"], [7, "5"], [9, "6"], [10, "b7"]], added: [5, 10],
+      desc: (n) => `5th mode of Major (1 2 3 4 5 6 b7) — Major scale with a flat b7 (${n(10)}) for blues-rock dominant jams.`,
+      rel: (kpc) => `Same notes as ${MAJOR_KEY_NAMES[(kpc + 5) % 12]} Major`,
+    },
+    aeolian: {
+      name: "Aeolian (Natural Minor)", family: "minor", vampSuffix: "m7", vampQuality: "m7", preferFlats: true,
+      intervals: [[0, "R"], [2, "2"], [3, "b3"], [5, "4"], [7, "5"], [8, "b6"], [10, "b7"]], added: [2, 8],
+      desc: (n) => `6th mode of Major (1 2 b3 4 5 b6 b7) — standard Natural Minor (Minor Pentatonic + 2 ${n(2)} & b6 ${n(8)}).`,
+      rel: (kpc) => `Same notes as ${MAJOR_KEY_NAMES[(kpc + 3) % 12]} Major`,
+    },
+    locrian: {
+      name: "Locrian", family: "minor", vampSuffix: "m7b5", vampQuality: "m7b5", preferFlats: true,
+      intervals: [[0, "R"], [1, "b2"], [3, "b3"], [5, "4"], [6, "b5"], [8, "b6"], [10, "b7"]], added: [1, 6, 8],
+      desc: (n) => `7th mode of Major (1 b2 b3 4 b5 b6 b7) — Natural Minor with a flat b2 (${n(1)}) & b5 (${n(6)}) for half-diminished tension.`,
+      rel: (kpc) => `Same notes as ${MAJOR_KEY_NAMES[(kpc + 1) % 12]} Major`,
+    },
+    harmonic_minor: {
+      name: "Harmonic Minor", family: "minor", vampSuffix: "m7", vampQuality: "m7", preferFlats: true,
+      intervals: [[0, "R"], [2, "2"], [3, "b3"], [5, "4"], [7, "5"], [8, "b6"], [11, "7"]], added: [2, 8, 11],
+      desc: (n) => `Natural Minor with a dramatic raised Major 7th (${n(11)}) creating a strong pull back to the root.`,
+      rel: (kpc) => `Natural Minor (${MAJOR_KEY_NAMES[kpc]}m) with raised 7th`,
+    },
+  };
+
+  const ARPEGGIOS = {
+    maj_triad: {
+      name: "Major Triad", family: "major", vampSuffix: "", vampQuality: "maj", preferFlats: false,
+      intervals: [[0, "R"], [4, "3"], [7, "5"]], added: [],
+      desc: () => "Bright 3-note core of Major harmony (1 3 5) — try G-B-e or D-G-B string sets to see every triad inversion up the neck.",
+      rel: (kpc) => `Lives inside ${MAJOR_KEY_NAMES[kpc]} Major Pentatonic`,
+    },
+    min_triad: {
+      name: "Minor Triad", family: "minor", vampSuffix: "m", vampQuality: "min", preferFlats: true,
+      intervals: [[0, "R"], [3, "b3"], [7, "5"]], added: [],
+      desc: () => "Dark 3-note core of Minor harmony (1 b3 5) — use 3-string sets (G-B-e / D-G-B) to lock in movable minor triads.",
+      rel: (kpc) => `Lives inside ${MAJOR_KEY_NAMES[kpc]} Minor Pentatonic`,
+    },
+    sus4: {
+      name: "Sus4", family: "major", vampSuffix: "sus4", vampQuality: "sus4", preferFlats: false,
+      intervals: [[0, "R"], [5, "4"], [7, "5"]], added: [5],
+      desc: (n) => `Suspended triad replacing the 3rd with the 4th (${n(5)}) — creates an open, airy tension that wants to resolve down to the 3rd.`,
+      rel: () => "Classic rock/pop open voicing (1 4 5)",
+    },
+    dim_triad: {
+      name: "Diminished Triad", family: "minor", vampSuffix: "dim", vampQuality: "dim", preferFlats: true,
+      intervals: [[0, "R"], [3, "b3"], [6, "b5"]], added: [6],
+      desc: (n) => `Stacked minor 3rds (1 b3 b5) — tight, tense passing triad built around the flat-5 (${n(6)}).`,
+      rel: () => "Symmetrical minor-3rd tension",
+    },
+    aug_triad: {
+      name: "Augmented Triad", family: "major", vampSuffix: "aug", vampQuality: "aug", preferFlats: false,
+      intervals: [[0, "R"], [4, "3"], [8, "#5"]], added: [8],
+      desc: (n) => `Stacked major 3rds (1 3 #5) — dreamy, floating turnaround sound with raised #5 (${n(8)}); repeats every 4 frets!`,
+      rel: () => "Symmetrical every 4 frets",
+    },
+    dom7: {
+      name: "Dominant 7", family: "major", vampSuffix: "7", vampQuality: "7", preferFlats: false,
+      intervals: [[0, "R"], [4, "3"], [7, "5"], [10, "b7"]], added: [],
+      desc: () => "The essential blues chord arpeggio (1 3 5 b7) — Major triad plus bluesy b7; outlines I7, IV7, and V7 changes cleanly.",
+      rel: (kpc) => `Outlines ${MAJOR_KEY_NAMES[kpc]} Mixolydian`,
+    },
+    dom7_blues: {
+      name: "Dom 7 Blues", family: "major", vampSuffix: "7", vampQuality: "7", preferFlats: false,
+      intervals: [[0, "R"], [3, "b3"], [4, "3"], [7, "5"], [10, "b7"]], added: [3],
+      desc: (n) => `Hybrid blues arpeggio (1 b3 3 5 b7) — Dominant 7 with the passing minor 3rd (${n(3)}) to hammer/slide straight into the Major 3rd (${n(4)}).`,
+      rel: () => "Classic blues b3 → 3 scoop built into Dom 7",
+    },
+    maj7: {
+      name: "Major 7", family: "major", vampSuffix: "maj7", vampQuality: "maj7", preferFlats: false,
+      intervals: [[0, "R"], [4, "3"], [7, "5"], [11, "7"]], added: [],
+      desc: () => "Smooth, lush jazz/soul Major chord arpeggio (1 3 5 7) — Major triad topped with a sweet Major 7th.",
+      rel: (kpc) => `Outlines ${MAJOR_KEY_NAMES[kpc]} Major (Ionian)`,
+    },
+    min7: {
+      name: "Minor 7", family: "minor", vampSuffix: "m7", vampQuality: "m7", preferFlats: true,
+      intervals: [[0, "R"], [3, "b3"], [7, "5"], [10, "b7"]], added: [],
+      desc: () => "Smooth minor blues & soul arpeggio (1 b3 5 b7) — literally 4 of the 5 notes in your Minor Pentatonic boxes!",
+      rel: (kpc) => `Lives right inside ${MAJOR_KEY_NAMES[kpc]} Minor Pentatonic`,
+    },
+    m7b5: {
+      name: "Half-Dim (m7b5)", family: "minor", vampSuffix: "m7b5", vampQuality: "m7b5", preferFlats: true,
+      intervals: [[0, "R"], [3, "b3"], [6, "b5"], [10, "b7"]], added: [6],
+      desc: (n) => `Minor 7 with a lowered flat-5 (${n(6)}) (1 b3 b5 b7) — classic minor ii–V–i and blues turnaround tension chord.`,
+      rel: (kpc) => `Outlines ${MAJOR_KEY_NAMES[kpc]} Locrian`,
+    },
+    dim7: {
+      name: "Diminished 7", family: "minor", vampSuffix: "dim7", vampQuality: "dim7", preferFlats: true,
+      intervals: [[0, "R"], [3, "b3"], [6, "b5"], [9, "bb7"]], added: [6],
+      desc: () => "Four stacked minor 3rds (1 b3 b5 bb7) — totally symmetrical shape that repeats every 3 frets up the entire neck.",
+      rel: () => "Repeats identically every 3 frets",
+    },
+    dom9: {
+      name: "Dominant 9", family: "major", vampSuffix: "9", vampQuality: "9", preferFlats: false,
+      intervals: [[0, "R"], [4, "3"], [7, "5"], [10, "b7"], [2, "9"]], added: [2],
+      desc: (n) => `Funky, Texas-blues & T-Bone Walker dominant arpeggio (1 3 5 b7 9) — Dominant 7 + sweet 9th (${n(2)}).`,
+      rel: () => "Classic blues/funk upgrade over Dom 7",
+    },
+    maj9: {
+      name: "Major 9", family: "major", vampSuffix: "maj9", vampQuality: "maj9", preferFlats: false,
+      intervals: [[0, "R"], [4, "3"], [7, "5"], [11, "7"], [2, "9"]], added: [2],
+      desc: (n) => `Warm, shimmering neo-soul & jazz arpeggio (1 3 5 7 9) — Major 7 + bright 9th (${n(2)}).`,
+      rel: () => "Rich extension over Major 7",
+    },
+    min9: {
+      name: "Minor 9", family: "minor", vampSuffix: "m9", vampQuality: "m9", preferFlats: true,
+      intervals: [[0, "R"], [3, "b3"], [7, "5"], [10, "b7"], [2, "9"]], added: [2],
+      desc: (n) => `Lush, expressive minor-blues & soul arpeggio (1 b3 5 b7 9) — Minor 7 + moody 9th (${n(2)}).`,
+      rel: (kpc) => `Lives inside ${MAJOR_KEY_NAMES[kpc]} Dorian & Natural Minor`,
+    },
+  };
+
+  function computeBoxInstances(keyPc, item, boxNum, isArp) {
+    const anchorMinorPc = item.family === "major" ? (keyPc + 9) % 12 : keyPc;
+    const baseE = (anchorMinorPc - 4 + 12) % 12;
+    const tmpl = PENT_BOXES[boxNum];
+    if (!tmpl) return [];
+    const noteSet = new Set(item.intervals.map(([semi]) => (keyPc + semi) % 12));
+    const isPurePent = !isArp && item.intervals.length === 5;
+    const isBlues6 = !isArp && item.intervals.length === 6;
+
+    const instances = [];
+    for (const octShift of [-12, 0, 12]) {
+      const bMin = baseE + tmpl.span[0] + octShift;
+      const bMax = baseE + tmpl.span[1] + octShift;
+      if (bMin < 0 || bMax > MAX_FRET) continue;
+
+      const chosen = new Set();
+      let minUsed = bMin;
+      let maxUsed = bMax;
+
+      if (isPurePent || isBlues6) {
+        STRINGS.forEach((s) => {
+          const f1 = baseE + tmpl.s[s.index][0] + octShift;
+          const f2 = baseE + tmpl.s[s.index][1] + octShift;
+          chosen.add(`${s.index}:${f1}`);
+          chosen.add(`${s.index}:${f2}`);
+          if (isBlues6) {
+            const bluePc = (keyPc + item.added[0]) % 12;
+            for (let f = Math.max(bMin, f1 - 1); f <= Math.min(bMax, f2 + 1); f++) {
+              if ((s.openMidi + f) % 12 === bluePc) chosen.add(`${s.index}:${f}`);
+            }
+          }
+        });
+      } else {
+        const lowMidi = STRINGS[5].openMidi + baseE + tmpl.s[5][0] + octShift;
+        const highMidi = STRINGS[0].openMidi + baseE + tmpl.s[0][1] + octShift;
+        const center = (bMin + bMax) / 2;
+
+        for (let midi = lowMidi; midi <= highMidi; midi++) {
+          if (!noteSet.has(midi % 12)) continue;
+          let best = null;
+          for (const s of STRINGS) {
+            const f = midi - s.openMidi;
+            if (f < 0 || f > MAX_FRET) continue;
+            const fLow = baseE + tmpl.s[s.index][0] + octShift;
+            const fHigh = baseE + tmpl.s[s.index][1] + octShift;
+            if (f < bMin - 1 || f > bMax + 1) continue;
+            const insideCore = f >= fLow && f <= fHigh ? 0 : 1;
+            const insideSpan = f >= bMin && f <= bMax ? 0 : 1;
+            const dist = Math.abs(f - center);
+            const score = insideCore * 2 + insideSpan * 3 + dist;
+            if (!best || score < best.score) best = { sIdx: s.index, f, score };
+          }
+          if (best) {
+            chosen.add(`${best.sIdx}:${best.f}`);
+            if (best.f < minUsed) minUsed = best.f;
+            if (best.f > maxUsed) maxUsed = best.f;
+          }
+        }
+      }
+      instances.push({ boxNum, minF: minUsed, maxF: maxUsed, notes: chosen });
+    }
+    return instances;
+  }
+
+  function buildVampBarObj(keyName, quality) {
+    const k = ALL_12_KEYS[keyName] || ALL_12_KEYS.A;
+    const pc = k.pc;
+    const r = pc >= 9 ? 36 + pc : 48 + pc;
+    let voicing;
+    let bassWalk = "dom";
+    if (quality === "maj7") {
+      voicing = [r + 4, r + 7, r + 11, r + 12];
+      bassWalk = "dom";
+    } else if (quality === "maj") {
+      voicing = [r, r + 4, r + 7, r + 12];
+      bassWalk = "dom";
+    } else if (quality === "maj9") {
+      voicing = [r + 4, r + 7, r + 11, r + 14];
+      bassWalk = "dom";
+    } else if (quality === "sus4") {
+      voicing = [r, r + 5, r + 7, r + 12];
+      bassWalk = "dom";
+    } else if (quality === "aug") {
+      voicing = [r, r + 4, r + 8, r + 12];
+      bassWalk = "dom";
+    } else if (quality === "min") {
+      voicing = [r, r + 3, r + 7, r + 12];
+      bassWalk = "min";
+    } else if (quality === "m7") {
+      voicing = [r + 3, r + 7, r + 10, r + 12];
+      bassWalk = "min";
+    } else if (quality === "m9") {
+      voicing = [r + 3, r + 7, r + 10, r + 14];
+      bassWalk = "min";
+    } else if (quality === "m7b5") {
+      voicing = [r + 3, r + 6, r + 10, r + 12];
+      bassWalk = "halfdim";
+    } else if (quality === "dim") {
+      voicing = [r, r + 3, r + 6, r + 12];
+      bassWalk = "halfdim";
+    } else if (quality === "dim7") {
+      voicing = [r + 3, r + 6, r + 9, r + 12];
+      bassWalk = "halfdim";
+    } else if (quality === "9") {
+      voicing = [r + 4, r + 7, r + 10, r + 14];
+      bassWalk = "dom";
+    } else {
+      voicing = [r + 4, r + 7, r + 10, r + 12];
+      bassWalk = "dom";
+    }
+    return {
+      bar: 1,
+      roman: "Vamp",
+      chordName: `${keyName}${quality === "maj" ? "" : quality}`,
+      chord: {
+        name: `${keyName}${quality === "maj" ? "" : quality}`,
+        rootPc: pc,
+        quality,
+        bassWalk,
+        voicing,
+        bassRoot: bassRootForPc(pc),
+      },
+    };
+  }
+
+  // Tab 2 Drills Constants
+  const CIRCLE_4_ALL = ["C", "F", "Bb", "Eb", "Ab", "Db", "Gb", "B", "E", "A", "D", "G"];
+  const CIRCLE_4_NAT = ["C", "F", "B", "E", "A", "D", "G"];
+  const DRILL_NOTE_PC = {
+    C: 0, Db: 1, "C#": 1, D: 2, Eb: 3, "D#": 3, E: 4, F: 5,
+    Gb: 6, "F#": 6, G: 7, Ab: 8, "G#": 8, A: 9, Bb: 10, "A#": 10, B: 11,
+  };
+  const DRILL_INTERVALS = {
+    1:  { semi: 1,  sym: "b2",  name: "Minor 2nd",   res: [1, 0] },
+    2:  { semi: 2,  sym: "2",   name: "Major 2nd",   res: [2, 0] },
+    3:  { semi: 3,  sym: "b3",  name: "Minor 3rd",   res: [3, 0] },
+    4:  { semi: 4,  sym: "M3",  name: "Major 3rd",   res: [4, 2, 0] },
+    5:  { semi: 5,  sym: "4",   name: "Perfect 4th", res: [5, 4, 0] },
+    6:  { semi: 6,  sym: "b5",  name: "Tritone",     res: [6, 7, 0] },
+    7:  { semi: 7,  sym: "5",   name: "Perfect 5th", res: [7, 0] },
+    8:  { semi: 8,  sym: "b6",  name: "Minor 6th",   res: [8, 7, 0] },
+    9:  { semi: 9,  sym: "6",   name: "Major 6th",   res: [9, 7, 0] },
+    10: { semi: 10, sym: "b7",  name: "Minor 7th",   res: [10, 0] },
+    11: { semi: 11, sym: "M7",  name: "Major 7th",   res: [11, 12] },
+    12: { semi: 12, sym: "Oct", name: "Octave",      res: [12, 0] },
+  };
+  const EQ_LEVELS = {
+    lv1: [3, 4, 7],
+    lv2: [3, 4, 5, 7, 10, 12],
+    lv3: [2, 4, 5, 7, 9, 11, 12],
+    lv4: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+  };
+  const QUIZ_ROOTS = {
+    D:  { midi: 50, stringIndex: 4, fret: 5, name: "D" },
+    Eb: { midi: 51, stringIndex: 4, fret: 6, name: "Eb" },
+    E:  { midi: 52, stringIndex: 4, fret: 7, name: "E" },
+    F:  { midi: 53, stringIndex: 3, fret: 3, name: "F" },
+    Gb: { midi: 54, stringIndex: 3, fret: 4, name: "Gb" },
+    G:  { midi: 55, stringIndex: 3, fret: 5, name: "G" },
+    Ab: { midi: 56, stringIndex: 3, fret: 6, name: "Ab" },
+    A:  { midi: 57, stringIndex: 3, fret: 7, name: "A" },
+    Bb: { midi: 58, stringIndex: 3, fret: 8, name: "Bb" },
+    B:  { midi: 59, stringIndex: 2, fret: 4, name: "B" },
+    C:  { midi: 60, stringIndex: 2, fret: 5, name: "C" },
+    Db: { midi: 61, stringIndex: 2, fret: 6, name: "Db" },
+  };
+  const QUIZ_ROOTS_LOW = {
+    E:  { midi: 40, stringIndex: 5, fret: 0,  name: "E" },
+    F:  { midi: 41, stringIndex: 5, fret: 1,  name: "F" },
+    Gb: { midi: 42, stringIndex: 5, fret: 2,  name: "Gb" },
+    G:  { midi: 43, stringIndex: 5, fret: 3,  name: "G" },
+    Ab: { midi: 44, stringIndex: 5, fret: 4,  name: "Ab" },
+    A:  { midi: 45, stringIndex: 5, fret: 5,  name: "A" },
+    Bb: { midi: 46, stringIndex: 5, fret: 6,  name: "Bb" },
+    B:  { midi: 47, stringIndex: 5, fret: 7,  name: "B" },
+    C:  { midi: 48, stringIndex: 5, fret: 8,  name: "C" },
+    Db: { midi: 49, stringIndex: 5, fret: 9,  name: "Db" },
+    D:  { midi: 50, stringIndex: 5, fret: 10, name: "D" },
+    Eb: { midi: 51, stringIndex: 5, fret: 11, name: "Eb" },
+  };
+
   GCT.Theory = {
     STRINGS,
     BASS_STRINGS,
     BASS_BOXES,
     MAX_FRET,
+    SHARP_NAMES,
+    FLAT_NAMES,
     CHORDS,
     BLUES_KEYS,
     BLUES_STYLES,
     FOCUS_PROMPTS,
+    ALL_12_KEYS,
+    MAJOR_KEY_NAMES,
+    PENT_BOXES,
+    SCALES,
+    ARPEGGIOS,
+    CIRCLE_4_ALL,
+    CIRCLE_4_NAT,
+    DRILL_NOTE_PC,
+    DRILL_INTERVALS,
+    EQ_LEVELS,
+    QUIZ_ROOTS,
+    QUIZ_ROOTS_LOW,
     getProgression,
     getMinorPentatonicSet,
     pcToName,
@@ -861,5 +1244,7 @@
     getFretMidi,
     getBassFretMidi,
     buildBarBassPlan,
+    computeBoxInstances,
+    buildVampBarObj,
   };
 })();

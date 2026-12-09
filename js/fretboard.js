@@ -10,8 +10,11 @@
     b3: { fill: "#10b981", text: "#042117" },
     b7: { fill: "#38bdf8", text: "#041b29" },
     "7": { fill: "#38bdf8", text: "#041b29" },
+    bb7: { fill: "#38bdf8", text: "#041b29" },
     "5": { fill: "#a78bfa", text: "#180f2e" },
     b5: { fill: "#a78bfa", text: "#180f2e" },
+    added: { fill: "#f472b6", text: "#260516" },
+    other: { fill: "#cbd5e1", text: "#0f172a" },
     pass: { fill: "#e2e8f0", text: "#0f172a" },
   };
 
@@ -23,6 +26,8 @@
     dgb: new Set([1, 2, 3]),
     dgbe: new Set([0, 1, 2, 3]),
     gbe: new Set([0, 1, 2]),
+    adg: new Set([2, 3, 4]),
+    ead: new Set([3, 4, 5]),
   };
 
   function el(tag, attrs, textContent) {
@@ -232,6 +237,7 @@
           });
 
           hitGroup.addEventListener("pointerdown", (ev) => {
+            if (ev.pointerType === "touch") return; // v10: never trigger notes or block scroll on touchscreens
             if (ev.button !== undefined && ev.button !== 0) return;
             ev.preventDefault();
             if (this.onFretClick) {
@@ -272,7 +278,7 @@
 
     render(state) {
       const {
-        mode, // "jam" | "drill" | "lick"
+        mode, // "jam" | "drill" | "lick" | "scales"
         keyName,
         barObj,
         nextBarObj,
@@ -285,18 +291,18 @@
         lookaheadActive,
         clampMin,
         clampMax,
-        drillTarget,
+        drillRender, // { markers: [...], highlightStringIdx: -1 }
         lickData, // built lick object (when mode === "lick")
         lickActiveEventIdx, // integer or -1
+        scalesRender, // Tab 4 Scales & Arpeggios precomputed render payload
       } = state;
 
       const chord = barObj ? barObj.chord : GCT.Theory.CHORDS.A7;
       const nextChord = nextBarObj ? nextBarObj.chord : null;
       const thirdStyle = barObj ? barObj.thirdStyle : "hollow";
-      const drillKey = drillTarget
-        ? `${drillTarget.stringIndex}:${drillTarget.fret}:${drillTarget.revealed}:${drillTarget.noteName}`
-        : "none";
+      const drillKey = drillRender ? drillRender.sig : "none";
       const lickKey = lickData ? `${lickData.id}:${lickData.keyName}:${lickActiveEventIdx}` : "none";
+      const scalesKey = scalesRender ? scalesRender.sig : "none";
 
       const renderKey = [
         mode,
@@ -316,6 +322,7 @@
         clampMax,
         drillKey,
         lickKey,
+        scalesKey,
       ].join("|");
 
       if (renderKey === this._lastRenderKey) {
@@ -338,7 +345,7 @@
         effMax = Math.min(this.maxFret, Math.max(lickData.maxFret, lickData.minFret + 3));
       }
 
-      // Update clamp highlight box
+      // Update clamp / box highlight layer
       this.clampBgLayer.innerHTML = "";
       if ((mode === "jam" || mode === "lick") && (effMin > 0 || effMax < this.maxFret)) {
         const { x1, x2 } = this._fretBandBounds(effMin, effMax);
@@ -354,26 +361,64 @@
             "stroke-width": 1.5,
           })
         );
+      } else if (mode === "scales" && scalesRender) {
+        (scalesRender.neighborInsts || []).forEach((inst) => {
+          const { x1, x2 } = this._fretBandBounds(inst.minF, inst.maxF);
+          this.clampBgLayer.appendChild(
+            el("rect", {
+              x: x1,
+              y: neckTop - 3,
+              width: x2 - x1,
+              height: neckH + 6,
+              rx: 6,
+              fill: "rgba(16, 185, 129, 0.05)",
+              stroke: "rgba(16, 185, 129, 0.45)",
+              "stroke-width": 1.3,
+              "stroke-dasharray": "5 4",
+            })
+          );
+        });
+        (scalesRender.activeInsts || []).forEach((inst) => {
+          const { x1, x2 } = this._fretBandBounds(inst.minF, inst.maxF);
+          this.clampBgLayer.appendChild(
+            el("rect", {
+              x: x1,
+              y: neckTop - 3,
+              width: x2 - x1,
+              height: neckH + 6,
+              rx: 6,
+              fill: "rgba(59, 130, 246, 0.09)",
+              stroke: "rgba(96, 165, 250, 0.6)",
+              "stroke-width": 1.5,
+            })
+          );
+        });
       }
 
       // Update strings, left string labels, and fret numbers
       this.stringsLayer.innerHTML = "";
+      const drillHiStr = mode === "drill" && drillRender ? drillRender.highlightStringIdx : -1;
+      const scalesAllowed =
+        mode === "scales" && scalesRender
+          ? (STRING_SETS[scalesRender.stringSet] || STRING_SETS.all)
+          : STRING_SETS.all;
+
       for (const s of GCT.Theory.STRINGS) {
         const y = this.stringYs[s.index];
-        const isDrillTargetString =
-          mode === "drill" && drillTarget && drillTarget.stringIndex === s.index;
+        const isDrillTargetString = mode === "drill" && drillHiStr === s.index;
         const isJamActiveString = mode !== "jam" || activeStrings.has(s.index);
+        const isScalesActiveString = mode !== "scales" || scalesAllowed.has(s.index);
 
         let stringStroke = "#64748b";
         let stringOpacity = 0.85;
         let labelFill = "#cbd5e1";
 
-        if (mode === "drill" && drillTarget) {
+        if (mode === "drill" && drillHiStr >= 0) {
           if (isDrillTargetString) {
-            stringStroke = "#10b981";
-            labelFill = "#10b981";
+            stringStroke = "#fbbf24";
+            labelFill = "#fbbf24";
           } else {
-            stringOpacity = 0.3;
+            stringOpacity = 0.35;
           }
         } else if (mode === "jam" && !isJamActiveString) {
           stringOpacity = 0.22;
@@ -381,6 +426,9 @@
         } else if (mode === "jam" && stringFilter !== "all" && isJamActiveString) {
           stringStroke = "#8596ad";
           labelFill = "#f1f5f9";
+        } else if (mode === "scales" && !isScalesActiveString) {
+          stringOpacity = 0.26;
+          labelFill = "#475569";
         }
 
         this.stringsLayer.appendChild(
@@ -413,7 +461,13 @@
       }
 
       for (let f = 0; f <= this.maxFret; f++) {
-        const inZone = mode === "drill" || (f >= effMin && f <= effMax);
+        let inZone = mode === "drill" || (f >= effMin && f <= effMax);
+        if (mode === "scales" && scalesRender) {
+          inZone =
+            scalesRender.box === 0 ||
+            (scalesRender.activeInsts || []).some((i) => f >= i.minF && f <= i.maxF) ||
+            (scalesRender.neighborInsts || []).some((i) => f >= i.minF && f <= i.maxF);
+        }
         const isMarker = f === 0 || f === 3 || f === 5 || f === 7 || f === 9 || f === 12 || f === 15 || f === 17;
         this.stringsLayer.appendChild(
           el(
@@ -612,35 +666,163 @@
             }
           }
         }
-      } else if (mode === "drill" && drillTarget && drillTarget.revealed) {
-        const y = this.stringYs[drillTarget.stringIndex];
-        const x = this._fretCenterX(drillTarget.fret);
-        const midi = GCT.Theory.getFretMidi(drillTarget.stringIndex, drillTarget.fret);
-        frag.appendChild(
-          el("circle", {
-            cx: x,
-            cy: y,
-            r: 15,
-            fill: "#10b981",
-            stroke: "#ecfdf5",
-            "stroke-width": 2.5,
-          })
-        );
-        const noteText = drillTarget.noteName || GCT.Theory.pcToName(midi % 12, keyCfg.preferFlats);
-        frag.appendChild(
-          el(
-            "text",
-            {
-              x,
-              y: y + 4.5,
-              fill: "#042117",
-              "font-size": 12,
-              "font-weight": 800,
-              "text-anchor": "middle",
-            },
-            noteText
-          )
-        );
+      } else if (mode === "drill" && drillRender && drillRender.markers) {
+        for (const m of drillRender.markers) {
+          if (m.fret < 0 || m.fret > this.maxFret) continue;
+          const y = this.stringYs[m.stringIndex];
+          const x = this._fretCenterX(m.fret);
+          const r = m.pulse ? 14 : 12.5;
+          if (m.pulse) {
+            frag.appendChild(
+              el("circle", {
+                cx: x,
+                cy: y,
+                r: 18,
+                fill: "none",
+                stroke: "#fde68a",
+                "stroke-width": 2.2,
+                opacity: 0.9,
+              })
+            );
+          }
+          frag.appendChild(
+            el("circle", {
+              cx: x,
+              cy: y,
+              r,
+              fill: m.color || "#10b981",
+              stroke: m.stroke || "#0f1218",
+              "stroke-width": 2,
+            })
+          );
+          const lbl = m.label || "";
+          frag.appendChild(
+            el(
+              "text",
+              {
+                x,
+                y: y + 4.2,
+                fill: m.textColor || "#042117",
+                "font-size": lbl.length > 2 ? 10 : 12,
+                "font-weight": 800,
+                "font-family": "Consolas, monospace",
+                "text-anchor": "middle",
+              },
+              lbl
+            )
+          );
+        }
+      } else if (mode === "scales" && scalesRender) {
+        const sr = scalesRender;
+        // 1. Ghost Pentatonic circles underneath bright Arpeggio dots
+        if (sr.isArp && sr.ghostSet && sr.ghostSet.size > 0) {
+          for (const s of GCT.Theory.STRINGS) {
+            if (!scalesAllowed.has(s.index)) continue;
+            const y = this.stringYs[s.index];
+            for (let f = 0; f <= this.maxFret; f++) {
+              const keyStr = `${s.index}:${f}`;
+              if (!sr.ghostSet.has(keyStr)) continue;
+              const pc = (s.openMidi + f) % 12;
+              const semi = (pc - sr.keyPc + 12) % 12;
+              if (sr.roleMap.has(semi)) continue;
+              frag.appendChild(
+                el("circle", {
+                  cx: this._fretCenterX(f),
+                  cy: y,
+                  r: 8.5,
+                  fill: "rgba(148, 163, 184, 0.12)",
+                  stroke: "#94a3b8",
+                  "stroke-width": 1.3,
+                  "stroke-dasharray": "3 2",
+                  opacity: 0.58,
+                })
+              );
+            }
+          }
+        }
+
+        // 2. Primary, neighbor, and outside Scale/Arpeggio dots
+        for (const s of GCT.Theory.STRINGS) {
+          if (!scalesAllowed.has(s.index)) continue;
+          const y = this.stringYs[s.index];
+          for (let f = 0; f <= this.maxFret; f++) {
+            const pc = (s.openMidi + f) % 12;
+            const semi = (pc - sr.keyPc + 12) % 12;
+            if (!sr.roleMap.has(semi)) continue;
+            const keyStr = `${s.index}:${f}`;
+            const inPrimary = sr.box === 0 || sr.primaryNotes.has(keyStr);
+            const inNeighbor = !inPrimary && sr.neighborNotes.has(keyStr);
+            if (!inPrimary && !inNeighbor && sr.hideOutside) continue;
+
+            const role = sr.roleMap.get(semi);
+            const isAdd = sr.hasAdded && (sr.isArp || sr.highlightAdded) && sr.addedSet.has(semi);
+            const col = isAdd ? ROLE_COLORS.added : (ROLE_COLORS[role] || ROLE_COLORS.other);
+            const x = this._fretCenterX(f);
+            const r =
+              role === "R"
+                ? 13.5
+                : isAdd
+                  ? 12.5
+                  : role === "3" || role === "b3" || role === "b7" || role === "7" || role === "bb7"
+                    ? 12
+                    : 11;
+            const isSwept = sr.activeSweepKey === keyStr;
+            const op = isSwept ? 1 : inPrimary ? 1 : inNeighbor ? 0.62 : 0.18;
+
+            const g = el("g", { opacity: op });
+            if (isSwept) {
+              g.appendChild(
+                el("circle", {
+                  cx: x,
+                  cy: y,
+                  r: r + 5,
+                  fill: "none",
+                  stroke: "#fde68a",
+                  "stroke-width": 2.6,
+                })
+              );
+            } else if (isAdd && inPrimary) {
+              g.appendChild(
+                el("circle", {
+                  cx: x,
+                  cy: y,
+                  r: r + 3,
+                  fill: "none",
+                  stroke: "#f9a8d4",
+                  "stroke-width": 1.5,
+                  opacity: 0.85,
+                })
+              );
+            }
+            g.appendChild(
+              el("circle", {
+                cx: x,
+                cy: y,
+                r,
+                fill: col.fill,
+                stroke: role === "R" ? "#fffbeb" : "none",
+                "stroke-width": role === "R" ? 1.4 : 0,
+              })
+            );
+            const lbl = sr.labelMode === "interval" ? role : sr.noteNames[pc];
+            g.appendChild(
+              el(
+                "text",
+                {
+                  x,
+                  y: y + 4.1,
+                  fill: col.text,
+                  "font-size": lbl.length > 2 ? 9.5 : lbl.length > 1 ? 10.5 : 12,
+                  "font-weight": 800,
+                  "font-family": "Consolas, monospace",
+                  "text-anchor": "middle",
+                },
+                lbl
+              )
+            );
+            frag.appendChild(g);
+          }
+        }
       } else if (mode === "lick" && lickData) {
         // 1. Subtle ghost map of every unique (string, fret) used by this lick
         const usedSpots = new Map();
@@ -926,6 +1108,7 @@
           const midi = GCT.Theory.getBassFretMidi(s.index, f);
           const hitGroup = el("g", { class: "fret-hit", "data-bstring": s.index, "data-bfret": f });
           hitGroup.addEventListener("pointerdown", (ev) => {
+            if (ev.pointerType === "touch") return; // v10: disable touch-to-play on mobile scroll
             if (ev.button !== undefined && ev.button !== 0) return;
             ev.preventDefault();
             if (this.onFretClick) this.onFretClick({ stringIndex: s.index, fret: f, midi });

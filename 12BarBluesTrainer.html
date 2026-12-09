@@ -1323,6 +1323,653 @@ input[type="range"] {
   }
 }
 
+/* =====================================================================
+   v10: GLOBAL SHORTCUTS POPOVER, DRILLS TAB, SCALES & ARPEGGIOS TAB
+   ===================================================================== */
+.btn-accent {
+  background: var(--c-accent);
+  color: #fff;
+  border: 1px solid #60a5fa;
+}
+.btn-accent:hover {
+  background: #2563eb;
+}
+.root-select {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 33px;
+}
+.root-select:focus {
+  outline: none;
+  border-color: var(--c-accent);
+}
+.dot-added {
+  background: #f472b6;
+  box-shadow: 0 0 0 2px rgba(244, 114, 182, 0.4);
+}
+.dot-scale-other {
+  background: #cbd5e1;
+}
+.dot-ghost-pent {
+  background: transparent;
+  border: 1.5px dashed #94a3b8;
+}
+
+/* Global Shortcuts Pill + Floating Card (Desktop only) */
+.shortcuts-wrap {
+  position: relative;
+  display: inline-block;
+}
+.shortcuts-btn {
+  background: var(--panel-2);
+  color: #cbd5e1;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.shortcuts-btn:hover {
+  color: #fff;
+  border-color: #60a5fa;
+}
+.shortcuts-pop {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 40;
+  width: 280px;
+  background: #111722;
+  border: 1px solid #3b4a66;
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.58);
+}
+.shortcuts-wrap:hover .shortcuts-pop,
+.shortcuts-wrap.open .shortcuts-pop {
+  display: block;
+}
+.sc-title {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+.sc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: #e2e8f0;
+  padding: 3px 0;
+}
+.shortcuts-pop kbd {
+  background: var(--panel-2);
+  border: 1px solid #475569;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-family: Consolas, monospace;
+  font-size: 0.74rem;
+  color: #93c5fd;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Tab 2: Drills Switcher & Always-Visible Stage */
+.drill-nav-panel {
+  padding: 8px 12px;
+}
+.drill-switcher {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.drill-pill {
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 8px 13px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  touch-action: manipulation;
+  transition: all 0.12s ease;
+}
+.drill-pill:hover {
+  color: var(--text);
+  border-color: #475569;
+}
+.drill-pill.active {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+  border-color: var(--c-accent);
+  box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.35);
+}
+.pill-tag {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--muted);
+  font-weight: 700;
+}
+.drill-pill.active .pill-tag {
+  background: rgba(59, 130, 246, 0.28);
+  color: #dbeafe;
+}
+.note-pick-seg .seg-btn {
+  padding: 5px 7.5px;
+  font-size: 0.78rem;
+}
+.eq-settings-row {
+  gap: 8px 9px;
+}
+.eq-settings-row .seg-btn {
+  padding: 6px 8.5px;
+  font-size: 0.8rem;
+}
+
+.drill-stage-panel {
+  padding: 12px 15px;
+}
+.drill-stage-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.stage-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.stage-prompt-area {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 220px;
+}
+.big-note-badge {
+  min-width: 56px;
+  height: 52px;
+  padding: 0 13px;
+  border-radius: 11px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 2px solid var(--c-root);
+  color: #fbbf24;
+  font-size: 1.65rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.big-note-badge.breather {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: var(--c-seventh);
+  color: #7dd3fc;
+  font-size: 1.05rem;
+}
+.stage-text-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.stage-kicker {
+  font-size: 0.79rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.stage-main {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--text);
+}
+.hl-amber { color: #fbbf24; }
+.hl-blue { color: #38bdf8; }
+.hl-green { color: #34d399; }
+
+.stage-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.timer-pill {
+  min-width: 58px;
+  text-align: center;
+  font-family: Consolas, monospace;
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #7dd3fc;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.on-strip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.string-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+.str-step {
+  flex: 1;
+  min-width: 62px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+  transition: all 0.08s ease;
+}
+.str-step .str-fret {
+  display: block;
+  font-size: 0.72rem;
+  font-family: Consolas, monospace;
+  color: #64748b;
+  margin-top: 1px;
+}
+.str-step.active {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: var(--c-root);
+  color: #fde68a;
+  transform: translateY(-1px);
+}
+.str-step.active .str-fret {
+  color: #fbbf24;
+}
+.next-preview {
+  margin-left: auto;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 11px;
+  white-space: nowrap;
+}
+.next-preview strong {
+  color: #7dd3fc;
+}
+
+/* Interval Ear Quiz Stage */
+.quiz-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.score-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.score-val {
+  color: #34d399;
+  font-family: Consolas, monospace;
+}
+.quiz-feedback {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.quiz-feedback.correct {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.12);
+  color: #6ee7b7;
+}
+.quiz-feedback.wrong {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.12);
+  color: #fca5a5;
+}
+.quiz-subhint {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.quiz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 8px;
+}
+.quiz-btn {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 10px;
+  color: var(--text);
+  cursor: pointer;
+  touch-action: manipulation;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: all 0.12s ease;
+  min-height: 58px;
+}
+.quiz-btn:hover {
+  border-color: #60a5fa;
+  background: #192233;
+}
+.quiz-btn .q-sym {
+  font-size: 1.12rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.quiz-btn .q-name {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.quiz-btn.is-correct {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: #10b981;
+  color: #d1fae5;
+}
+.quiz-btn.is-correct .q-name {
+  color: #6ee7b7;
+}
+.quiz-btn.is-wrong {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: #ef4444;
+  color: #fee2e2;
+}
+.quiz-btn.is-comparing {
+  box-shadow: 0 0 0 2px #fbbf24;
+  border-color: #fbbf24;
+}
+
+/* Tab 4: Scales & Arpeggios */
+.scales-row-1,
+.scales-row-2 {
+  gap: 8px 9px;
+}
+.submode-seg .seg-btn {
+  padding: 6px 10px;
+  font-weight: 700;
+}
+.submode-seg .seg-btn.active {
+  background: var(--c-accent);
+  color: #fff;
+}
+.key12-seg .seg-btn {
+  padding: 6px 6.5px;
+  font-size: 0.79rem;
+}
+.str-seg .seg-btn {
+  padding: 6px 7px;
+  font-size: 0.77rem;
+}
+.scales-select {
+  min-width: 210px;
+}
+.pos-inline {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.scales-row-2 .seg-btn {
+  padding: 6px 7.5px;
+  font-size: 0.79rem;
+}
+.scales-row-2 .toggle-chip {
+  padding: 6px 8px;
+  font-size: 0.78rem;
+}
+.scales-row-1 .btn {
+  padding: 7px 11px;
+  font-size: 0.83rem;
+}
+.scales-row-1 .btn-primary {
+  min-width: 82px;
+}
+
+.scale-info-section {
+  padding: 8px 12px;
+}
+.scale-info-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 13px;
+}
+.scale-info-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.scale-info-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.scale-name-badge {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--c-root);
+}
+.box-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.16);
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  padding: 2px 9px;
+  border-radius: 6px;
+}
+.note-pills {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.note-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--panel);
+  border: 1px solid #2f3b52;
+  border-radius: 7px;
+  padding: 2px 7px 2px 8px;
+}
+.note-pill.is-added {
+  border-color: rgba(244, 114, 182, 0.7);
+  background: rgba(244, 114, 182, 0.1);
+}
+.np-note {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+.np-deg {
+  font-size: 0.73rem;
+  font-weight: 800;
+  font-family: Consolas, monospace;
+  padding: 0 5px;
+  border-radius: 4px;
+}
+.vamp-badge {
+  font-size: 0.81rem;
+  color: var(--muted);
+}
+.vamp-badge strong {
+  color: var(--c-third);
+}
+.scale-desc-line {
+  font-size: 0.83rem;
+  color: #cbd5e1;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding-top: 5px;
+}
+.scale-desc-line .rel-tag {
+  color: #93c5fd;
+  font-weight: 600;
+  margin-left: 6px;
+}
+
+/* Touch & Mobile Portrait / Landscape Polish for v10 */
+@media (pointer: coarse) {
+  .shortcuts-wrap {
+    display: none !important;
+  }
+  .root-select {
+    min-height: 36px;
+  }
+}
+
+@media (max-width: 680px) {
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .mode-tab {
+    text-align: center;
+    padding: 7px 6px;
+    font-size: 0.8rem;
+  }
+  .drill-nav-panel {
+    padding: 7px 8px;
+  }
+  .drill-switcher {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .drill-pill {
+    justify-content: center;
+    padding: 8px 6px;
+    font-size: 0.78rem;
+    text-align: center;
+  }
+  .pill-tag {
+    display: none;
+  }
+  .drill-stage-panel {
+    padding: 10px 10px;
+  }
+  .quiz-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .quiz-btn {
+    min-height: 60px;
+    padding: 9px 6px;
+  }
+  .quiz-btn .q-sym {
+    font-size: 1.12rem;
+  }
+  .quiz-btn .q-name {
+    font-size: 0.68rem;
+  }
+  .quiz-header-row .stage-actions {
+    width: 100%;
+  }
+  .quiz-header-row .stage-actions .btn {
+    flex: 1;
+    min-height: 38px;
+  }
+  .str-step {
+    min-width: 44px;
+    padding: 5px 4px;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-height: 540px) and (pointer: coarse) {
+  .mode-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .mode-tab {
+    padding: 4px 8px;
+    font-size: 0.73rem;
+  }
+  .scale-info-section {
+    padding: 4px 8px;
+  }
+  .scale-info-card {
+    padding: 4px 8px;
+    gap: 2px;
+  }
+  .scale-desc-line {
+    display: none;
+  }
+  .drill-nav-panel {
+    padding: 4px 8px;
+  }
+  .drill-switcher {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .drill-pill {
+    padding: 4px 8px;
+    font-size: 0.73rem;
+  }
+  .pill-tag {
+    display: none;
+  }
+}
+
   </style>
 </head>
 <body>
@@ -1330,7 +1977,7 @@ input[type="range"] {
     <header class="topbar">
       <div class="brand">
         <div class="brand-title">Mike's 12-Bar Blues Chord-Tone Trainer</div>
-        <div class="brand-sub">v9 · 0–17 Frets · Universal Offline Single-File · TAB Layout (e → E)</div>
+        <div class="brand-sub">v10 · 0–17 Frets · Universal Offline Single-File · TAB Layout (e → E)</div>
       </div>
 
       <!-- TOUCH DEVICES ONLY: Collapse/expand controls + quick Play/Stop (hidden on mouse desktop) -->
@@ -1348,10 +1995,13 @@ input[type="range"] {
           12-Bar Jam &amp; Target
         </button>
         <button id="tabDrill" class="mode-tab" type="button" role="tab" aria-selected="false">
-          Interval &amp; Note Drill
+          Drills
         </button>
         <button id="tabLicks" class="mode-tab" type="button" role="tab" aria-selected="false">
-          Blues Phrasing &amp; Turnarounds
+          Blues Phrasing
+        </button>
+        <button id="tabScales" class="mode-tab" type="button" role="tab" aria-selected="false">
+          Scales &amp; Arpeggios
         </button>
       </nav>
     </header>
@@ -1505,59 +2155,437 @@ input[type="range"] {
       </div>
     </section>
 
-    <!-- TAB 2: D/G/B DRILL CONTROLS -->
+    <!-- TAB 2: DRILLS — ALWAYS-VISIBLE 4-WAY MODE SWITCHER (Outside Collapsible Settings) -->
+    <section id="drillNavSection" class="panel drill-nav-panel hidden">
+      <div id="drillSwitcher" class="drill-switcher" role="tablist" aria-label="Drill types">
+        <button type="button" class="drill-pill" data-drill="onenote">
+          One Note (All 6) <span class="pill-tag">Metronome</span>
+        </button>
+        <button type="button" class="drill-pill" data-drill="shapes">
+          Interval Shapes <span class="pill-tag">Guitar</span>
+        </button>
+        <button type="button" class="drill-pill" data-drill="findear">
+          Find by Ear <span class="pill-tag">Guitar</span>
+        </button>
+        <button type="button" class="drill-pill active" data-drill="earquiz">
+          Interval Ear Quiz <span class="pill-tag">Quiz</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 2: COLLAPSIBLE DRILL SETTINGS PANEL -->
     <section id="drillControls" class="panel controls-panel hidden">
-      <div class="control-row">
+      <!-- 1. One Note (All 6) Settings -->
+      <div id="cfg-onenote" class="control-row hidden">
         <div class="control-group">
-          <span class="label">Key Context</span>
-          <div id="drillKeyGroup" class="segmented key-seg">
-            <button type="button" class="seg-btn active" data-key="A">A</button>
-            <button type="button" class="seg-btn" data-key="E">E</button>
-            <button type="button" class="seg-btn" data-key="G">G</button>
-            <button type="button" class="seg-btn" data-key="B">B</button>
-            <button type="button" class="seg-btn" data-key="C">C</button>
-            <button type="button" class="seg-btn" data-key="D">D</button>
-            <button type="button" class="seg-btn" data-key="Bb">Bb</button>
+          <span class="label">Order</span>
+          <div id="onOrderSeg" class="segmented">
+            <button type="button" class="seg-btn active" data-val="circle4">Circle of 4ths</button>
+            <button type="button" class="seg-btn" data-val="random">Random</button>
+            <button type="button" class="seg-btn" data-val="single">Single Note</button>
           </div>
         </div>
-
-        <div class="control-group">
-          <span class="label">Drill Prompt Type</span>
-          <div id="drillTypeGroup" class="segmented">
-            <button type="button" class="seg-btn active" data-dtype="chordtone">Chord Tones (3rd / b7 / Root)</button>
-            <button type="button" class="seg-btn" data-dtype="note">Any Note Name</button>
+        <div id="onPoolWrap" class="control-group">
+          <span class="label">Notes</span>
+          <div id="onPoolSeg" class="segmented">
+            <button type="button" class="seg-btn active" data-val="naturals">Naturals (7)</button>
+            <button type="button" class="seg-btn" data-val="all12">All 12</button>
           </div>
         </div>
-
+        <div id="onSingleWrap" class="control-group hidden">
+          <span class="label">Pick Note</span>
+          <div id="onSingleSeg" class="segmented note-pick-seg"></div>
+        </div>
         <div class="control-group">
-          <span class="label">Fret Zone</span>
-          <div id="drillZoneGroup" class="segmented">
-            <button type="button" class="seg-btn active" data-zmin="1" data-zmax="12">Frets 1–12</button>
-            <button type="button" class="seg-btn" data-zmin="4" data-zmax="10">Mid Neck 4–10</button>
-            <button type="button" class="seg-btn" data-zmin="0" data-zmax="12">Include Open</button>
+          <span class="label">Direction</span>
+          <div id="onDirSeg" class="segmented">
+            <button type="button" class="seg-btn active" data-val="up">Up (E→e)</button>
+            <button type="button" class="seg-btn" data-val="updown">Up &amp; Back</button>
           </div>
         </div>
-
-        <div class="control-group bpm-group">
-          <label class="label" for="drillSecSlider">Think Time: <strong id="drillSecVal">3.5</strong>s</label>
-          <input id="drillSecSlider" type="range" min="1.5" max="7" step="0.5" value="3.5" />
+        <div class="control-group">
+          <span class="label">Fretboard Guide</span>
+          <div id="onGuideSeg" class="segmented">
+            <button type="button" class="seg-btn active" data-val="show">Show Guide</button>
+            <button type="button" class="seg-btn" data-val="flash">Flash on Beat</button>
+            <button type="button" class="seg-btn" data-val="hidden">Hidden</button>
+          </div>
         </div>
-
-        <div class="transport-actions">
-          <button id="drillStartBtn" type="button" class="btn btn-primary">▶ Start Drill</button>
-          <button id="drillNextBtn" type="button" class="btn btn-ghost">Next Prompt</button>
+        <div class="control-group compact-slider">
+          <label class="label" for="onBpmSlider">Tempo: <strong id="onBpmVal">50</strong> BPM</label>
+          <input id="onBpmSlider" type="range" min="35" max="100" step="5" value="50" />
+        </div>
+        <div class="control-group">
+          <span class="label">Ear Check</span>
+          <label class="toggle-chip"><input id="onRefNote" type="checkbox" checked /><span>Reference Note</span></label>
         </div>
       </div>
 
-      <div class="drill-banner">
-        <div class="drill-prompt-box">
-          <div id="drillStatus" class="drill-status">Press Start Drill or Next Prompt — targets D, G, and B strings only</div>
-          <div id="drillPrompt" class="drill-prompt">Ready for Interval &amp; Note practice</div>
+      <!-- 2. Interval Shapes Settings -->
+      <div id="cfg-shapes" class="control-row hidden">
+        <div class="control-group">
+          <span class="label">Intervals</span>
+          <div id="shPoolSeg" class="segmented">
+            <button type="button" class="seg-btn active" data-val="blues">Blues Core (b3, M3, 4, b5, 5, b7)</button>
+            <button type="button" class="seg-btn" data-val="all">All Intervals</button>
+          </div>
         </div>
-        <div class="drill-meta">
-          <div id="drillTimer" class="drill-timer">—</div>
-          <button id="drillRevealBtn" type="button" class="btn btn-ghost">Reveal &amp; Hear Now</button>
+        <div class="control-group">
+          <span class="label">Root Strings</span>
+          <div id="shStrSeg" class="segmented">
+            <button type="button" class="seg-btn active" data-val="ea">E &amp; A</button>
+            <button type="button" class="seg-btn" data-val="eadg">E – A – D – G</button>
+          </div>
         </div>
+        <div class="control-group bpm-group">
+          <label class="label" for="shSecSlider">Think Time: <strong id="shSecVal">10.0</strong>s</label>
+          <input id="shSecSlider" type="range" min="2" max="15" step="0.5" value="10" />
+        </div>
+      </div>
+
+      <!-- 3. Find by Ear Settings -->
+      <div id="cfg-findear" class="control-row hidden">
+        <div class="control-group">
+          <span class="label">Note Pool</span>
+          <div id="fePoolSeg" class="segmented">
+            <button type="button" class="seg-btn active" data-val="naturals">Naturals (7)</button>
+            <button type="button" class="seg-btn" data-val="all12">All 12</button>
+          </div>
+        </div>
+        <div class="control-group bpm-group">
+          <label class="label" for="feSecSlider">Think Time: <strong id="feSecVal">10.0</strong>s</label>
+          <input id="feSecSlider" type="range" min="2" max="15" step="0.5" value="10" />
+        </div>
+        <div class="control-group">
+          <span class="label">While Hunting</span>
+          <label class="toggle-chip"><input id="feAutoRepeat" type="checkbox" checked /><span>Auto-Repeat Tone (2.5s)</span></label>
+        </div>
+      </div>
+
+      <!-- 4. Interval Ear Quiz Settings (1 clean desktop row) -->
+      <div id="cfg-earquiz" class="control-row eq-settings-row">
+        <div class="control-group">
+          <span class="label">Level</span>
+          <div id="eqLevelSeg" class="segmented">
+            <button type="button" class="seg-btn active" data-val="lv1">Lv 1 · Core 3</button>
+            <button type="button" class="seg-btn" data-val="lv2">Lv 2 · Blues (6)</button>
+            <button type="button" class="seg-btn" data-val="lv3">Lv 3 · Major (7)</button>
+            <button type="button" class="seg-btn" data-val="lv4">Lv 4 · All 12</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label class="label" for="eqRootSelect">Root Context</label>
+          <select id="eqRootSelect" class="root-select" aria-label="Root context">
+            <option value="A" selected>Fixed Root: A</option>
+            <option value="Bb">Fixed Root: Bb</option>
+            <option value="B">Fixed Root: B</option>
+            <option value="C">Fixed Root: C</option>
+            <option value="Db">Fixed Root: Db</option>
+            <option value="D">Fixed Root: D</option>
+            <option value="Eb">Fixed Root: Eb</option>
+            <option value="E">Fixed Root: E</option>
+            <option value="F">Fixed Root: F</option>
+            <option value="Gb">Fixed Root: Gb</option>
+            <option value="G">Fixed Root: G</option>
+            <option value="Ab">Fixed Root: Ab</option>
+            <option value="random">Random Root</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <span class="label">Playback</span>
+          <div id="eqPlaySeg" class="segmented">
+            <button type="button" class="seg-btn" data-val="harmonic">Harmonic</button>
+            <button type="button" class="seg-btn active" data-val="melodic">Melodic</button>
+            <button type="button" class="seg-btn" data-val="both">Both</button>
+          </div>
+        </div>
+        <div id="eqDirWrap" class="control-group">
+          <span class="label">Direction</span>
+          <div id="eqDirSeg" class="segmented">
+            <button type="button" class="seg-btn active" data-val="up">Up</button>
+            <button type="button" class="seg-btn" data-val="down">Down</button>
+            <button type="button" class="seg-btn" data-val="mixed">Mixed</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <span class="label">Span</span>
+          <div id="eqSpanSeg" class="segmented">
+            <button type="button" class="seg-btn active" data-val="1oct">1 Oct</button>
+            <button type="button" class="seg-btn" data-val="plus1">+1 Oct</button>
+            <button type="button" class="seg-btn" data-val="mixed">Mixed</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <span class="label">Aid</span>
+          <label class="toggle-chip" title="Play melodic resolution back to the root after answering"><input id="eqResolve" type="checkbox" checked /><span>Resolve</span></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ALWAYS-VISIBLE ACTIVE DRILL / QUIZ STAGE (Outside Collapsible Settings) -->
+    <section id="drillStageSection" class="panel drill-stage-panel hidden">
+      <!-- STAGE 1: One Note (All 6 Strings) -->
+      <div id="stage-onenote" class="drill-stage-inner hidden">
+        <div class="stage-top">
+          <div class="stage-prompt-area">
+            <div id="onBadge" class="big-note-badge">C</div>
+            <div class="stage-text-col">
+              <div id="onKicker" class="stage-kicker">Play on each string (Frets 1–12) in time with the click — say the note out loud</div>
+              <div id="onMain" class="stage-main">Ready — press <span class="hl-green">Start</span> to find every <span class="hl-amber">C</span></div>
+            </div>
+          </div>
+          <div class="stage-actions">
+            <button id="onStartBtn" type="button" class="btn btn-primary">▶ Start</button>
+            <button id="onSkipBtn" type="button" class="btn btn-ghost">Next Note →</button>
+          </div>
+        </div>
+        <div class="on-strip-row">
+          <div id="onStringStrip" class="string-strip"></div>
+          <div id="onNextPreview" class="next-preview">Next up: <strong>F</strong></div>
+        </div>
+      </div>
+
+      <!-- STAGE 2: Interval Shapes -->
+      <div id="stage-shapes" class="drill-stage-inner hidden">
+        <div class="stage-top">
+          <div class="stage-prompt-area">
+            <div class="stage-text-col">
+              <div id="shKicker" class="stage-kicker">Play the target interval near the orange Root on your guitar</div>
+              <div id="shMain" class="stage-main">Press <span class="hl-green">Start</span> or <span class="hl-blue">Next</span> for an Interval Shape prompt</div>
+            </div>
+          </div>
+          <div class="stage-actions">
+            <div id="shTimer" class="timer-pill">10.0s</div>
+            <button id="shStartBtn" type="button" class="btn btn-primary">▶ Start</button>
+            <button id="shNextBtn" type="button" class="btn btn-ghost">Next</button>
+            <button id="shRevealBtn" type="button" class="btn btn-accent">Reveal &amp; Hear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGE 3: Find by Ear -->
+      <div id="stage-findear" class="drill-stage-inner hidden">
+        <div class="stage-top">
+          <div class="stage-prompt-area">
+            <div class="stage-text-col">
+              <div id="feKicker" class="stage-kicker">1. Match the pitch on your guitar &nbsp;·&nbsp; 2. Name the note you landed on &nbsp;·&nbsp; 3. Reveal exact octave</div>
+              <div id="feMain" class="stage-main">Press <span class="hl-green">Start</span> or <span class="hl-blue">Next Tone</span> to begin</div>
+            </div>
+          </div>
+          <div class="stage-actions">
+            <div id="feTimer" class="timer-pill">10.0s</div>
+            <button id="feReplayBtn" type="button" class="btn btn-ghost">♪ Replay</button>
+            <button id="feStartBtn" type="button" class="btn btn-primary">▶ Start</button>
+            <button id="feNextBtn" type="button" class="btn btn-ghost">Next Tone</button>
+            <button id="feRevealBtn" type="button" class="btn btn-accent">Reveal</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGE 4: Interval Ear Quiz (Mobile-Portrait-First) -->
+      <div id="stage-earquiz" class="drill-stage-inner">
+        <div class="quiz-header-row">
+          <div class="score-box">
+            <span>Score:</span>
+            <span id="eqScore" class="score-val">0 / 0</span>
+            <button id="eqResetScore" type="button" class="btn-link">Reset</button>
+          </div>
+          <div class="stage-actions">
+            <button id="eqPlayBtn" type="button" class="btn btn-accent">♪ Play Interval</button>
+            <button id="eqRootBtn" type="button" class="btn btn-ghost">♪ Hear Root (A)</button>
+            <button id="eqNextBtn" type="button" class="btn btn-primary">Next →</button>
+          </div>
+        </div>
+
+        <div id="eqFeedback" class="quiz-feedback">
+          <span>Tap <strong>♪ Play Interval</strong> (or <strong>Next →</strong>) to hear your first interval</span>
+          <span class="quiz-subhint">Lv 1 · Fixed Root A</span>
+        </div>
+
+        <div id="eqButtonsGrid" class="quiz-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SCALES & ARPEGGIOS CONTROLS -->
+    <section id="scalesControls" class="panel controls-panel hidden">
+      <div class="control-row scales-row-1">
+        <div class="control-group">
+          <span class="label">View</span>
+          <div id="scalesSubmodeGroup" class="segmented submode-seg">
+            <button type="button" class="seg-btn active" data-sub="scales">Scales</button>
+            <button type="button" class="seg-btn" data-sub="arps">Arpeggios</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="label">Key (All 12)</span>
+          <div id="scalesKeyGroup" class="segmented key12-seg">
+            <button type="button" class="seg-btn active" data-key="A">A</button>
+            <button type="button" class="seg-btn" data-key="Bb">Bb</button>
+            <button type="button" class="seg-btn" data-key="B">B</button>
+            <button type="button" class="seg-btn" data-key="C">C</button>
+            <button type="button" class="seg-btn" data-key="Db">Db</button>
+            <button type="button" class="seg-btn" data-key="D">D</button>
+            <button type="button" class="seg-btn" data-key="Eb">Eb</button>
+            <button type="button" class="seg-btn" data-key="E">E</button>
+            <button type="button" class="seg-btn" data-key="F">F</button>
+            <button type="button" class="seg-btn" data-key="F#">F#</button>
+            <button type="button" class="seg-btn" data-key="G">G</button>
+            <button type="button" class="seg-btn" data-key="Ab">Ab</button>
+          </div>
+        </div>
+
+        <div id="scaleSelectWrap" class="control-group">
+          <label class="label" for="scaleSelect">Scale / Mode</label>
+          <select id="scaleSelect" class="style-select scales-select" aria-label="Scale or mode">
+            <optgroup label="Blues &amp; Pentatonic">
+              <option value="minor_pent" selected>Minor Pentatonic</option>
+              <option value="blues">Blues Scale (+b5)</option>
+              <option value="major_pent">Major Pentatonic</option>
+              <option value="major_blues">Major Blues (+b3)</option>
+            </optgroup>
+            <optgroup label="Modes of the Major Scale">
+              <option value="ionian">Ionian (Major · 1st mode)</option>
+              <option value="dorian">Dorian (2nd mode)</option>
+              <option value="phrygian">Phrygian (3rd mode)</option>
+              <option value="lydian">Lydian (4th mode)</option>
+              <option value="mixolydian">Mixolydian (5th mode)</option>
+              <option value="aeolian">Aeolian (Natural Minor · 6th mode)</option>
+              <option value="locrian">Locrian (7th mode)</option>
+            </optgroup>
+            <optgroup label="Other Minor">
+              <option value="harmonic_minor">Harmonic Minor</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div id="arpSelectWrap" class="control-group hidden">
+          <label class="label" for="arpSelect">Arpeggio (14 Types)</label>
+          <select id="arpSelect" class="style-select scales-select" aria-label="Arpeggio type">
+            <optgroup label="Triads &amp; Sus">
+              <option value="maj_triad">Major Triad (1 3 5)</option>
+              <option value="min_triad">Minor Triad (1 b3 5)</option>
+              <option value="sus4">Sus4 (1 4 5)</option>
+              <option value="dim_triad">Diminished Triad (1 b3 b5)</option>
+              <option value="aug_triad">Augmented Triad (1 3 #5)</option>
+            </optgroup>
+            <optgroup label="7th &amp; Blues Chords">
+              <option value="dom7">Dominant 7 (1 3 5 b7)</option>
+              <option value="dom7_blues" selected>Dom 7 Blues (1 b3 3 5 b7)</option>
+              <option value="maj7">Major 7 (1 3 5 7)</option>
+              <option value="min7">Minor 7 (1 b3 5 b7)</option>
+              <option value="m7b5">Half-Dim / m7b5 (1 b3 b5 b7)</option>
+              <option value="dim7">Diminished 7 (1 b3 b5 bb7)</option>
+            </optgroup>
+            <optgroup label="9th Chords">
+              <option value="dom9">Dominant 9 (1 3 5 b7 9)</option>
+              <option value="maj9">Major 9 (1 3 5 7 9)</option>
+              <option value="min9">Minor 9 (1 b3 5 b7 9)</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <span class="label">Labels</span>
+          <div id="scalesLabelGroup" class="segmented">
+            <button type="button" class="seg-btn active" data-slabel="interval">Intervals</button>
+            <button type="button" class="seg-btn" data-slabel="note">Notes</button>
+          </div>
+        </div>
+
+        <div class="transport-actions">
+          <button id="scalesSweepBtn" type="button" class="btn btn-ghost">♪ Play Scale</button>
+          <button id="scalesPlayBtn" type="button" class="btn btn-primary">▶ Play</button>
+        </div>
+      </div>
+
+      <div class="control-row secondary-row scales-row-2">
+        <div class="control-group">
+          <span class="label">Position (Relative Pentatonic Boxes)</span>
+          <div class="pos-inline">
+            <div id="scalesBoxGroup" class="segmented">
+              <button type="button" class="seg-btn" data-box="0">Full</button>
+              <button type="button" class="seg-btn active" data-box="1">1</button>
+              <button type="button" class="seg-btn" data-box="2">2</button>
+              <button type="button" class="seg-btn" data-box="3">3</button>
+              <button type="button" class="seg-btn" data-box="4">4</button>
+              <button type="button" class="seg-btn" data-box="5">5</button>
+            </div>
+            <label id="scalesHideChip" class="toggle-chip">
+              <input id="chkScalesHideOut" type="checkbox" checked />
+              <span>Hide Out</span>
+            </label>
+            <label id="scalesPrevChip" class="toggle-chip" title="Also show adjacent lower box on the left">
+              <input id="chkScalesPrevBox" type="checkbox" />
+              <span>+ Prev</span>
+            </label>
+            <label id="scalesNextChip" class="toggle-chip" title="Also show adjacent higher box on the right">
+              <input id="chkScalesNextBox" type="checkbox" />
+              <span>+ Next</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="scaleHlWrap" class="control-group">
+          <span class="label">Color Notes</span>
+          <label id="hlAddedChip" class="toggle-chip" title="Highlight the 1-2 notes added to the familiar Pentatonic skeleton">
+            <input id="chkHighlightAdded" type="checkbox" checked />
+            <span>Highlight Added</span>
+          </label>
+        </div>
+
+        <div id="arpStringsWrap" class="control-group hidden">
+          <span class="label">String Set</span>
+          <div class="pos-inline">
+            <div id="arpStrGroup" class="segmented str-seg">
+              <button type="button" class="seg-btn active" data-astr="all">All 6</button>
+              <button type="button" class="seg-btn" data-astr="gbe">G-B-e</button>
+              <button type="button" class="seg-btn" data-astr="dgb">D-G-B</button>
+              <button type="button" class="seg-btn" data-astr="adg">A-D-G</button>
+              <button type="button" class="seg-btn" data-astr="ead">E-A-D</button>
+            </div>
+            <label class="toggle-chip" title="Faintly show the parent Pentatonic scale behind the arpeggio">
+              <input id="chkGhostScale" type="checkbox" />
+              <span>Ghost Scale</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="label">Backing</span>
+          <div id="scalesBackingGroup" class="segmented">
+            <button type="button" class="seg-btn active" data-sback="vamp">Vamp</button>
+            <button type="button" class="seg-btn" data-sback="drone">Drone</button>
+          </div>
+        </div>
+
+        <div id="scalesFeelWrap" class="control-group">
+          <span class="label">Feel</span>
+          <div id="scalesFeelGroup" class="segmented">
+            <button type="button" class="seg-btn active" data-sfeel="shuffle">Shuffle</button>
+            <button type="button" class="seg-btn" data-sfeel="straight">Straight</button>
+          </div>
+        </div>
+
+        <div id="scalesBpmWrap" class="control-group compact-slider">
+          <label class="label" for="scalesBpmSlider">Tempo: <strong id="scalesBpmVal">92</strong></label>
+          <input id="scalesBpmSlider" type="range" min="55" max="150" value="92" />
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 2-LINE SCALE / ARPEGGIO INFO CARD (Outside Collapsible Controls) -->
+    <section id="scaleInfoSection" class="panel scale-info-section hidden">
+      <div class="scale-info-card">
+        <div class="scale-info-top">
+          <div class="scale-info-left">
+            <span id="scaleNameBadge" class="scale-name-badge">A Minor Pentatonic</span>
+            <span id="scaleBoxPill" class="box-pill">Box 1 · Frets 5–8</span>
+            <div id="scaleNotePills" class="note-pills"></div>
+          </div>
+          <div id="scaleVampBadge" class="vamp-badge">Vamp: <strong>A7</strong></div>
+        </div>
+        <div id="scaleDescLine" class="scale-desc-line"></div>
       </div>
     </section>
 
@@ -1754,16 +2782,24 @@ input[type="range"] {
     <section class="panel fretboard-panel">
       <div class="fretboard-header">
         <div class="legend">
-          <span class="leg-item"><i class="dot dot-r"></i>Root (R)</span>
-          <span class="leg-item"><i class="dot dot-7"></i>Minor 7th (b7)</span>
-          <span class="leg-item"><i class="dot dot-5"></i>5th / b5</span>
-          <span class="leg-item"><i class="dot dot-3"></i>3rd / b3 (Target)</span>
+          <span id="legRoot" class="leg-item"><i class="dot dot-r"></i>Root (R)</span>
+          <span id="legSeven" class="leg-item"><i class="dot dot-7"></i>Minor 7th (b7)</span>
+          <span id="legFive" class="leg-item"><i class="dot dot-5"></i>5th / b5</span>
+          <span id="legThree" class="leg-item"><i class="dot dot-3"></i>3rd / b3 (Target)</span>
           <span id="legFlavor3" class="leg-item"><i class="dot dot-3-hollow"></i>3rd (Flavor / Pickup)</span>
           <span id="legExt" class="leg-item hidden"><i class="dot dot-ext"></i>Extension (9/13/#9/b9)</span>
           <span id="legPent" class="leg-item"><i class="dot dot-pent"></i>Minor Pentatonic</span>
           <span id="legNext" class="leg-item leg-dim"><i class="dot dot-next"></i>Next-Chord Lookahead</span>
+          <span id="legScaleAdded" class="leg-item hidden"><i class="dot dot-added"></i><span id="legScaleAddedText">Added Color / Blue Note</span></span>
+          <span id="legScaleOther" class="leg-item hidden"><i class="dot dot-scale-other"></i>Other Scale Tone</span>
+          <span id="legGhostPent" class="leg-item hidden"><i class="dot dot-ghost-pent"></i>Ghost Pentatonic</span>
+          <span id="legDrillTarget" class="leg-item hidden"><i class="dot dot-3"></i>Target / Answer</span>
+          <span id="legDrillActive" class="leg-item hidden"><i class="dot dot-7"></i>Active Beat / Compare</span>
         </div>
-        <div id="fretboardTip" class="fretboard-tip">Click fret to hear · Space = Play · C = Hear Chord · G = Guide Only · H = Hide</div>
+        <div id="shortcutsWrap" class="shortcuts-wrap">
+          <button id="shortcutsBtn" type="button" class="shortcuts-btn" aria-haspopup="true" aria-expanded="false">⌨ Shortcuts</button>
+          <div id="shortcutsPop" class="shortcuts-pop" role="tooltip"></div>
+        </div>
       </div>
 
       <div id="fretboardWrap" class="fretboard-wrap">
@@ -2648,15 +3684,398 @@ input[type="range"] {
     return moves.join("  |  ");
   }
 
+  // ===== v10: ALL 12 KEYS, SCALES, ARPEGGIOS, BOX 1-5 MATH & DRILLS DATA =====
+  const ALL_12_KEYS = {
+    A:    { pc: 9,  flats: false },
+    Bb:   { pc: 10, flats: true  },
+    B:    { pc: 11, flats: false },
+    C:    { pc: 0,  flats: false },
+    Db:   { pc: 1,  flats: true  },
+    D:    { pc: 2,  flats: false },
+    Eb:   { pc: 3,  flats: true  },
+    E:    { pc: 4,  flats: false },
+    F:    { pc: 5,  flats: true  },
+    "F#": { pc: 6,  flats: false },
+    G:    { pc: 7,  flats: false },
+    Ab:   { pc: 8,  flats: true  },
+  };
+  const MAJOR_KEY_NAMES = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+
+  // Exact 2-note-per-string Minor Pentatonic box offsets from low-E root fret (TAB order 0=e..5=E)
+  const PENT_BOXES = {
+    1: { span: [0, 3],  s: [[0, 3],   [0, 3],   [0, 2],  [0, 2],  [0, 2],   [0, 3]]   },
+    2: { span: [2, 5],  s: [[3, 5],   [3, 5],   [2, 4],  [2, 5],  [2, 5],   [3, 5]]   },
+    3: { span: [4, 8],  s: [[5, 7],   [5, 8],   [4, 7],  [5, 7],  [5, 7],   [5, 7]]   },
+    4: { span: [7, 10], s: [[7, 10],  [8, 10],  [7, 9],  [7, 9],  [7, 10],  [7, 10]]  },
+    5: { span: [9, 12], s: [[10, 12], [10, 12], [9, 12], [9, 12], [10, 12], [10, 12]] },
+  };
+
+  const SCALES = {
+    minor_pent: {
+      name: "Minor Pentatonic", family: "minor", vampSuffix: "7", vampQuality: "7", preferFlats: true,
+      intervals: [[0, "R"], [3, "b3"], [5, "4"], [7, "5"], [10, "b7"]], added: [],
+      desc: () => "5-note foundation of blues & rock (1 b3 4 5 b7) — 2 notes per string in every box.",
+      rel: (kpc) => `Shares boxes & notes with ${MAJOR_KEY_NAMES[(kpc + 3) % 12]} Major Pentatonic`,
+    },
+    blues: {
+      name: "Blues Scale", family: "minor", vampSuffix: "7", vampQuality: "7", preferFlats: true,
+      intervals: [[0, "R"], [3, "b3"], [5, "4"], [6, "b5"], [7, "5"], [10, "b7"]], added: [6],
+      desc: (n) => `Minor Pentatonic with the gritty flat-5 blue note (${n(6)}) — pass through b5 into 4 or 5.`,
+      rel: (kpc) => `Same 5 boxes as ${MAJOR_KEY_NAMES[kpc]} Minor Pentatonic + b5`,
+    },
+    major_pent: {
+      name: "Major Pentatonic", family: "major", vampSuffix: "7", vampQuality: "7", preferFlats: false,
+      intervals: [[0, "R"], [2, "2"], [4, "3"], [7, "5"], [9, "6"]], added: [],
+      desc: () => "Sweet, melodic 5-note scale (1 2 3 5 6) — classic B.B. King, Allman Brothers & country-blues sound.",
+      rel: (kpc) => `Exact same 5 boxes as ${MAJOR_KEY_NAMES[(kpc + 9) % 12]} Minor Pentatonic`,
+    },
+    major_blues: {
+      name: "Major Blues", family: "major", vampSuffix: "7", vampQuality: "7", preferFlats: false,
+      intervals: [[0, "R"], [2, "2"], [3, "b3"], [4, "3"], [7, "5"], [9, "6"]], added: [3],
+      desc: (n) => `Major Pentatonic + sliding minor 3rd (${n(3)}) resolving up into the sweet Major 3rd (${n(4)}).`,
+      rel: (kpc) => `Exact same notes & boxes as ${MAJOR_KEY_NAMES[(kpc + 9) % 12]} Blues Scale`,
+    },
+    ionian: {
+      name: "Ionian (Major)", family: "major", vampSuffix: "maj7", vampQuality: "maj7", preferFlats: false,
+      intervals: [[0, "R"], [2, "2"], [4, "3"], [5, "4"], [7, "5"], [9, "6"], [11, "7"]], added: [5, 11],
+      desc: (n) => `1st mode of Major (1 2 3 4 5 6 7) — standard Major scale (Major Pentatonic + 4 ${n(5)} & 7 ${n(11)}).`,
+      rel: (kpc) => `Relative minor: ${MAJOR_KEY_NAMES[(kpc + 9) % 12]} Natural Minor`,
+    },
+    dorian: {
+      name: "Dorian", family: "minor", vampSuffix: "m7", vampQuality: "m7", preferFlats: false,
+      intervals: [[0, "R"], [2, "2"], [3, "b3"], [5, "4"], [7, "5"], [9, "6"], [10, "b7"]], added: [2, 9],
+      desc: (n) => `2nd mode of Major (1 2 b3 4 5 6 b7) — Natural Minor with a raised 6 (${n(9)}) for a brighter, soulful minor sound.`,
+      rel: (kpc) => `Same notes as ${MAJOR_KEY_NAMES[(kpc + 10) % 12]} Major`,
+    },
+    phrygian: {
+      name: "Phrygian", family: "minor", vampSuffix: "m7", vampQuality: "m7", preferFlats: true,
+      intervals: [[0, "R"], [1, "b2"], [3, "b3"], [5, "4"], [7, "5"], [8, "b6"], [10, "b7"]], added: [1, 8],
+      desc: (n) => `3rd mode of Major (1 b2 b3 4 5 b6 b7) — Natural Minor with a flat b2 (${n(1)}) for dark Spanish/metal tension.`,
+      rel: (kpc) => `Same notes as ${MAJOR_KEY_NAMES[(kpc + 8) % 12]} Major`,
+    },
+    lydian: {
+      name: "Lydian", family: "major", vampSuffix: "maj7", vampQuality: "maj7", preferFlats: false,
+      intervals: [[0, "R"], [2, "2"], [4, "3"], [6, "#4"], [7, "5"], [9, "6"], [11, "7"]], added: [6, 11],
+      desc: (n) => `4th mode of Major (1 2 3 #4 5 6 7) — Major scale with a raised #4 (${n(6)}) for a bright, floating sound.`,
+      rel: (kpc) => `Same notes as ${MAJOR_KEY_NAMES[(kpc + 7) % 12]} Major`,
+    },
+    mixolydian: {
+      name: "Mixolydian", family: "major", vampSuffix: "7", vampQuality: "7", preferFlats: false,
+      intervals: [[0, "R"], [2, "2"], [4, "3"], [5, "4"], [7, "5"], [9, "6"], [10, "b7"]], added: [5, 10],
+      desc: (n) => `5th mode of Major (1 2 3 4 5 6 b7) — Major scale with a flat b7 (${n(10)}) for blues-rock dominant jams.`,
+      rel: (kpc) => `Same notes as ${MAJOR_KEY_NAMES[(kpc + 5) % 12]} Major`,
+    },
+    aeolian: {
+      name: "Aeolian (Natural Minor)", family: "minor", vampSuffix: "m7", vampQuality: "m7", preferFlats: true,
+      intervals: [[0, "R"], [2, "2"], [3, "b3"], [5, "4"], [7, "5"], [8, "b6"], [10, "b7"]], added: [2, 8],
+      desc: (n) => `6th mode of Major (1 2 b3 4 5 b6 b7) — standard Natural Minor (Minor Pentatonic + 2 ${n(2)} & b6 ${n(8)}).`,
+      rel: (kpc) => `Same notes as ${MAJOR_KEY_NAMES[(kpc + 3) % 12]} Major`,
+    },
+    locrian: {
+      name: "Locrian", family: "minor", vampSuffix: "m7b5", vampQuality: "m7b5", preferFlats: true,
+      intervals: [[0, "R"], [1, "b2"], [3, "b3"], [5, "4"], [6, "b5"], [8, "b6"], [10, "b7"]], added: [1, 6, 8],
+      desc: (n) => `7th mode of Major (1 b2 b3 4 b5 b6 b7) — Natural Minor with a flat b2 (${n(1)}) & b5 (${n(6)}) for half-diminished tension.`,
+      rel: (kpc) => `Same notes as ${MAJOR_KEY_NAMES[(kpc + 1) % 12]} Major`,
+    },
+    harmonic_minor: {
+      name: "Harmonic Minor", family: "minor", vampSuffix: "m7", vampQuality: "m7", preferFlats: true,
+      intervals: [[0, "R"], [2, "2"], [3, "b3"], [5, "4"], [7, "5"], [8, "b6"], [11, "7"]], added: [2, 8, 11],
+      desc: (n) => `Natural Minor with a dramatic raised Major 7th (${n(11)}) creating a strong pull back to the root.`,
+      rel: (kpc) => `Natural Minor (${MAJOR_KEY_NAMES[kpc]}m) with raised 7th`,
+    },
+  };
+
+  const ARPEGGIOS = {
+    maj_triad: {
+      name: "Major Triad", family: "major", vampSuffix: "", vampQuality: "maj", preferFlats: false,
+      intervals: [[0, "R"], [4, "3"], [7, "5"]], added: [],
+      desc: () => "Bright 3-note core of Major harmony (1 3 5) — try G-B-e or D-G-B string sets to see every triad inversion up the neck.",
+      rel: (kpc) => `Lives inside ${MAJOR_KEY_NAMES[kpc]} Major Pentatonic`,
+    },
+    min_triad: {
+      name: "Minor Triad", family: "minor", vampSuffix: "m", vampQuality: "min", preferFlats: true,
+      intervals: [[0, "R"], [3, "b3"], [7, "5"]], added: [],
+      desc: () => "Dark 3-note core of Minor harmony (1 b3 5) — use 3-string sets (G-B-e / D-G-B) to lock in movable minor triads.",
+      rel: (kpc) => `Lives inside ${MAJOR_KEY_NAMES[kpc]} Minor Pentatonic`,
+    },
+    sus4: {
+      name: "Sus4", family: "major", vampSuffix: "sus4", vampQuality: "sus4", preferFlats: false,
+      intervals: [[0, "R"], [5, "4"], [7, "5"]], added: [5],
+      desc: (n) => `Suspended triad replacing the 3rd with the 4th (${n(5)}) — creates an open, airy tension that wants to resolve down to the 3rd.`,
+      rel: () => "Classic rock/pop open voicing (1 4 5)",
+    },
+    dim_triad: {
+      name: "Diminished Triad", family: "minor", vampSuffix: "dim", vampQuality: "dim", preferFlats: true,
+      intervals: [[0, "R"], [3, "b3"], [6, "b5"]], added: [6],
+      desc: (n) => `Stacked minor 3rds (1 b3 b5) — tight, tense passing triad built around the flat-5 (${n(6)}).`,
+      rel: () => "Symmetrical minor-3rd tension",
+    },
+    aug_triad: {
+      name: "Augmented Triad", family: "major", vampSuffix: "aug", vampQuality: "aug", preferFlats: false,
+      intervals: [[0, "R"], [4, "3"], [8, "#5"]], added: [8],
+      desc: (n) => `Stacked major 3rds (1 3 #5) — dreamy, floating turnaround sound with raised #5 (${n(8)}); repeats every 4 frets!`,
+      rel: () => "Symmetrical every 4 frets",
+    },
+    dom7: {
+      name: "Dominant 7", family: "major", vampSuffix: "7", vampQuality: "7", preferFlats: false,
+      intervals: [[0, "R"], [4, "3"], [7, "5"], [10, "b7"]], added: [],
+      desc: () => "The essential blues chord arpeggio (1 3 5 b7) — Major triad plus bluesy b7; outlines I7, IV7, and V7 changes cleanly.",
+      rel: (kpc) => `Outlines ${MAJOR_KEY_NAMES[kpc]} Mixolydian`,
+    },
+    dom7_blues: {
+      name: "Dom 7 Blues", family: "major", vampSuffix: "7", vampQuality: "7", preferFlats: false,
+      intervals: [[0, "R"], [3, "b3"], [4, "3"], [7, "5"], [10, "b7"]], added: [3],
+      desc: (n) => `Hybrid blues arpeggio (1 b3 3 5 b7) — Dominant 7 with the passing minor 3rd (${n(3)}) to hammer/slide straight into the Major 3rd (${n(4)}).`,
+      rel: () => "Classic blues b3 → 3 scoop built into Dom 7",
+    },
+    maj7: {
+      name: "Major 7", family: "major", vampSuffix: "maj7", vampQuality: "maj7", preferFlats: false,
+      intervals: [[0, "R"], [4, "3"], [7, "5"], [11, "7"]], added: [],
+      desc: () => "Smooth, lush jazz/soul Major chord arpeggio (1 3 5 7) — Major triad topped with a sweet Major 7th.",
+      rel: (kpc) => `Outlines ${MAJOR_KEY_NAMES[kpc]} Major (Ionian)`,
+    },
+    min7: {
+      name: "Minor 7", family: "minor", vampSuffix: "m7", vampQuality: "m7", preferFlats: true,
+      intervals: [[0, "R"], [3, "b3"], [7, "5"], [10, "b7"]], added: [],
+      desc: () => "Smooth minor blues & soul arpeggio (1 b3 5 b7) — literally 4 of the 5 notes in your Minor Pentatonic boxes!",
+      rel: (kpc) => `Lives right inside ${MAJOR_KEY_NAMES[kpc]} Minor Pentatonic`,
+    },
+    m7b5: {
+      name: "Half-Dim (m7b5)", family: "minor", vampSuffix: "m7b5", vampQuality: "m7b5", preferFlats: true,
+      intervals: [[0, "R"], [3, "b3"], [6, "b5"], [10, "b7"]], added: [6],
+      desc: (n) => `Minor 7 with a lowered flat-5 (${n(6)}) (1 b3 b5 b7) — classic minor ii–V–i and blues turnaround tension chord.`,
+      rel: (kpc) => `Outlines ${MAJOR_KEY_NAMES[kpc]} Locrian`,
+    },
+    dim7: {
+      name: "Diminished 7", family: "minor", vampSuffix: "dim7", vampQuality: "dim7", preferFlats: true,
+      intervals: [[0, "R"], [3, "b3"], [6, "b5"], [9, "bb7"]], added: [6],
+      desc: () => "Four stacked minor 3rds (1 b3 b5 bb7) — totally symmetrical shape that repeats every 3 frets up the entire neck.",
+      rel: () => "Repeats identically every 3 frets",
+    },
+    dom9: {
+      name: "Dominant 9", family: "major", vampSuffix: "9", vampQuality: "9", preferFlats: false,
+      intervals: [[0, "R"], [4, "3"], [7, "5"], [10, "b7"], [2, "9"]], added: [2],
+      desc: (n) => `Funky, Texas-blues & T-Bone Walker dominant arpeggio (1 3 5 b7 9) — Dominant 7 + sweet 9th (${n(2)}).`,
+      rel: () => "Classic blues/funk upgrade over Dom 7",
+    },
+    maj9: {
+      name: "Major 9", family: "major", vampSuffix: "maj9", vampQuality: "maj9", preferFlats: false,
+      intervals: [[0, "R"], [4, "3"], [7, "5"], [11, "7"], [2, "9"]], added: [2],
+      desc: (n) => `Warm, shimmering neo-soul & jazz arpeggio (1 3 5 7 9) — Major 7 + bright 9th (${n(2)}).`,
+      rel: () => "Rich extension over Major 7",
+    },
+    min9: {
+      name: "Minor 9", family: "minor", vampSuffix: "m9", vampQuality: "m9", preferFlats: true,
+      intervals: [[0, "R"], [3, "b3"], [7, "5"], [10, "b7"], [2, "9"]], added: [2],
+      desc: (n) => `Lush, expressive minor-blues & soul arpeggio (1 b3 5 b7 9) — Minor 7 + moody 9th (${n(2)}).`,
+      rel: (kpc) => `Lives inside ${MAJOR_KEY_NAMES[kpc]} Dorian & Natural Minor`,
+    },
+  };
+
+  function computeBoxInstances(keyPc, item, boxNum, isArp) {
+    const anchorMinorPc = item.family === "major" ? (keyPc + 9) % 12 : keyPc;
+    const baseE = (anchorMinorPc - 4 + 12) % 12;
+    const tmpl = PENT_BOXES[boxNum];
+    if (!tmpl) return [];
+    const noteSet = new Set(item.intervals.map(([semi]) => (keyPc + semi) % 12));
+    const isPurePent = !isArp && item.intervals.length === 5;
+    const isBlues6 = !isArp && item.intervals.length === 6;
+
+    const instances = [];
+    for (const octShift of [-12, 0, 12]) {
+      const bMin = baseE + tmpl.span[0] + octShift;
+      const bMax = baseE + tmpl.span[1] + octShift;
+      if (bMin < 0 || bMax > MAX_FRET) continue;
+
+      const chosen = new Set();
+      let minUsed = bMin;
+      let maxUsed = bMax;
+
+      if (isPurePent || isBlues6) {
+        STRINGS.forEach((s) => {
+          const f1 = baseE + tmpl.s[s.index][0] + octShift;
+          const f2 = baseE + tmpl.s[s.index][1] + octShift;
+          chosen.add(`${s.index}:${f1}`);
+          chosen.add(`${s.index}:${f2}`);
+          if (isBlues6) {
+            const bluePc = (keyPc + item.added[0]) % 12;
+            for (let f = Math.max(bMin, f1 - 1); f <= Math.min(bMax, f2 + 1); f++) {
+              if ((s.openMidi + f) % 12 === bluePc) chosen.add(`${s.index}:${f}`);
+            }
+          }
+        });
+      } else {
+        const lowMidi = STRINGS[5].openMidi + baseE + tmpl.s[5][0] + octShift;
+        const highMidi = STRINGS[0].openMidi + baseE + tmpl.s[0][1] + octShift;
+        const center = (bMin + bMax) / 2;
+
+        for (let midi = lowMidi; midi <= highMidi; midi++) {
+          if (!noteSet.has(midi % 12)) continue;
+          let best = null;
+          for (const s of STRINGS) {
+            const f = midi - s.openMidi;
+            if (f < 0 || f > MAX_FRET) continue;
+            const fLow = baseE + tmpl.s[s.index][0] + octShift;
+            const fHigh = baseE + tmpl.s[s.index][1] + octShift;
+            if (f < bMin - 1 || f > bMax + 1) continue;
+            const insideCore = f >= fLow && f <= fHigh ? 0 : 1;
+            const insideSpan = f >= bMin && f <= bMax ? 0 : 1;
+            const dist = Math.abs(f - center);
+            const score = insideCore * 2 + insideSpan * 3 + dist;
+            if (!best || score < best.score) best = { sIdx: s.index, f, score };
+          }
+          if (best) {
+            chosen.add(`${best.sIdx}:${best.f}`);
+            if (best.f < minUsed) minUsed = best.f;
+            if (best.f > maxUsed) maxUsed = best.f;
+          }
+        }
+      }
+      instances.push({ boxNum, minF: minUsed, maxF: maxUsed, notes: chosen });
+    }
+    return instances;
+  }
+
+  function buildVampBarObj(keyName, quality) {
+    const k = ALL_12_KEYS[keyName] || ALL_12_KEYS.A;
+    const pc = k.pc;
+    const r = pc >= 9 ? 36 + pc : 48 + pc;
+    let voicing;
+    let bassWalk = "dom";
+    if (quality === "maj7") {
+      voicing = [r + 4, r + 7, r + 11, r + 12];
+      bassWalk = "dom";
+    } else if (quality === "maj") {
+      voicing = [r, r + 4, r + 7, r + 12];
+      bassWalk = "dom";
+    } else if (quality === "maj9") {
+      voicing = [r + 4, r + 7, r + 11, r + 14];
+      bassWalk = "dom";
+    } else if (quality === "sus4") {
+      voicing = [r, r + 5, r + 7, r + 12];
+      bassWalk = "dom";
+    } else if (quality === "aug") {
+      voicing = [r, r + 4, r + 8, r + 12];
+      bassWalk = "dom";
+    } else if (quality === "min") {
+      voicing = [r, r + 3, r + 7, r + 12];
+      bassWalk = "min";
+    } else if (quality === "m7") {
+      voicing = [r + 3, r + 7, r + 10, r + 12];
+      bassWalk = "min";
+    } else if (quality === "m9") {
+      voicing = [r + 3, r + 7, r + 10, r + 14];
+      bassWalk = "min";
+    } else if (quality === "m7b5") {
+      voicing = [r + 3, r + 6, r + 10, r + 12];
+      bassWalk = "halfdim";
+    } else if (quality === "dim") {
+      voicing = [r, r + 3, r + 6, r + 12];
+      bassWalk = "halfdim";
+    } else if (quality === "dim7") {
+      voicing = [r + 3, r + 6, r + 9, r + 12];
+      bassWalk = "halfdim";
+    } else if (quality === "9") {
+      voicing = [r + 4, r + 7, r + 10, r + 14];
+      bassWalk = "dom";
+    } else {
+      voicing = [r + 4, r + 7, r + 10, r + 12];
+      bassWalk = "dom";
+    }
+    return {
+      bar: 1,
+      roman: "Vamp",
+      chordName: `${keyName}${quality === "maj" ? "" : quality}`,
+      chord: {
+        name: `${keyName}${quality === "maj" ? "" : quality}`,
+        rootPc: pc,
+        quality,
+        bassWalk,
+        voicing,
+        bassRoot: bassRootForPc(pc),
+      },
+    };
+  }
+
+  // Tab 2 Drills Constants
+  const CIRCLE_4_ALL = ["C", "F", "Bb", "Eb", "Ab", "Db", "Gb", "B", "E", "A", "D", "G"];
+  const CIRCLE_4_NAT = ["C", "F", "B", "E", "A", "D", "G"];
+  const DRILL_NOTE_PC = {
+    C: 0, Db: 1, "C#": 1, D: 2, Eb: 3, "D#": 3, E: 4, F: 5,
+    Gb: 6, "F#": 6, G: 7, Ab: 8, "G#": 8, A: 9, Bb: 10, "A#": 10, B: 11,
+  };
+  const DRILL_INTERVALS = {
+    1:  { semi: 1,  sym: "b2",  name: "Minor 2nd",   res: [1, 0] },
+    2:  { semi: 2,  sym: "2",   name: "Major 2nd",   res: [2, 0] },
+    3:  { semi: 3,  sym: "b3",  name: "Minor 3rd",   res: [3, 0] },
+    4:  { semi: 4,  sym: "M3",  name: "Major 3rd",   res: [4, 2, 0] },
+    5:  { semi: 5,  sym: "4",   name: "Perfect 4th", res: [5, 4, 0] },
+    6:  { semi: 6,  sym: "b5",  name: "Tritone",     res: [6, 7, 0] },
+    7:  { semi: 7,  sym: "5",   name: "Perfect 5th", res: [7, 0] },
+    8:  { semi: 8,  sym: "b6",  name: "Minor 6th",   res: [8, 7, 0] },
+    9:  { semi: 9,  sym: "6",   name: "Major 6th",   res: [9, 7, 0] },
+    10: { semi: 10, sym: "b7",  name: "Minor 7th",   res: [10, 0] },
+    11: { semi: 11, sym: "M7",  name: "Major 7th",   res: [11, 12] },
+    12: { semi: 12, sym: "Oct", name: "Octave",      res: [12, 0] },
+  };
+  const EQ_LEVELS = {
+    lv1: [3, 4, 7],
+    lv2: [3, 4, 5, 7, 10, 12],
+    lv3: [2, 4, 5, 7, 9, 11, 12],
+    lv4: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+  };
+  const QUIZ_ROOTS = {
+    D:  { midi: 50, stringIndex: 4, fret: 5, name: "D" },
+    Eb: { midi: 51, stringIndex: 4, fret: 6, name: "Eb" },
+    E:  { midi: 52, stringIndex: 4, fret: 7, name: "E" },
+    F:  { midi: 53, stringIndex: 3, fret: 3, name: "F" },
+    Gb: { midi: 54, stringIndex: 3, fret: 4, name: "Gb" },
+    G:  { midi: 55, stringIndex: 3, fret: 5, name: "G" },
+    Ab: { midi: 56, stringIndex: 3, fret: 6, name: "Ab" },
+    A:  { midi: 57, stringIndex: 3, fret: 7, name: "A" },
+    Bb: { midi: 58, stringIndex: 3, fret: 8, name: "Bb" },
+    B:  { midi: 59, stringIndex: 2, fret: 4, name: "B" },
+    C:  { midi: 60, stringIndex: 2, fret: 5, name: "C" },
+    Db: { midi: 61, stringIndex: 2, fret: 6, name: "Db" },
+  };
+  const QUIZ_ROOTS_LOW = {
+    E:  { midi: 40, stringIndex: 5, fret: 0,  name: "E" },
+    F:  { midi: 41, stringIndex: 5, fret: 1,  name: "F" },
+    Gb: { midi: 42, stringIndex: 5, fret: 2,  name: "Gb" },
+    G:  { midi: 43, stringIndex: 5, fret: 3,  name: "G" },
+    Ab: { midi: 44, stringIndex: 5, fret: 4,  name: "Ab" },
+    A:  { midi: 45, stringIndex: 5, fret: 5,  name: "A" },
+    Bb: { midi: 46, stringIndex: 5, fret: 6,  name: "Bb" },
+    B:  { midi: 47, stringIndex: 5, fret: 7,  name: "B" },
+    C:  { midi: 48, stringIndex: 5, fret: 8,  name: "C" },
+    Db: { midi: 49, stringIndex: 5, fret: 9,  name: "Db" },
+    D:  { midi: 50, stringIndex: 5, fret: 10, name: "D" },
+    Eb: { midi: 51, stringIndex: 5, fret: 11, name: "Eb" },
+  };
+
   GCT.Theory = {
     STRINGS,
     BASS_STRINGS,
     BASS_BOXES,
     MAX_FRET,
+    SHARP_NAMES,
+    FLAT_NAMES,
     CHORDS,
     BLUES_KEYS,
     BLUES_STYLES,
     FOCUS_PROMPTS,
+    ALL_12_KEYS,
+    MAJOR_KEY_NAMES,
+    PENT_BOXES,
+    SCALES,
+    ARPEGGIOS,
+    CIRCLE_4_ALL,
+    CIRCLE_4_NAT,
+    DRILL_NOTE_PC,
+    DRILL_INTERVALS,
+    EQ_LEVELS,
+    QUIZ_ROOTS,
+    QUIZ_ROOTS_LOW,
     getProgression,
     getMinorPentatonicSet,
     pcToName,
@@ -2668,6 +4087,8 @@ input[type="range"] {
     getFretMidi,
     getBassFretMidi,
     buildBarBassPlan,
+    computeBoxInstances,
+    buildVampBarObj,
   };
 })();
 
@@ -3678,6 +5099,8 @@ input[type="range"] {
       this.nextBeatTime = 0;
 
       this.lickConfig = null;
+      this.vampBarObj = null;
+      this.droneNodes = null;
       this.onBeatVisual = null;
       this.onBassNoteVisual = null; // callback({ barObj, nextBarObj, feel, stepIndex })
     }
@@ -3792,10 +5215,94 @@ input[type="range"] {
       this.timerId = window.setInterval(() => this._scheduler(), 25);
     }
 
+    startVamp({ barObj, feel, bpm }) {
+      this.ensureContext();
+      if (this.isPlaying) this.stop();
+      this.playbackKind = "vamp";
+      this.vampBarObj = barObj;
+      this.bpm = bpm || 92;
+      this.feel = feel || "shuffle";
+      this.countInRemaining = 0;
+      this.isPlaying = true;
+      this.currentBar = 0;
+      this.currentBeat = 0;
+      this.nextBeatTime = this.ctx.currentTime + 0.05;
+      this.timerId = window.setInterval(() => this._scheduler(), 25);
+    }
+
+    updateVampBar(barObj) {
+      this.vampBarObj = barObj;
+    }
+
+    startDrone(rootPc) {
+      this.ensureContext();
+      if (this.isPlaying) this.stop();
+      this.playbackKind = "drone";
+      this.isPlaying = true;
+      const now = this.ctx.currentTime;
+      const rootMidi = 36 + ((rootPc % 12) + 12) % 12; // C2..B2 warm low drone
+      const freqs = [
+        GCT.Theory.midiToFreq(rootMidi),
+        GCT.Theory.midiToFreq(rootMidi + 7),
+        GCT.Theory.midiToFreq(rootMidi + 12),
+      ];
+      const master = this.ctx.createGain();
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(620, now);
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.linearRampToValueAtTime(0.24, now + 0.35);
+      filter.connect(master);
+      master.connect(this.masterGain);
+
+      const oscs = freqs.map((f, idx) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = idx === 0 ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(f, now);
+        g.gain.value = idx === 0 ? 0.55 : idx === 1 ? 0.28 : 0.2;
+        osc.connect(g);
+        g.connect(filter);
+        osc.start(now);
+        return osc;
+      });
+      this.droneNodes = { oscs, master, filter };
+    }
+
+    updateDroneRoot(rootPc) {
+      if (!this.droneNodes || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const rootMidi = 36 + ((rootPc % 12) + 12) % 12;
+      const freqs = [
+        GCT.Theory.midiToFreq(rootMidi),
+        GCT.Theory.midiToFreq(rootMidi + 7),
+        GCT.Theory.midiToFreq(rootMidi + 12),
+      ];
+      this.droneNodes.oscs.forEach((osc, i) => {
+        osc.frequency.exponentialRampToValueAtTime(freqs[i], now + 0.08);
+      });
+    }
+
+    _stopDroneNodes() {
+      if (!this.droneNodes || !this.ctx) return;
+      const { oscs, master } = this.droneNodes;
+      this.droneNodes = null;
+      const now = this.ctx.currentTime;
+      try {
+        master.gain.cancelScheduledValues(now);
+        master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+        oscs.forEach((o) => {
+          try { o.stop(now + 0.15); } catch (_) {}
+        });
+      } catch (_) {}
+    }
+
     stop() {
       this.isPlaying = false;
       this.countInRemaining = 0;
       this.lickConfig = null;
+      this._stopDroneNodes();
       this._clearPendingTimers();
       if (this.timerId !== null) {
         window.clearInterval(this.timerId);
@@ -3824,6 +5331,10 @@ input[type="range"] {
           if (this.lickConfig.finishedScheduling) break;
           this._scheduleLickBeat(this.currentBar, this.currentBeat, this.nextBeatTime);
           this._advanceLickBeat();
+        } else if (this.playbackKind === "vamp" && this.vampBarObj) {
+          this._scheduleGrooveParts(this.vampBarObj, this.vampBarObj, this.currentBeat, this.nextBeatTime, false, 0.88);
+          this.nextBeatTime += 60.0 / this.bpm;
+          this.currentBeat = (this.currentBeat + 1) % 4;
         } else {
           this._scheduleBeat(this.currentBar, this.currentBeat, this.nextBeatTime);
           this._advanceBeat();
@@ -4132,13 +5643,91 @@ input[type="range"] {
       }
     }
 
-    // Plays a warm, 4-second sustained audition of the selected chord (Tab 1)
+    // Plays a warm, 4-second sustained audition of the selected chord (Tab 1) — +20% gain in v10
     playChordAudition(chord) {
       if (!chord) return;
       this.ensureContext();
       const now = this.ctx.currentTime + 0.015;
-      this._playEpianoChord(chord.voicing, now, 4.0, 0.31);
-      this._playBass(chord.bassRoot, now, 3.4, 0.24);
+      this._playEpianoChord(chord.voicing, now, 4.0, 0.372);
+      this._playBass(chord.bassRoot, now, 3.4, 0.288);
+    }
+
+    // Metronome click for Tab 2 One Note (All 6 Strings) warmup
+    playMetronomeClick(accent) {
+      this.ensureContext();
+      this._playStickClick(this.ctx.currentTime + 0.008, Boolean(accent));
+    }
+
+    // Clear, full-volume plucked guitar note with balanced sustain plateau (Drills, Ear Quiz, Scale/Arp Sweep)
+    playDrillNote(midi, delaySec, durationSec, gainScale) {
+      this.ensureContext();
+      const t = this.ctx.currentTime + 0.01 + (delaySec || 0);
+      const dur = Math.max(0.22, durationSec || 0.95);
+      const vol = 0.56 * (gainScale !== undefined ? gainScale : 1.0);
+      const freq = GCT.Theory.midiToFreq(midi);
+
+      const osc1 = this.ctx.createOscillator();
+      const osc2 = this.ctx.createOscillator();
+      const o2Gain = this.ctx.createGain();
+      const filter = this.ctx.createBiquadFilter();
+      const gain = this.ctx.createGain();
+
+      osc1.type = "triangle";
+      osc2.type = "sawtooth";
+      osc1.frequency.setValueAtTime(freq, t);
+      osc2.frequency.setValueAtTime(freq, t);
+      o2Gain.gain.setValueAtTime(0.32, t);
+
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(Math.min(3600, freq * 6.5), t);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(680, freq * 2.3), t + dur * 0.78);
+
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + 0.012);
+      gain.gain.linearRampToValueAtTime(vol * 0.65, t + dur * 0.3);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+      osc1.connect(filter);
+      osc2.connect(o2Gain);
+      o2Gain.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.masterGain);
+
+      osc1.start(t);
+      osc2.start(t);
+      osc1.stop(t + dur + 0.04);
+      osc2.stop(t + dur + 0.04);
+    }
+
+    // Interval Ear Quiz playback: Harmonic (1.35s), Melodic (0.85s -> 0.58s 1.2s), Both (exact Melodic + exact Harmonic)
+    playQuizInterval(rootMidi, semi, style, dir, octShift) {
+      const shift = octShift || 0;
+      const tMidi = rootMidi + semi + shift;
+      const first = dir === "down" ? tMidi : rootMidi;
+      const second = dir === "down" ? rootMidi : tMidi;
+      if (style === "harmonic") {
+        this.playDrillNote(rootMidi, 0, 1.35, 0.85);
+        this.playDrillNote(tMidi, 0, 1.35, 0.85);
+      } else if (style === "both") {
+        this.playDrillNote(first, 0, 0.85, 1.0);
+        this.playDrillNote(second, 0.58, 1.2, 1.0);
+        this.playDrillNote(rootMidi, 1.82, 1.35, 0.85);
+        this.playDrillNote(tMidi, 1.82, 1.35, 0.85);
+      } else {
+        this.playDrillNote(first, 0, 0.85, 1.0);
+        this.playDrillNote(second, 0.58, 1.2, 1.0);
+      }
+    }
+
+    // Melodic resolution back to the Root (shifted by octShift for +1 Oct compound intervals)
+    playIntervalResolution(rootMidi, semi, octShift) {
+      const iv = GCT.Theory.DRILL_INTERVALS[semi];
+      if (!iv || !iv.res) return;
+      const shift = octShift || 0;
+      iv.res.forEach((stepSemi, idx) => {
+        const isLast = idx === iv.res.length - 1;
+        this.playDrillNote(rootMidi + shift + stepSemi, 0.16 + idx * 0.34, isLast ? 0.95 : 0.42, 0.88);
+      });
     }
 
     // Singing ADSR lead voice exclusively for Tab 3 Licks (Warm Amp | Clean | Rhodes)
@@ -4510,8 +6099,11 @@ input[type="range"] {
     b3: { fill: "#10b981", text: "#042117" },
     b7: { fill: "#38bdf8", text: "#041b29" },
     "7": { fill: "#38bdf8", text: "#041b29" },
+    bb7: { fill: "#38bdf8", text: "#041b29" },
     "5": { fill: "#a78bfa", text: "#180f2e" },
     b5: { fill: "#a78bfa", text: "#180f2e" },
+    added: { fill: "#f472b6", text: "#260516" },
+    other: { fill: "#cbd5e1", text: "#0f172a" },
     pass: { fill: "#e2e8f0", text: "#0f172a" },
   };
 
@@ -4523,6 +6115,8 @@ input[type="range"] {
     dgb: new Set([1, 2, 3]),
     dgbe: new Set([0, 1, 2, 3]),
     gbe: new Set([0, 1, 2]),
+    adg: new Set([2, 3, 4]),
+    ead: new Set([3, 4, 5]),
   };
 
   function el(tag, attrs, textContent) {
@@ -4732,6 +6326,7 @@ input[type="range"] {
           });
 
           hitGroup.addEventListener("pointerdown", (ev) => {
+            if (ev.pointerType === "touch") return; // v10: never trigger notes or block scroll on touchscreens
             if (ev.button !== undefined && ev.button !== 0) return;
             ev.preventDefault();
             if (this.onFretClick) {
@@ -4772,7 +6367,7 @@ input[type="range"] {
 
     render(state) {
       const {
-        mode, // "jam" | "drill" | "lick"
+        mode, // "jam" | "drill" | "lick" | "scales"
         keyName,
         barObj,
         nextBarObj,
@@ -4785,18 +6380,18 @@ input[type="range"] {
         lookaheadActive,
         clampMin,
         clampMax,
-        drillTarget,
+        drillRender, // { markers: [...], highlightStringIdx: -1 }
         lickData, // built lick object (when mode === "lick")
         lickActiveEventIdx, // integer or -1
+        scalesRender, // Tab 4 Scales & Arpeggios precomputed render payload
       } = state;
 
       const chord = barObj ? barObj.chord : GCT.Theory.CHORDS.A7;
       const nextChord = nextBarObj ? nextBarObj.chord : null;
       const thirdStyle = barObj ? barObj.thirdStyle : "hollow";
-      const drillKey = drillTarget
-        ? `${drillTarget.stringIndex}:${drillTarget.fret}:${drillTarget.revealed}:${drillTarget.noteName}`
-        : "none";
+      const drillKey = drillRender ? drillRender.sig : "none";
       const lickKey = lickData ? `${lickData.id}:${lickData.keyName}:${lickActiveEventIdx}` : "none";
+      const scalesKey = scalesRender ? scalesRender.sig : "none";
 
       const renderKey = [
         mode,
@@ -4816,6 +6411,7 @@ input[type="range"] {
         clampMax,
         drillKey,
         lickKey,
+        scalesKey,
       ].join("|");
 
       if (renderKey === this._lastRenderKey) {
@@ -4838,7 +6434,7 @@ input[type="range"] {
         effMax = Math.min(this.maxFret, Math.max(lickData.maxFret, lickData.minFret + 3));
       }
 
-      // Update clamp highlight box
+      // Update clamp / box highlight layer
       this.clampBgLayer.innerHTML = "";
       if ((mode === "jam" || mode === "lick") && (effMin > 0 || effMax < this.maxFret)) {
         const { x1, x2 } = this._fretBandBounds(effMin, effMax);
@@ -4854,26 +6450,64 @@ input[type="range"] {
             "stroke-width": 1.5,
           })
         );
+      } else if (mode === "scales" && scalesRender) {
+        (scalesRender.neighborInsts || []).forEach((inst) => {
+          const { x1, x2 } = this._fretBandBounds(inst.minF, inst.maxF);
+          this.clampBgLayer.appendChild(
+            el("rect", {
+              x: x1,
+              y: neckTop - 3,
+              width: x2 - x1,
+              height: neckH + 6,
+              rx: 6,
+              fill: "rgba(16, 185, 129, 0.05)",
+              stroke: "rgba(16, 185, 129, 0.45)",
+              "stroke-width": 1.3,
+              "stroke-dasharray": "5 4",
+            })
+          );
+        });
+        (scalesRender.activeInsts || []).forEach((inst) => {
+          const { x1, x2 } = this._fretBandBounds(inst.minF, inst.maxF);
+          this.clampBgLayer.appendChild(
+            el("rect", {
+              x: x1,
+              y: neckTop - 3,
+              width: x2 - x1,
+              height: neckH + 6,
+              rx: 6,
+              fill: "rgba(59, 130, 246, 0.09)",
+              stroke: "rgba(96, 165, 250, 0.6)",
+              "stroke-width": 1.5,
+            })
+          );
+        });
       }
 
       // Update strings, left string labels, and fret numbers
       this.stringsLayer.innerHTML = "";
+      const drillHiStr = mode === "drill" && drillRender ? drillRender.highlightStringIdx : -1;
+      const scalesAllowed =
+        mode === "scales" && scalesRender
+          ? (STRING_SETS[scalesRender.stringSet] || STRING_SETS.all)
+          : STRING_SETS.all;
+
       for (const s of GCT.Theory.STRINGS) {
         const y = this.stringYs[s.index];
-        const isDrillTargetString =
-          mode === "drill" && drillTarget && drillTarget.stringIndex === s.index;
+        const isDrillTargetString = mode === "drill" && drillHiStr === s.index;
         const isJamActiveString = mode !== "jam" || activeStrings.has(s.index);
+        const isScalesActiveString = mode !== "scales" || scalesAllowed.has(s.index);
 
         let stringStroke = "#64748b";
         let stringOpacity = 0.85;
         let labelFill = "#cbd5e1";
 
-        if (mode === "drill" && drillTarget) {
+        if (mode === "drill" && drillHiStr >= 0) {
           if (isDrillTargetString) {
-            stringStroke = "#10b981";
-            labelFill = "#10b981";
+            stringStroke = "#fbbf24";
+            labelFill = "#fbbf24";
           } else {
-            stringOpacity = 0.3;
+            stringOpacity = 0.35;
           }
         } else if (mode === "jam" && !isJamActiveString) {
           stringOpacity = 0.22;
@@ -4881,6 +6515,9 @@ input[type="range"] {
         } else if (mode === "jam" && stringFilter !== "all" && isJamActiveString) {
           stringStroke = "#8596ad";
           labelFill = "#f1f5f9";
+        } else if (mode === "scales" && !isScalesActiveString) {
+          stringOpacity = 0.26;
+          labelFill = "#475569";
         }
 
         this.stringsLayer.appendChild(
@@ -4913,7 +6550,13 @@ input[type="range"] {
       }
 
       for (let f = 0; f <= this.maxFret; f++) {
-        const inZone = mode === "drill" || (f >= effMin && f <= effMax);
+        let inZone = mode === "drill" || (f >= effMin && f <= effMax);
+        if (mode === "scales" && scalesRender) {
+          inZone =
+            scalesRender.box === 0 ||
+            (scalesRender.activeInsts || []).some((i) => f >= i.minF && f <= i.maxF) ||
+            (scalesRender.neighborInsts || []).some((i) => f >= i.minF && f <= i.maxF);
+        }
         const isMarker = f === 0 || f === 3 || f === 5 || f === 7 || f === 9 || f === 12 || f === 15 || f === 17;
         this.stringsLayer.appendChild(
           el(
@@ -5112,35 +6755,163 @@ input[type="range"] {
             }
           }
         }
-      } else if (mode === "drill" && drillTarget && drillTarget.revealed) {
-        const y = this.stringYs[drillTarget.stringIndex];
-        const x = this._fretCenterX(drillTarget.fret);
-        const midi = GCT.Theory.getFretMidi(drillTarget.stringIndex, drillTarget.fret);
-        frag.appendChild(
-          el("circle", {
-            cx: x,
-            cy: y,
-            r: 15,
-            fill: "#10b981",
-            stroke: "#ecfdf5",
-            "stroke-width": 2.5,
-          })
-        );
-        const noteText = drillTarget.noteName || GCT.Theory.pcToName(midi % 12, keyCfg.preferFlats);
-        frag.appendChild(
-          el(
-            "text",
-            {
-              x,
-              y: y + 4.5,
-              fill: "#042117",
-              "font-size": 12,
-              "font-weight": 800,
-              "text-anchor": "middle",
-            },
-            noteText
-          )
-        );
+      } else if (mode === "drill" && drillRender && drillRender.markers) {
+        for (const m of drillRender.markers) {
+          if (m.fret < 0 || m.fret > this.maxFret) continue;
+          const y = this.stringYs[m.stringIndex];
+          const x = this._fretCenterX(m.fret);
+          const r = m.pulse ? 14 : 12.5;
+          if (m.pulse) {
+            frag.appendChild(
+              el("circle", {
+                cx: x,
+                cy: y,
+                r: 18,
+                fill: "none",
+                stroke: "#fde68a",
+                "stroke-width": 2.2,
+                opacity: 0.9,
+              })
+            );
+          }
+          frag.appendChild(
+            el("circle", {
+              cx: x,
+              cy: y,
+              r,
+              fill: m.color || "#10b981",
+              stroke: m.stroke || "#0f1218",
+              "stroke-width": 2,
+            })
+          );
+          const lbl = m.label || "";
+          frag.appendChild(
+            el(
+              "text",
+              {
+                x,
+                y: y + 4.2,
+                fill: m.textColor || "#042117",
+                "font-size": lbl.length > 2 ? 10 : 12,
+                "font-weight": 800,
+                "font-family": "Consolas, monospace",
+                "text-anchor": "middle",
+              },
+              lbl
+            )
+          );
+        }
+      } else if (mode === "scales" && scalesRender) {
+        const sr = scalesRender;
+        // 1. Ghost Pentatonic circles underneath bright Arpeggio dots
+        if (sr.isArp && sr.ghostSet && sr.ghostSet.size > 0) {
+          for (const s of GCT.Theory.STRINGS) {
+            if (!scalesAllowed.has(s.index)) continue;
+            const y = this.stringYs[s.index];
+            for (let f = 0; f <= this.maxFret; f++) {
+              const keyStr = `${s.index}:${f}`;
+              if (!sr.ghostSet.has(keyStr)) continue;
+              const pc = (s.openMidi + f) % 12;
+              const semi = (pc - sr.keyPc + 12) % 12;
+              if (sr.roleMap.has(semi)) continue;
+              frag.appendChild(
+                el("circle", {
+                  cx: this._fretCenterX(f),
+                  cy: y,
+                  r: 8.5,
+                  fill: "rgba(148, 163, 184, 0.12)",
+                  stroke: "#94a3b8",
+                  "stroke-width": 1.3,
+                  "stroke-dasharray": "3 2",
+                  opacity: 0.58,
+                })
+              );
+            }
+          }
+        }
+
+        // 2. Primary, neighbor, and outside Scale/Arpeggio dots
+        for (const s of GCT.Theory.STRINGS) {
+          if (!scalesAllowed.has(s.index)) continue;
+          const y = this.stringYs[s.index];
+          for (let f = 0; f <= this.maxFret; f++) {
+            const pc = (s.openMidi + f) % 12;
+            const semi = (pc - sr.keyPc + 12) % 12;
+            if (!sr.roleMap.has(semi)) continue;
+            const keyStr = `${s.index}:${f}`;
+            const inPrimary = sr.box === 0 || sr.primaryNotes.has(keyStr);
+            const inNeighbor = !inPrimary && sr.neighborNotes.has(keyStr);
+            if (!inPrimary && !inNeighbor && sr.hideOutside) continue;
+
+            const role = sr.roleMap.get(semi);
+            const isAdd = sr.hasAdded && (sr.isArp || sr.highlightAdded) && sr.addedSet.has(semi);
+            const col = isAdd ? ROLE_COLORS.added : (ROLE_COLORS[role] || ROLE_COLORS.other);
+            const x = this._fretCenterX(f);
+            const r =
+              role === "R"
+                ? 13.5
+                : isAdd
+                  ? 12.5
+                  : role === "3" || role === "b3" || role === "b7" || role === "7" || role === "bb7"
+                    ? 12
+                    : 11;
+            const isSwept = sr.activeSweepKey === keyStr;
+            const op = isSwept ? 1 : inPrimary ? 1 : inNeighbor ? 0.62 : 0.18;
+
+            const g = el("g", { opacity: op });
+            if (isSwept) {
+              g.appendChild(
+                el("circle", {
+                  cx: x,
+                  cy: y,
+                  r: r + 5,
+                  fill: "none",
+                  stroke: "#fde68a",
+                  "stroke-width": 2.6,
+                })
+              );
+            } else if (isAdd && inPrimary) {
+              g.appendChild(
+                el("circle", {
+                  cx: x,
+                  cy: y,
+                  r: r + 3,
+                  fill: "none",
+                  stroke: "#f9a8d4",
+                  "stroke-width": 1.5,
+                  opacity: 0.85,
+                })
+              );
+            }
+            g.appendChild(
+              el("circle", {
+                cx: x,
+                cy: y,
+                r,
+                fill: col.fill,
+                stroke: role === "R" ? "#fffbeb" : "none",
+                "stroke-width": role === "R" ? 1.4 : 0,
+              })
+            );
+            const lbl = sr.labelMode === "interval" ? role : sr.noteNames[pc];
+            g.appendChild(
+              el(
+                "text",
+                {
+                  x,
+                  y: y + 4.1,
+                  fill: col.text,
+                  "font-size": lbl.length > 2 ? 9.5 : lbl.length > 1 ? 10.5 : 12,
+                  "font-weight": 800,
+                  "font-family": "Consolas, monospace",
+                  "text-anchor": "middle",
+                },
+                lbl
+              )
+            );
+            frag.appendChild(g);
+          }
+        }
       } else if (mode === "lick" && lickData) {
         // 1. Subtle ghost map of every unique (string, fret) used by this lick
         const usedSpots = new Map();
@@ -5426,6 +7197,7 @@ input[type="range"] {
           const midi = GCT.Theory.getBassFretMidi(s.index, f);
           const hitGroup = el("g", { class: "fret-hit", "data-bstring": s.index, "data-bfret": f });
           hitGroup.addEventListener("pointerdown", (ev) => {
+            if (ev.pointerType === "touch") return; // v10: disable touch-to-play on mobile scroll
             if (ev.button !== undefined && ev.button !== 0) return;
             ev.preventDefault();
             if (this.onFretClick) this.onFretClick({ stringIndex: s.index, fret: f, midi });
@@ -5547,21 +7319,22 @@ input[type="range"] {
   const Licks = GCT.Licks;
   const SVG_NS = "http://www.w3.org/2000/svg";
 
-  const D_G_B_STRINGS = [1, 2, 3]; // B (1), G (2), D (3) in TAB order
-
   const TAB_ROLE_COLORS = {
     R: { fill: "#f59e0b", text: "#140d00" },
     "3": { fill: "#10b981", text: "#042117" },
     b3: { fill: "#10b981", text: "#042117" },
     b7: { fill: "#38bdf8", text: "#041b29" },
     "7": { fill: "#38bdf8", text: "#041b29" },
+    bb7: { fill: "#38bdf8", text: "#041b29" },
     "5": { fill: "#a78bfa", text: "#180f2e" },
     b5: { fill: "#a78bfa", text: "#180f2e" },
+    added: { fill: "#f472b6", text: "#260516" },
+    other: { fill: "#cbd5e1", text: "#0f172a" },
     pass: { fill: "#f1f5f9", text: "#0f172a" },
   };
 
   const state = {
-    mode: "jam", // "jam" | "drill" | "lick"
+    mode: "jam", // "jam" | "drill" | "lick" | "scales"
     keyName: "A",
     styleId: "classic",
     feel: "shuffle",
@@ -5595,18 +7368,55 @@ input[type="range"] {
     loopPickStartIdx: -1,
     mobileControlsCollapsed: false,
 
-    // D/G/B Reflex Drill state
-    drillKey: "A",
-    drillType: "chordtone",
-    drillZoneMin: 1,
-    drillZoneMax: 12,
-    drillThinkSec: 3.5,
+    // Tab 2: Overhauled Drills state (4 focused drills)
+    activeDrill: "earquiz", // "onenote" | "shapes" | "findear" | "earquiz"
     drillRunning: false,
-    drillTarget: null,
-    drillTimerId: null,
-    drillPhaseEndMs: 0,
-    drillPhase: "idle",
-    lastDrillSignature: "",
+    // 2.1 One Note (All 6 Strings)
+    onOrder: "circle4", // "circle4" | "random" | "single"
+    onPool: "naturals", // "naturals" | "all12"
+    onSingle: "E",
+    onDir: "up", // "up" | "updown"
+    onGuide: "show", // "show" | "flash" | "hidden"
+    onBpm: 50,
+    onRefNote: true,
+    onRunning: false,
+    onTimerId: null,
+    onDeck: [],
+    onDeckIdx: 0,
+    onSeqPos: -1,
+    onBreather: 0,
+    // 2.2 Interval Shapes
+    shPool: "blues", // "blues" | "all"
+    shStr: "ea", // "ea" | "eadg"
+    shSec: 10.0,
+    shRunning: false,
+    shTimerId: null,
+    shEndMs: 0,
+    shPhase: "idle",
+    shCur: null,
+    // 2.3 Find by Ear
+    fePool: "naturals", // "naturals" | "all12"
+    feSec: 10.0,
+    feAutoRepeat: true,
+    feRunning: false,
+    feTimerId: null,
+    feRepeatTimerId: null,
+    feEndMs: 0,
+    fePhase: "idle",
+    feCur: null,
+    // 2.4 Interval Ear Quiz
+    eqLevel: "lv1",
+    eqRootChoice: "A", // "A".."Ab" or "random"
+    eqPlay: "melodic", // "harmonic" | "melodic" | "both"
+    eqDir: "up", // "up" | "down" | "mixed"
+    eqSpan: "1oct", // "1oct" | "plus1" | "mixed"
+    eqResolve: true,
+    eqScoreOk: 0,
+    eqScoreTot: 0,
+    eqCur: null,
+    eqAnswered: false,
+    eqPickedSemi: null,
+    eqCompareSemi: null,
 
     // Tab 3: Blues Phrasing & Turnarounds state
     lickKey: "A",
@@ -5626,6 +7436,26 @@ input[type="range"] {
     lickCurrentBeat: -1,
     lickIsCountIn: false,
     lickEventXs: [],
+
+    // Tab 4: Scales & Arpeggios state
+    scalesSubmode: "scales", // "scales" | "arps"
+    scalesKey: "A",
+    scalesId: "minor_pent",
+    arpsId: "dom7_blues",
+    scalesBox: 1, // 0 = Full, 1..5 = Box 1..5
+    scalesLabel: "interval", // "interval" | "note"
+    scalesHideOutside: true,
+    scalesShowPrev: false,
+    scalesShowNext: false,
+    scalesHighlightAdded: true,
+    arpStringSet: "all", // "all" | "gbe" | "dgb" | "adg" | "ead"
+    arpGhostScale: false,
+    scalesBacking: "vamp", // "vamp" | "drone"
+    scalesFeel: "shuffle",
+    scalesBpm: 92,
+    scalesSweepKey: null,
+    scalesSweepTimers: [],
+    scalesVisibleNotes: [],
 
     // Opt-in 4-string Bass Fretboard state (OFF by default)
     showBass: false,
@@ -5719,17 +7549,21 @@ input[type="range"] {
     const quickPlay = $("mobileQuickPlayBtn");
     if (!bar || !toggleBtn || !quickPlay) return;
 
-    const showBar = state.mode === "jam" || state.mode === "lick";
-    bar.classList.toggle("hidden", !showBar);
+    bar.classList.remove("hidden");
 
     const collapsed = Boolean(state.mobileControlsCollapsed);
     $("jamControls").classList.toggle("mobile-collapsed", collapsed);
+    $("drillControls").classList.toggle("mobile-collapsed", collapsed);
     $("licksControls").classList.toggle("mobile-collapsed", collapsed);
-    toggleBtn.textContent = collapsed ? "Controls ▾" : "Controls ▴";
+    $("scalesControls").classList.toggle("mobile-collapsed", collapsed);
+
+    const lbl = state.mode === "drill" ? "Settings" : "Controls";
+    toggleBtn.textContent = collapsed ? `${lbl} ▾` : `${lbl} ▴`;
     toggleBtn.setAttribute("aria-expanded", String(!collapsed));
 
+    const canQuickPlay = state.mode === "jam" || state.mode === "lick" || state.mode === "scales";
     const isPlayingNow = audio.isPlaying;
-    quickPlay.classList.toggle("hidden", !collapsed);
+    quickPlay.classList.toggle("hidden", !collapsed || !canQuickPlay);
     quickPlay.textContent = isPlayingNow ? "■ Stop" : "▶ Play";
     quickPlay.classList.toggle("playing", isPlayingNow);
   }
@@ -5798,26 +7632,96 @@ input[type="range"] {
     syncLegend();
   }
 
+  function renderShortcutsPopover() {
+    const pop = $("shortcutsPop");
+    if (!pop) return;
+    let title = "12-Bar Jam Shortcuts";
+    let rows = [];
+    if (state.mode === "jam") {
+      title = "12-Bar Jam Shortcuts";
+      rows = [
+        ["Play / Stop Band", "Space"],
+        ["Hear Current Chord (4s)", "C"],
+        ["Guide Tones Only", "G"],
+        ["Hide / Reveal Neck", "H"],
+        ["Reset to Bar 1", "R"],
+        ["Loop Bar Range", "Shift + Click"],
+        ["Click Fret (PC)", "Hear Note"],
+        ["Toggle This Card", "?"],
+      ];
+    } else if (state.mode === "drill") {
+      title = "Drills Shortcuts";
+      rows = [
+        ["Start / Stop / Play Interval", "Space"],
+        ["Click Fret (PC)", "Hear Pitch"],
+        ["Toggle This Card", "?"],
+      ];
+    } else if (state.mode === "lick") {
+      title = "Blues Phrasing Shortcuts";
+      rows = [
+        ["Play / Stop Lick", "Space"],
+        ["Step Previous / Next Note", "← / →"],
+        ["Previous / Next Lick", "[ / ]"],
+        ["Cycle Audio Mode", "M"],
+        ["Click Fret / TAB Note", "Hear Note"],
+        ["Toggle This Card", "?"],
+      ];
+    } else {
+      title = "Scales & Arpeggios Shortcuts";
+      rows = [
+        ["Play / Stop Backing", "Space"],
+        ["Full Neck", "0"],
+        ["Jump to Box 1 – 5", "1 – 5"],
+        ["Click Fret (PC)", "Hear Note"],
+        ["Toggle This Card", "?"],
+      ];
+    }
+    pop.innerHTML =
+      `<div class="sc-title">${title}</div>` +
+      rows.map(([k, v]) => `<div class="sc-row"><span>${k}</span><kbd>${v}</kbd></div>`).join("");
+  }
+
   function syncLegend() {
     const isJam = state.mode === "jam";
+    const isDrill = state.mode === "drill";
+    const isLick = state.mode === "lick";
+    const isScales = state.mode === "scales";
     const style = Theory.BLUES_STYLES[state.styleId] || Theory.BLUES_STYLES.classic;
     const extActive = Boolean(isJam && style.hasExtensions && state.showExtensions);
+
+    $("legRoot").classList.toggle("hidden", false);
+    $("legSeven").classList.toggle("hidden", isDrill);
+    $("legFive").classList.toggle("hidden", isDrill);
+    $("legThree").classList.toggle("hidden", isDrill);
     $("legFlavor3").classList.toggle("hidden", !isJam || state.focus !== "blues");
     $("legExt").classList.toggle("hidden", !extActive);
     $("legPent").classList.toggle("hidden", !isJam);
     $("legNext").classList.toggle("hidden", !isJam);
     $("legNext").classList.toggle("leg-dim", state.lookaheadMode === "off");
 
-    if (state.mode === "lick") {
-      $("fretboardTip").textContent =
-        "Click any fret or TAB note to hear · Space = Play · ←/→ = Step · [ / ] = Prev/Next · M = Audio Mode";
-    } else if (state.mode === "drill") {
-      $("fretboardTip").textContent =
-        "Click any fret to hear pitch · Space = Start/Stop Drill";
+    // Tab 2 Drill legend items
+    $("legDrillTarget").classList.toggle("hidden", !isDrill);
+    $("legDrillActive").classList.toggle("hidden", !isDrill);
+
+    // Tab 4 Scales & Arpeggios legend items
+    if (isScales) {
+      const isArp = state.scalesSubmode === "arps";
+      const item = isArp ? Theory.ARPEGGIOS[state.arpsId] : Theory.SCALES[state.scalesId];
+      const hasAdded = Boolean(item && item.added && item.added.length > 0);
+      const showAdded = isArp ? hasAdded : (hasAdded && state.scalesHighlightAdded);
+      $("legScaleAdded").classList.toggle("hidden", !showAdded);
+      $("legScaleAddedText").textContent = isArp ? "9th / Altered / Sus4" : "Added Color / Blue Note";
+      $("legScaleOther").classList.toggle("hidden", isArp);
+      $("legGhostPent").classList.toggle("hidden", !(isArp && state.arpGhostScale));
     } else {
-      $("fretboardTip").textContent =
-        "Click fret to hear · Space = Play · C = Hear Chord · G = Guide Only · H = Hide";
+      $("legScaleAdded").classList.add("hidden");
+      $("legScaleOther").classList.add("hidden");
+      $("legGhostPent").classList.add("hidden");
     }
+
+    // Silence unused-var lint mental check: isLick uses standard R/b7/5/3
+    void isLick;
+    renderShortcutsPopover();
   }
 
   // ===== FOCUS PROMPTS (ON-DEMAND) =====
@@ -6039,6 +7943,8 @@ input[type="range"] {
           : state.lickKey;
 
     fretboard.setMaxFret(state.mode === "drill" ? 12 : Theory.MAX_FRET);
+    const drillRender = state.mode === "drill" ? buildDrillFretboardPayload() : null;
+    const scalesRender = state.mode === "scales" ? buildScalesFretboardPayload() : null;
     fretboard.render({
       mode: state.mode,
       keyName: activeKey,
@@ -6053,9 +7959,10 @@ input[type="range"] {
       lookaheadActive: isLookaheadBeatNow(),
       clampMin: state.clampMin,
       clampMax: state.clampMax,
-      drillTarget: state.drillTarget,
+      drillRender,
       lickData: state.lickData,
       lickActiveEventIdx: state.lickActiveEventIdx,
+      scalesRender,
     });
   }
 
@@ -6467,9 +8374,17 @@ input[type="range"] {
         );
       });
 
+      let tabLastPointerType = "mouse";
       g.addEventListener("pointerdown", (e) => {
+        tabLastPointerType = e.pointerType || "mouse";
+        if (tabLastPointerType === "touch") return; // v10: allow smooth touch scroll, use tap click instead
         if (e.button !== undefined && e.button !== 0) return;
         e.preventDefault();
+        if (audio.isPlaying) stopLickPlayback();
+        selectAndAuditionLickEvent(ev.index);
+      });
+      g.addEventListener("click", () => {
+        if (tabLastPointerType !== "touch") return;
         if (audio.isPlaying) stopLickPlayback();
         selectAndAuditionLickEvent(ev.index);
       });
@@ -6615,169 +8530,868 @@ input[type="range"] {
     syncMobileControlsBar();
   }
 
-  // ===== D / G / B REFLEX DRILL =====
-  function stopDrill() {
-    state.drillRunning = false;
-    state.drillPhase = "idle";
-    releaseWakeLock();
-    if (state.drillTimerId !== null) {
-      window.clearInterval(state.drillTimerId);
-      state.drillTimerId = null;
-    }
-    $("drillStartBtn").textContent = "▶ Start Drill";
-    $("drillStartBtn").classList.remove("playing");
-    $("drillTimer").textContent = "—";
+  // ===== TAB 2: OVERHAULED DRILLS (4 FOCUSED DRILLS) =====
+  function fretForNoteOnString(pc, openMidi) {
+    return ((pc - (openMidi % 12) + 12) % 12) || 12;
   }
 
-  function generateDrillTarget() {
-    const keyCfg = Theory.BLUES_KEYS[state.drillKey] || Theory.BLUES_KEYS.A;
-    const minF = state.drillZoneMin;
-    const maxF = state.drillZoneMax;
+  function updateDrillRunningFlag() {
+    state.drillRunning = Boolean(state.onRunning || state.shRunning || state.feRunning);
+    if (state.drillRunning) requestWakeLock();
+    else if (!audio.isPlaying) releaseWakeLock();
+  }
 
-    for (let attempt = 0; attempt < 25; attempt++) {
-      const stringIndex = D_G_B_STRINGS[Math.floor(Math.random() * D_G_B_STRINGS.length)];
-      const stringObj = Theory.STRINGS[stringIndex];
+  function stopDrill() {
+    stopOneNote();
+    stopShapes();
+    stopFindEar();
+  }
 
-      if (state.drillType === "chordtone") {
-        const chordChoices = [keyCfg.I, keyCfg.IV, keyCfg.V];
-        const chordName = chordChoices[Math.floor(Math.random() * chordChoices.length)];
-        const chord = Theory.CHORDS[chordName];
-        const tonePool = chord.tones.filter(
-          (t) => t.role === "3" || t.role === "b3" || t.role === "b7" || t.role === "R"
-        );
-        const tone = tonePool[Math.floor(Math.random() * tonePool.length)];
+  // --- 2.1 One Note (All 6 Strings) ---
+  function initOneNoteSinglePicker() {
+    const seg = $("onSingleSeg");
+    if (!seg) return;
+    seg.innerHTML = "";
+    ["A", "Bb", "B", "C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab"].forEach((n) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "seg-btn" + (n === state.onSingle ? " active" : "");
+      b.dataset.val = n;
+      b.textContent = n;
+      seg.appendChild(b);
+    });
+  }
 
-        const matchingFrets = [];
-        for (let f = minF; f <= maxF; f++) {
-          if ((stringObj.openMidi + f) % 12 === tone.pc) {
-            matchingFrets.push(f);
-          }
-        }
-        if (matchingFrets.length === 0) continue;
-        const fret = matchingFrets[Math.floor(Math.random() * matchingFrets.length)];
-        const sig = `${stringIndex}-${fret}-${chordName}-${tone.role}`;
-        if (sig === state.lastDrillSignature && attempt < 20) continue;
-        state.lastDrillSignature = sig;
-
-        const roleFull =
-          tone.role === "3"
-            ? "Major 3rd"
-            : tone.role === "b3"
-              ? "Minor 3rd (b3)"
-              : tone.role === "b7"
-                ? "Minor 7th (b7)"
-                : "Root";
-
-        return {
-          stringIndex,
-          fret,
-          midi: stringObj.openMidi + fret,
-          noteName: tone.note,
-          promptHtml: `Find the <span class="hl-target">${roleFull} of ${chordName}</span> on the <span class="hl-string">${stringObj.label} string</span>`,
-          answerText: `${tone.note} — ${stringObj.label} string, Fret ${fret}`,
-          revealed: false,
-        };
-      } else {
-        const fret = minF + Math.floor(Math.random() * (maxF - minF + 1));
-        const midi = stringObj.openMidi + fret;
-        const noteName = Theory.pcToName(midi % 12, keyCfg.preferFlats);
-        const sig = `${stringIndex}-${fret}`;
-        if (sig === state.lastDrillSignature && attempt < 20) continue;
-        state.lastDrillSignature = sig;
-
-        return {
-          stringIndex,
-          fret,
-          midi,
-          noteName,
-          promptHtml: `Find <span class="hl-target">${noteName}</span> on the <span class="hl-string">${stringObj.label} string</span>`,
-          answerText: `${noteName} — ${stringObj.label} string, Fret ${fret}`,
-          revealed: false,
-        };
+  function buildOneNoteDeck() {
+    if (state.onOrder === "single") return [state.onSingle];
+    const base = state.onPool === "naturals" ? [...Theory.CIRCLE_4_NAT] : [...Theory.CIRCLE_4_ALL];
+    if (state.onOrder === "random") {
+      for (let i = base.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [base[i], base[j]] = [base[j], base[i]];
       }
     }
-    return null;
+    return base;
   }
 
-  function startNewDrillPrompt(autoSchedule) {
-    const target = generateDrillTarget();
-    if (!target) return;
-    state.drillTarget = target;
-    state.drillPhase = "think";
-    state.drillPhaseEndMs = performance.now() + state.drillThinkSec * 1000;
+  function getOneNoteStringSeq() {
+    return state.onDir === "updown" ? [5, 4, 3, 2, 1, 0, 1, 2, 3, 4, 5] : [5, 4, 3, 2, 1, 0];
+  }
 
-    $("drillStatus").textContent = "Play it on your guitar before the reveal…";
-    $("drillPrompt").innerHTML = target.promptHtml;
-    $("drillTimer").textContent = `${state.drillThinkSec.toFixed(1)}s`;
-    renderFretboard();
+  function currentOneNote() {
+    if (!state.onDeck.length) state.onDeck = buildOneNoteDeck();
+    return state.onDeck[state.onDeckIdx % state.onDeck.length];
+  }
 
-    if (autoSchedule && state.drillTimerId === null) {
-      state.drillTimerId = window.setInterval(tickDrill, 100);
+  function nextOneNoteName() {
+    if (state.onOrder === "single") return state.onSingle;
+    if (!state.onDeck.length) state.onDeck = buildOneNoteDeck();
+    return state.onDeck[(state.onDeckIdx + 1) % state.onDeck.length];
+  }
+
+  function renderOneNoteStage() {
+    const note = currentOneNote();
+    const pc = Theory.DRILL_NOTE_PC[note];
+    const seq = getOneNoteStringSeq();
+    const activeStrIdx =
+      state.onRunning && state.onBreather === 0 && state.onSeqPos >= 0 ? seq[state.onSeqPos] : -1;
+
+    const badge = $("onBadge");
+    if (state.onBreather > 0) {
+      badge.textContent = "Next";
+      badge.classList.add("breather");
+    } else {
+      badge.textContent = note;
+      badge.classList.remove("breather");
     }
+    $("onNextPreview").innerHTML = `Next up: <strong>${nextOneNoteName()}</strong>`;
+
+    const strip = $("onStringStrip");
+    strip.innerHTML = "";
+    [5, 4, 3, 2, 1, 0].forEach((si) => {
+      const s = Theory.STRINGS[si];
+      const fret = fretForNoteOnString(pc, s.openMidi);
+      const showFret = state.onGuide === "show" || (state.onGuide === "flash" && si === activeStrIdx);
+      const div = document.createElement("div");
+      div.className = "str-step" + (si === activeStrIdx ? " active" : "");
+      const labelTitle = si === 5 ? "Low E" : si === 0 ? "High e" : s.label;
+      div.innerHTML = `${labelTitle}<span class="str-fret">${showFret ? "Fret " + fret : "—"}</span>`;
+      strip.appendChild(div);
+    });
+    renderFretboard();
   }
 
-  function revealDrillNow() {
-    if (!state.drillTarget) {
-      startNewDrillPrompt(false);
+  function stepOneNoteBeat() {
+    if (!state.onRunning) return;
+    if (state.onBreather > 0) {
+      audio.playMetronomeClick(false);
+      $("onMain").innerHTML = `Get ready for <span class="hl-blue">${currentOneNote()}</span>… (${state.onBreather})`;
+      state.onBreather--;
+      renderOneNoteStage();
       return;
     }
-    if (!state.drillTarget.revealed) {
-      state.drillTarget.revealed = true;
-      state.drillPhase = "reveal";
-      state.drillPhaseEndMs = performance.now() + 2100;
-      $("drillStatus").textContent = `Answer: ${state.drillTarget.answerText}`;
-      audio.playGuitarNote(state.drillTarget.midi, 1.15);
+    const seq = getOneNoteStringSeq();
+    state.onSeqPos++;
+    if (state.onSeqPos >= seq.length) {
+      state.onSeqPos = -1;
+      if (state.onOrder !== "single") {
+        state.onDeckIdx++;
+        if (state.onDeckIdx >= state.onDeck.length) {
+          state.onDeck = buildOneNoteDeck();
+          state.onDeckIdx = 0;
+        }
+      }
+      state.onBreather = 2;
+      stepOneNoteBeat();
+      return;
+    }
+    const si = seq[state.onSeqPos];
+    const s = Theory.STRINGS[si];
+    const note = currentOneNote();
+    const pc = Theory.DRILL_NOTE_PC[note];
+    const fret = fretForNoteOnString(pc, s.openMidi);
+    const midi = s.openMidi + fret;
+    audio.playMetronomeClick(state.onSeqPos === 0);
+    if (state.onRefNote) {
+      audio.playDrillNote(midi, 0.008, Math.min(0.95, (60 / state.onBpm) * 0.85), 0.78);
+    }
+    const sName = si === 5 ? "Low E" : si === 0 ? "High e" : s.label;
+    $("onMain").innerHTML =
+      `Play <span class="hl-amber">${note}</span> on <span class="hl-blue">${sName} string</span>` +
+      (state.onGuide !== "hidden" ? ` (Fret ${fret})` : "");
+    renderOneNoteStage();
+  }
+
+  function startOneNote() {
+    audio.ensureContext();
+    state.onRunning = true;
+    state.onSeqPos = -1;
+    state.onBreather = 0;
+    $("onStartBtn").textContent = "■ Stop";
+    $("onStartBtn").classList.add("playing");
+    updateDrillRunningFlag();
+    stepOneNoteBeat();
+    window.clearInterval(state.onTimerId);
+    state.onTimerId = window.setInterval(stepOneNoteBeat, Math.round(60000 / state.onBpm));
+  }
+
+  function stopOneNote() {
+    state.onRunning = false;
+    window.clearInterval(state.onTimerId);
+    state.onTimerId = null;
+    state.onSeqPos = -1;
+    state.onBreather = 0;
+    $("onStartBtn").textContent = "▶ Start";
+    $("onStartBtn").classList.remove("playing");
+    updateDrillRunningFlag();
+    if (state.mode === "drill" && state.activeDrill === "onenote") {
+      $("onMain").innerHTML = `Ready — press <span class="hl-green">Start</span> to find every <span class="hl-amber">${currentOneNote()}</span>`;
+      renderOneNoteStage();
+    }
+  }
+
+  // --- 2.2 Interval Shapes (From Root Anchor) ---
+  function generateShapePrompt() {
+    const rootPool = state.shStr === "ea" ? [5, 4] : [5, 4, 3, 2];
+    const ivPool =
+      state.shPool === "blues" ? [3, 4, 5, 6, 7, 10] : [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+    const rStr = rootPool[Math.floor(Math.random() * rootPool.length)];
+    const rFret = 2 + Math.floor(Math.random() * 7); // 2..8 keeps every ergonomic shape inside 0..12
+    const rMidi = Theory.STRINGS[rStr].openMidi + rFret;
+    const semi = ivPool[Math.floor(Math.random() * ivPool.length)];
+    const tMidi = rMidi + semi;
+    const iv = Theory.DRILL_INTERVALS[semi];
+    const rName = Theory.FLAT_NAMES[rMidi % 12];
+    const tName = Theory.FLAT_NAMES[tMidi % 12];
+
+    const targets = [];
+    for (let si = rStr; si >= 0; si--) {
+      const f = tMidi - Theory.STRINGS[si].openMidi;
+      if (f >= 0 && f <= 12 && Math.abs(f - rFret) <= 4) {
+        targets.push({ stringIndex: si, fret: f, midi: tMidi });
+      }
+    }
+    return { rStr, rFret, rMidi, rName, semi, iv, tMidi, tName, targets, revealed: false };
+  }
+
+  function nextShapePrompt(auto) {
+    audio.ensureContext();
+    state.shCur = generateShapePrompt();
+    state.shPhase = "think";
+    state.shEndMs = performance.now() + state.shSec * 1000;
+    const c = state.shCur;
+    const rStrName = c.rStr === 5 ? "Low E" : Theory.STRINGS[c.rStr].label;
+    $("shKicker").textContent = "Root sounded — grab the target interval nearby on your guitar";
+    $("shMain").innerHTML =
+      `Find the <span class="hl-green">${c.iv.name} (${c.iv.sym})</span> from <span class="hl-amber">${c.rName}</span> (${rStrName}, Fret ${c.rFret})`;
+    $("shTimer").textContent = `${state.shSec.toFixed(1)}s`;
+    audio.playDrillNote(c.rMidi, 0, 0.9, 0.95);
+    renderFretboard();
+    if (auto && state.shTimerId === null) {
+      state.shTimerId = window.setInterval(tickShapes, 100);
+    }
+  }
+
+  function revealShapeNow() {
+    audio.ensureContext();
+    if (!state.shCur) {
+      nextShapePrompt(false);
+      return;
+    }
+    const c = state.shCur;
+    if (!c.revealed) {
+      c.revealed = true;
+      state.shPhase = "reveal";
+      state.shEndMs = performance.now() + 2600;
+      const spots = c.targets
+        .map((t) => `${t.stringIndex === 5 ? "Low E" : t.stringIndex === 0 ? "High e" : Theory.STRINGS[t.stringIndex].label} fret ${t.fret}`)
+        .join("  or  ");
+      $("shKicker").textContent = `Answer: ${c.tName} (${c.iv.sym}) — ${spots}`;
+      renderFretboard();
+    }
+    audio.playDrillNote(c.rMidi, 0, 0.55, 0.9);
+    audio.playDrillNote(c.tMidi, 0.42, 1.05, 1.0);
+  }
+
+  function tickShapes() {
+    if (!state.shRunning) return;
+    const rem = Math.max(0, (state.shEndMs - performance.now()) / 1000);
+    if (state.shPhase === "think") {
+      $("shTimer").textContent = `${rem.toFixed(1)}s`;
+      if (rem <= 0) revealShapeNow();
+    } else if (state.shPhase === "reveal") {
+      $("shTimer").textContent = "✓";
+      if (rem <= 0) nextShapePrompt(true);
+    }
+  }
+
+  function stopShapes() {
+    state.shRunning = false;
+    window.clearInterval(state.shTimerId);
+    state.shTimerId = null;
+    $("shStartBtn").textContent = "▶ Start";
+    $("shStartBtn").classList.remove("playing");
+    updateDrillRunningFlag();
+  }
+
+  // --- 2.3 Find by Ear (Pitch Match) ---
+  function generateFindEar() {
+    const natPcs = new Set([0, 2, 4, 5, 7, 9, 11]);
+    const pool = [];
+    for (let m = 45; m <= 72; m++) {
+      if (state.fePool === "naturals" && !natPcs.has(m % 12)) continue;
+      pool.push(m);
+    }
+    const midi = pool[Math.floor(Math.random() * pool.length)];
+    const name = Theory.FLAT_NAMES[midi % 12];
+    const spots = [];
+    Theory.STRINGS.forEach((s) => {
+      const f = midi - s.openMidi;
+      if (f >= 0 && f <= 12) spots.push({ stringIndex: s.index, fret: f });
+    });
+    return { midi, name, spots, revealed: false };
+  }
+
+  function nextFindEar(auto) {
+    audio.ensureContext();
+    window.clearInterval(state.feRepeatTimerId);
+    state.feCur = generateFindEar();
+    state.fePhase = "think";
+    state.feEndMs = performance.now() + state.feSec * 1000;
+    $("feKicker").textContent = "Listen — match this exact pitch on your guitar, then say the note name";
+    $("feMain").innerHTML = `Hunting by ear… <span class="hl-blue">(exact octave spots on frets 0–12)</span>`;
+    $("feTimer").textContent = auto ? `${state.feSec.toFixed(1)}s` : "—";
+    audio.playDrillNote(state.feCur.midi, 0, 1.35, 1.0);
+    renderFretboard();
+
+    if (state.feAutoRepeat) {
+      state.feRepeatTimerId = window.setInterval(() => {
+        if (state.feCur && !state.feCur.revealed && state.mode === "drill" && state.activeDrill === "findear") {
+          audio.playDrillNote(state.feCur.midi, 0, 1.15, 0.85);
+        }
+      }, 2600);
+    }
+    if (auto && state.feTimerId === null) {
+      state.feTimerId = window.setInterval(tickFindEar, 100);
+    }
+  }
+
+  function revealFindEarNow() {
+    audio.ensureContext();
+    if (!state.feCur) {
+      nextFindEar(false);
+      return;
+    }
+    window.clearInterval(state.feRepeatTimerId);
+    const c = state.feCur;
+    if (!c.revealed) {
+      c.revealed = true;
+      state.fePhase = "reveal";
+      state.feEndMs = performance.now() + 2800;
+      const where = c.spots
+        .map((sp) => `${sp.stringIndex === 5 ? "Low E" : sp.stringIndex === 0 ? "High e" : Theory.STRINGS[sp.stringIndex].label} fret ${sp.fret}`)
+        .join("  ·  ");
+      $("feKicker").textContent = `Exact-octave positions: ${where}`;
+      $("feMain").innerHTML = `Answer: <span class="hl-green">${c.name}</span>`;
+      renderFretboard();
+    }
+    audio.playDrillNote(c.midi, 0, 1.25, 0.95);
+  }
+
+  function tickFindEar() {
+    if (!state.feRunning) return;
+    const rem = Math.max(0, (state.feEndMs - performance.now()) / 1000);
+    if (state.fePhase === "think") {
+      $("feTimer").textContent = `${rem.toFixed(1)}s`;
+      if (rem <= 0) revealFindEarNow();
+    } else if (state.fePhase === "reveal") {
+      $("feTimer").textContent = "✓";
+      if (rem <= 0) nextFindEar(true);
+    }
+  }
+
+  function stopFindEar() {
+    state.feRunning = false;
+    window.clearInterval(state.feTimerId);
+    window.clearInterval(state.feRepeatTimerId);
+    state.feTimerId = null;
+    state.feRepeatTimerId = null;
+    $("feStartBtn").textContent = "▶ Start";
+    $("feStartBtn").classList.remove("playing");
+    updateDrillRunningFlag();
+  }
+
+  // --- 2.4 Interval Ear Quiz ---
+  function pickQuizRoot(isCompound) {
+    const map = isCompound ? Theory.QUIZ_ROOTS_LOW : Theory.QUIZ_ROOTS;
+    if (state.eqRootChoice === "random") {
+      const list = Object.values(map);
+      return list[Math.floor(Math.random() * list.length)];
+    }
+    return map[state.eqRootChoice] || map.A;
+  }
+
+  function renderQuizButtons() {
+    const grid = $("eqButtonsGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    const semis = Theory.EQ_LEVELS[state.eqLevel] || Theory.EQ_LEVELS.lv1;
+    semis.forEach((semi) => {
+      const iv = Theory.DRILL_INTERVALS[semi];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "quiz-btn";
+      if (state.eqAnswered && state.eqCur) {
+        if (semi === state.eqCur.semi) btn.classList.add("is-correct");
+        else if (semi === state.eqPickedSemi) btn.classList.add("is-wrong");
+        if (semi === state.eqCompareSemi) btn.classList.add("is-comparing");
+      }
+      btn.innerHTML = `<span class="q-sym">${iv.sym}</span><span class="q-name">${iv.name}</span>`;
+      btn.addEventListener("click", () => onQuizGuess(semi));
+      grid.appendChild(btn);
+    });
+    const rootName = state.eqCur
+      ? state.eqCur.root.name
+      : state.eqRootChoice === "random"
+        ? "?"
+        : state.eqRootChoice;
+    $("eqRootBtn").textContent = `♪ Hear Root (${rootName})`;
+    const pct = state.eqScoreTot ? Math.round((state.eqScoreOk / state.eqScoreTot) * 100) : 0;
+    $("eqScore").textContent = state.eqScoreTot ? `${state.eqScoreOk} / ${state.eqScoreTot} (${pct}%)` : "0 / 0";
+  }
+
+  function startNewQuizQuestion() {
+    audio.ensureContext();
+    const semis = Theory.EQ_LEVELS[state.eqLevel] || Theory.EQ_LEVELS.lv1;
+    let semi = semis[Math.floor(Math.random() * semis.length)];
+    if (state.eqCur && semis.length > 1 && semi === state.eqCur.semi) {
+      semi = semis[(semis.indexOf(semi) + 1 + Math.floor(Math.random() * (semis.length - 1))) % semis.length];
+    }
+    const octShift =
+      state.eqSpan === "plus1" ? 12 : state.eqSpan === "mixed" ? (Math.random() < 0.5 ? 12 : 0) : 0;
+    const root = pickQuizRoot(octShift > 0);
+    const dir = state.eqDir === "mixed" ? (Math.random() < 0.5 ? "up" : "down") : state.eqDir;
+    state.eqCur = { root, semi, dir, octShift };
+    state.eqAnswered = false;
+    state.eqPickedSemi = null;
+    state.eqCompareSemi = null;
+    const dirTag =
+      state.eqPlay === "harmonic"
+        ? "Harmonic"
+        : dir === "down"
+          ? "Down (Target → Root)"
+          : "Up (Root → Target)";
+    const spanTag = octShift > 0 ? " · +1 Oct" : "";
+    const fb = $("eqFeedback");
+    fb.className = "quiz-feedback";
+    fb.innerHTML = `<span>Listen and tap the interval you heard</span><span class="quiz-subhint">Root: ${root.name} · ${dirTag}${spanTag}</span>`;
+    renderQuizButtons();
+    renderFretboard();
+    audio.playQuizInterval(root.midi, semi, state.eqPlay, dir, octShift);
+  }
+
+  function onQuizGuess(semi) {
+    audio.ensureContext();
+    if (!state.eqCur) {
+      startNewQuizQuestion();
+      return;
+    }
+    const { root, semi: targetSemi, dir, octShift } = state.eqCur;
+    if (state.eqAnswered) {
+      state.eqCompareSemi = semi;
+      const iv = Theory.DRILL_INTERVALS[semi];
+      const tNote = Theory.FLAT_NAMES[(root.midi + semi) % 12];
+      const spanTag = octShift > 0 ? " (+1 Oct)" : "";
+      $("eqFeedback").innerHTML =
+        `<span>Comparing: <strong>${iv.name} (${iv.sym} · ${tNote})${spanTag}</strong> from ${root.name}</span><span class="quiz-subhint">Tap Next → when ready</span>`;
+      audio.playQuizInterval(root.midi, semi, state.eqPlay === "harmonic" ? "harmonic" : "melodic", dir, octShift);
+      renderQuizButtons();
+      renderFretboard();
+      return;
+    }
+    state.eqAnswered = true;
+    state.eqPickedSemi = semi;
+    state.eqScoreTot++;
+    const correct = semi === targetSemi;
+    if (correct) state.eqScoreOk++;
+    const ansIv = Theory.DRILL_INTERVALS[targetSemi];
+    const tNote = Theory.FLAT_NAMES[(root.midi + targetSemi) % 12];
+    const spanTag = octShift > 0 ? " + 1 Oct" : "";
+    const fb = $("eqFeedback");
+    fb.className = "quiz-feedback " + (correct ? "correct" : "wrong");
+    if (correct) {
+      fb.innerHTML = `<span>✓ Correct! ${ansIv.name} (${ansIv.sym} · ${tNote}${spanTag})</span><span class="quiz-subhint">Tap any interval to A/B compare, or Next →</span>`;
+    } else {
+      const pickedIv = Theory.DRILL_INTERVALS[semi];
+      fb.innerHTML = `<span>✗ You picked ${pickedIv.sym} — it was <strong>${ansIv.name} (${ansIv.sym} · ${tNote}${spanTag})</strong></span><span class="quiz-subhint">Tap ${pickedIv.sym} and ${ansIv.sym} to compare!</span>`;
+    }
+    renderQuizButtons();
+    renderFretboard();
+    if (state.eqResolve) {
+      audio.playIntervalResolution(root.midi, targetSemi, octShift);
+    }
+  }
+
+  function buildDrillFretboardPayload() {
+    const markers = [];
+    let highlightStringIdx = -1;
+
+    if (state.activeDrill === "onenote") {
+      const note = currentOneNote();
+      const pc = Theory.DRILL_NOTE_PC[note];
+      const seq = getOneNoteStringSeq();
+      highlightStringIdx =
+        state.onRunning && state.onBreather === 0 && state.onSeqPos >= 0 ? seq[state.onSeqPos] : -1;
+      if (state.onGuide === "show") {
+        [5, 4, 3, 2, 1, 0].forEach((si) => {
+          const fret = fretForNoteOnString(pc, Theory.STRINGS[si].openMidi);
+          const isAct = si === highlightStringIdx;
+          markers.push({
+            stringIndex: si,
+            fret,
+            label: note,
+            color: isAct ? "#f59e0b" : "#38bdf8",
+            textColor: "#0b1120",
+            pulse: isAct,
+          });
+        });
+      } else if (state.onGuide === "flash" && highlightStringIdx >= 0) {
+        const fret = fretForNoteOnString(pc, Theory.STRINGS[highlightStringIdx].openMidi);
+        markers.push({
+          stringIndex: highlightStringIdx,
+          fret,
+          label: note,
+          color: "#f59e0b",
+          textColor: "#0b1120",
+          pulse: true,
+        });
+      }
+    } else if (state.activeDrill === "shapes" && state.shCur) {
+      const c = state.shCur;
+      markers.push({
+        stringIndex: c.rStr,
+        fret: c.rFret,
+        label: "R",
+        color: "#f59e0b",
+        textColor: "#140d00",
+        pulse: !c.revealed,
+      });
+      if (c.revealed) {
+        c.targets.forEach((t) => {
+          markers.push({
+            stringIndex: t.stringIndex,
+            fret: t.fret,
+            label: c.iv.sym,
+            color: "#10b981",
+            textColor: "#042117",
+            pulse: true,
+          });
+        });
+      }
+    } else if (state.activeDrill === "findear" && state.feCur && state.feCur.revealed) {
+      const c = state.feCur;
+      c.spots.forEach((sp) => {
+        markers.push({
+          stringIndex: sp.stringIndex,
+          fret: sp.fret,
+          label: c.name,
+          color: "#10b981",
+          textColor: "#042117",
+          pulse: true,
+        });
+      });
+    } else if (state.activeDrill === "earquiz" && state.eqCur && state.eqAnswered) {
+      const { root, semi, octShift } = state.eqCur;
+      const showSemi = state.eqCompareSemi !== null ? state.eqCompareSemi : semi;
+      const color = state.eqCompareSemi !== null ? "#38bdf8" : "#10b981";
+      const tMidi = root.midi + showSemi + (octShift || 0);
+      markers.push({
+        stringIndex: root.stringIndex,
+        fret: root.fret,
+        label: "R",
+        color: "#f59e0b",
+        textColor: "#140d00",
+      });
+      let best = null;
+      for (let si = root.stringIndex; si >= 0; si--) {
+        const f = tMidi - Theory.STRINGS[si].openMidi;
+        if (f >= 0 && f <= 12) {
+          const dist = Math.abs(f - root.fret) + (si === root.stringIndex ? 0.5 : 0);
+          if (!best || dist < best.dist) best = { stringIndex: si, fret: f, dist };
+        }
+      }
+      if (best) {
+        markers.push({
+          stringIndex: best.stringIndex,
+          fret: best.fret,
+          label: Theory.DRILL_INTERVALS[showSemi].sym,
+          color,
+          textColor: "#041b29",
+          pulse: true,
+        });
+      }
+    }
+
+    const sig =
+      state.activeDrill +
+      "|" +
+      highlightStringIdx +
+      "|" +
+      markers.map((m) => `${m.stringIndex}:${m.fret}:${m.label}:${m.color}:${m.pulse ? 1 : 0}`).join(",");
+    return { markers, highlightStringIdx, sig };
+  }
+
+  function switchDrillSubmode(id) {
+    stopDrill();
+    state.activeDrill = id;
+    $("drillSwitcher")
+      .querySelectorAll(".drill-pill")
+      .forEach((b) => b.classList.toggle("active", b.dataset.drill === id));
+    ["onenote", "shapes", "findear", "earquiz"].forEach((k) => {
+      $(`cfg-${k}`).classList.toggle("hidden", k !== id);
+      $(`stage-${k}`).classList.toggle("hidden", k !== id);
+    });
+    if (id === "onenote") {
+      state.onDeck = buildOneNoteDeck();
+      state.onDeckIdx = 0;
+      $("onMain").innerHTML = `Ready — press <span class="hl-green">Start</span> to find every <span class="hl-amber">${currentOneNote()}</span>`;
+      renderOneNoteStage();
+    } else if (id === "earquiz") {
+      renderQuizButtons();
       renderFretboard();
     } else {
-      audio.playGuitarNote(state.drillTarget.midi, 1.15);
+      renderFretboard();
     }
   }
 
-  function tickDrill() {
-    if (!state.drillRunning) return;
-    const now = performance.now();
-    const remSec = Math.max(0, (state.drillPhaseEndMs - now) / 1000);
-
-    if (state.drillPhase === "think") {
-      $("drillTimer").textContent = `${remSec.toFixed(1)}s`;
-      if (remSec <= 0) {
-        revealDrillNow();
-      }
-    } else if (state.drillPhase === "reveal") {
-      $("drillTimer").textContent = "✓";
-      if (remSec <= 0) {
-        startNewDrillPrompt(true);
-      }
-    }
+  // ===== TAB 4: SCALES & ARPEGGIOS =====
+  function stopScalesSweep() {
+    state.scalesSweepTimers.forEach((id) => window.clearTimeout(id));
+    state.scalesSweepTimers = [];
+    state.scalesSweepKey = null;
   }
 
-  function toggleDrillRunning() {
-    if (state.drillRunning) {
-      stopDrill();
+  function getActiveScaleOrArp() {
+    return state.scalesSubmode === "arps"
+      ? Theory.ARPEGGIOS[state.arpsId] || Theory.ARPEGGIOS.dom7_blues
+      : Theory.SCALES[state.scalesId] || Theory.SCALES.minor_pent;
+  }
+
+  function buildScalesFretboardPayload() {
+    const isArp = state.scalesSubmode === "arps";
+    const k = Theory.ALL_12_KEYS[state.scalesKey] || Theory.ALL_12_KEYS.A;
+    const item = getActiveScaleOrArp();
+    const useFlats = k.flats || Boolean(item.preferFlats);
+    const noteNames = useFlats ? Theory.FLAT_NAMES : Theory.SHARP_NAMES;
+    const roleMap = new Map(item.intervals);
+    const addedSet = new Set(item.added || []);
+    const hasAdded = addedSet.size > 0;
+    const box = state.scalesBox;
+
+    let activeInsts = [];
+    let prevInsts = [];
+    let nextInsts = [];
+    if (box > 0) {
+      activeInsts = Theory.computeBoxInstances(k.pc, item, box, isArp);
+      if (state.scalesShowPrev) {
+        const pb = box === 1 ? 5 : box - 1;
+        prevInsts = Theory.computeBoxInstances(k.pc, item, pb, isArp).filter((p) =>
+          activeInsts.some((a) => p.maxF <= a.maxF && p.maxF >= a.minF - 1)
+        );
+      }
+      if (state.scalesShowNext) {
+        const nb = box === 5 ? 1 : box + 1;
+        nextInsts = Theory.computeBoxInstances(k.pc, item, nb, isArp).filter((n) =>
+          activeInsts.some((a) => n.minF >= a.minF && n.minF <= a.maxF + 1)
+        );
+      }
+    }
+
+    const primaryNotes = new Set();
+    activeInsts.forEach((inst) => inst.notes.forEach((x) => primaryNotes.add(x)));
+    const neighborInsts = [...prevInsts, ...nextInsts];
+    const neighborNotes = new Set();
+    neighborInsts.forEach((inst) => inst.notes.forEach((x) => neighborNotes.add(x)));
+
+    const ghostSet = new Set();
+    if (isArp && state.arpGhostScale) {
+      const parentPent = item.family === "major" ? Theory.SCALES.major_pent : Theory.SCALES.minor_pent;
+      if (box === 0) {
+        const pentPcs = new Set(parentPent.intervals.map(([semi]) => (k.pc + semi) % 12));
+        Theory.STRINGS.forEach((s) => {
+          for (let f = 0; f <= Theory.MAX_FRET; f++) {
+            if (pentPcs.has((s.openMidi + f) % 12)) ghostSet.add(`${s.index}:${f}`);
+          }
+        });
+      } else {
+        const gInsts = Theory.computeBoxInstances(k.pc, parentPent, box, false);
+        gInsts.forEach((inst) => inst.notes.forEach((x) => ghostSet.add(x)));
+      }
+    }
+
+    // Collect primary visible notes for Play Scale / Play Arp sweep
+    const strAllowed =
+      isArp && state.arpStringSet !== "all"
+        ? {
+            gbe: new Set([0, 1, 2]),
+            dgb: new Set([1, 2, 3]),
+            adg: new Set([2, 3, 4]),
+            ead: new Set([3, 4, 5]),
+          }[state.arpStringSet] || new Set([0, 1, 2, 3, 4, 5])
+        : new Set([0, 1, 2, 3, 4, 5]);
+    const visible = [];
+    for (const s of Theory.STRINGS) {
+      if (!strAllowed.has(s.index)) continue;
+      for (let f = 0; f <= Theory.MAX_FRET; f++) {
+        const semi = ((s.openMidi + f) % 12 - k.pc + 12) % 12;
+        if (!roleMap.has(semi)) continue;
+        const keyStr = `${s.index}:${f}`;
+        if (box === 0 || primaryNotes.has(keyStr)) {
+          visible.push({ keyStr, midi: s.openMidi + f, fret: f });
+        }
+      }
+    }
+    state.scalesVisibleNotes = visible;
+
+    const sig = [
+      state.scalesSubmode,
+      state.scalesKey,
+      isArp ? state.arpsId : state.scalesId,
+      box,
+      state.scalesLabel,
+      state.scalesHideOutside ? 1 : 0,
+      state.scalesShowPrev ? 1 : 0,
+      state.scalesShowNext ? 1 : 0,
+      state.scalesHighlightAdded ? 1 : 0,
+      state.arpStringSet,
+      state.arpGhostScale ? 1 : 0,
+      state.scalesSweepKey || "",
+    ].join(":");
+
+    return {
+      isArp,
+      keyPc: k.pc,
+      noteNames,
+      roleMap,
+      addedSet,
+      hasAdded,
+      box,
+      activeInsts,
+      prevInsts,
+      nextInsts,
+      neighborInsts,
+      primaryNotes,
+      neighborNotes,
+      ghostSet,
+      hideOutside: state.scalesHideOutside,
+      highlightAdded: state.scalesHighlightAdded,
+      labelMode: state.scalesLabel,
+      stringSet: isArp ? state.arpStringSet : "all",
+      activeSweepKey: state.scalesSweepKey,
+      sig,
+    };
+  }
+
+  function renderScalesInfoAndControls() {
+    const isArp = state.scalesSubmode === "arps";
+    const k = Theory.ALL_12_KEYS[state.scalesKey] || Theory.ALL_12_KEYS.A;
+    const item = getActiveScaleOrArp();
+    const useFlats = k.flats || Boolean(item.preferFlats);
+    const noteNames = useFlats ? Theory.FLAT_NAMES : Theory.SHARP_NAMES;
+    const noteForSemi = (semi) => noteNames[(k.pc + semi) % 12];
+    const addedSet = new Set(item.added || []);
+    const hasAdded = addedSet.size > 0;
+    const isFull = state.scalesBox === 0;
+
+    $("scaleSelectWrap").classList.toggle("hidden", isArp);
+    $("arpSelectWrap").classList.toggle("hidden", !isArp);
+    $("scaleHlWrap").classList.toggle("hidden", isArp);
+    $("arpStringsWrap").classList.toggle("hidden", !isArp);
+    $("scalesSweepBtn").textContent = isArp ? "♪ Play Arp" : "♪ Play Scale";
+
+    $("chkScalesHideOut").disabled = isFull;
+    $("scalesHideChip").classList.toggle("chip-disabled", isFull);
+    $("chkScalesPrevBox").disabled = isFull;
+    $("scalesPrevChip").classList.toggle("chip-disabled", isFull);
+    $("chkScalesNextBox").disabled = isFull;
+    $("scalesNextChip").classList.toggle("chip-disabled", isFull);
+    $("chkHighlightAdded").disabled = !hasAdded;
+    $("hlAddedChip").classList.toggle("chip-disabled", !hasAdded);
+
+    const isVamp = state.scalesBacking === "vamp";
+    $("scalesFeelWrap").style.opacity = isVamp ? "1" : "0.4";
+    $("scalesBpmWrap").style.opacity = isVamp ? "1" : "0.4";
+
+    const payload = buildScalesFretboardPayload();
+
+    $("scaleNameBadge").textContent = `${state.scalesKey} ${item.name}`;
+    const strLabel =
+      isArp && state.arpStringSet !== "all"
+        ? ` · ${state.arpStringSet.toUpperCase().split("").join("-")}`
+        : "";
+    if (isFull) {
+      $("scaleBoxPill").textContent = `Full Neck · Frets 0–17${strLabel}`;
     } else {
-      audio.ensureContext();
-      state.drillRunning = true;
-      requestWakeLock();
-      $("drillStartBtn").textContent = "■ Stop Drill";
-      $("drillStartBtn").classList.add("playing");
-      startNewDrillPrompt(true);
+      const spans = payload.activeInsts.map((i) => `${i.minF}–${i.maxF}`).join(" & ");
+      const parts = [];
+      if (payload.prevInsts.length) parts.push(`Box ${state.scalesBox === 1 ? 5 : state.scalesBox - 1}`);
+      parts.push(`Box ${state.scalesBox}`);
+      if (payload.nextInsts.length) parts.push(`Box ${state.scalesBox === 5 ? 1 : state.scalesBox + 1}`);
+      $("scaleBoxPill").textContent = `${parts.join(" + ")} · Frets ${spans}${strLabel}`;
     }
+
+    const pillsHost = $("scaleNotePills");
+    pillsHost.innerHTML = "";
+    item.intervals.forEach(([semi, role]) => {
+      const isAdd = hasAdded && (isArp || state.scalesHighlightAdded) && addedSet.has(semi);
+      const col = isAdd ? TAB_ROLE_COLORS.added : (TAB_ROLE_COLORS[role] || TAB_ROLE_COLORS.other);
+      const pill = document.createElement("span");
+      pill.className = "note-pill" + (isAdd ? " is-added" : "");
+      pill.innerHTML = `<span class="np-note">${noteForSemi(semi)}</span><span class="np-deg" style="background:${col.fill};color:${col.text}">${role}</span>`;
+      pillsHost.appendChild(pill);
+    });
+
+    $("scaleVampBadge").innerHTML = isVamp
+      ? `Vamp: <strong>${state.scalesKey}${item.vampSuffix}</strong>`
+      : `Drone: <strong>${state.scalesKey} + 5th</strong>`;
+    $("scaleDescLine").innerHTML = `${item.desc(noteForSemi)} <span class="rel-tag">(${item.rel(k.pc)})</span>`;
+
+    // Live-update running Vamp / Drone seamlessly without stopping!
+    if (state.mode === "scales" && audio.isPlaying) {
+      if (audio.playbackKind === "vamp") {
+        audio.updateVampBar(Theory.buildVampBarObj(state.scalesKey, item.vampQuality));
+      } else if (audio.playbackKind === "drone") {
+        audio.updateDroneRoot(k.pc);
+      }
+    }
+
+    syncLegend();
+    renderFretboard();
   }
 
-  // ===== MODE SWITCHING (JAM | DRILL | LICK) =====
+  function playScalesSweep() {
+    audio.ensureContext();
+    stopScalesSweep();
+    if (!state.scalesVisibleNotes.length) buildScalesFretboardPayload();
+    const byMidi = new Map();
+    const sorted = [...state.scalesVisibleNotes].sort((a, b) => a.midi - b.midi || a.fret - b.fret);
+    sorted.forEach((n) => {
+      if (!byMidi.has(n.midi)) byMidi.set(n.midi, n);
+    });
+    const asc = [...byMidi.values()].slice(0, 16);
+    if (!asc.length) return;
+    const desc = asc.slice(0, -1).reverse();
+    const seq = [...asc, ...desc];
+    const stepMs = state.scalesSubmode === "arps" ? 260 : 210;
+
+    seq.forEach((n, idx) => {
+      state.scalesSweepTimers.push(
+        window.setTimeout(() => {
+          if (state.mode !== "scales") return;
+          state.scalesSweepKey = n.keyStr;
+          audio.playDrillNote(n.midi, 0, 0.5, 0.9);
+          renderFretboard();
+        }, idx * stepMs)
+      );
+    });
+    state.scalesSweepTimers.push(
+      window.setTimeout(() => {
+        state.scalesSweepKey = null;
+        if (state.mode === "scales") renderFretboard();
+      }, seq.length * stepMs + 260)
+    );
+  }
+
+  function stopScalesBacking() {
+    audio.stop();
+    stopScalesSweep();
+    releaseWakeLock();
+    $("scalesPlayBtn").textContent = "▶ Play";
+    $("scalesPlayBtn").classList.remove("playing");
+    syncMobileControlsBar();
+  }
+
+  function toggleScalesPlay() {
+    if (state.mode !== "scales") return;
+    if (audio.isPlaying) {
+      stopScalesBacking();
+      return;
+    }
+    const k = Theory.ALL_12_KEYS[state.scalesKey] || Theory.ALL_12_KEYS.A;
+    const item = getActiveScaleOrArp();
+    if (state.scalesBacking === "drone") {
+      audio.startDrone(k.pc);
+    } else {
+      audio.startVamp({
+        barObj: Theory.buildVampBarObj(state.scalesKey, item.vampQuality),
+        feel: state.scalesFeel,
+        bpm: state.scalesBpm,
+      });
+    }
+    requestWakeLock();
+    $("scalesPlayBtn").textContent = "■ Stop";
+    $("scalesPlayBtn").classList.add("playing");
+    syncMobileControlsBar();
+  }
+
+  // ===== MODE SWITCHING (JAM | DRILL | LICK | SCALES) =====
   function switchMode(newMode) {
     if (state.mode === newMode) return;
     if (audio.isPlaying) {
       if (state.mode === "lick") stopLickPlayback();
+      else if (state.mode === "scales") stopScalesBacking();
       else togglePlay();
     }
-    if (state.drillRunning) stopDrill();
+    stopScalesSweep();
+    if (state.drillRunning || state.feRepeatTimerId !== null) stopDrill();
     cancelLoopRangePick();
+    $("shortcutsWrap").classList.remove("open");
 
     state.mode = newMode;
     const isJam = newMode === "jam";
     const isDrill = newMode === "drill";
     const isLick = newMode === "lick";
+    const isScales = newMode === "scales";
 
     $("tabJam").classList.toggle("active", isJam);
     $("tabJam").setAttribute("aria-selected", String(isJam));
@@ -6785,12 +9399,18 @@ input[type="range"] {
     $("tabDrill").setAttribute("aria-selected", String(isDrill));
     $("tabLicks").classList.toggle("active", isLick);
     $("tabLicks").setAttribute("aria-selected", String(isLick));
+    $("tabScales").classList.toggle("active", isScales);
+    $("tabScales").setAttribute("aria-selected", String(isScales));
 
     $("jamControls").classList.toggle("hidden", !isJam);
     $("progressionSection").classList.toggle("hidden", !isJam);
+    $("drillNavSection").classList.toggle("hidden", !isDrill);
     $("drillControls").classList.toggle("hidden", !isDrill);
+    $("drillStageSection").classList.toggle("hidden", !isDrill);
     $("licksControls").classList.toggle("hidden", !isLick);
     $("lickTabSection").classList.toggle("hidden", !isLick);
+    $("scalesControls").classList.toggle("hidden", !isScales);
+    $("scaleInfoSection").classList.toggle("hidden", !isScales);
 
     if (!isJam && state.hideFretboard) {
       state.hideFretboard = false;
@@ -6801,6 +9421,12 @@ input[type="range"] {
     if (isLick && !state.lickData) {
       populateLickSelect();
       loadSelectedLick(true);
+    }
+
+    if (isDrill) {
+      switchDrillSubmode(state.activeDrill);
+    } else if (isScales) {
+      renderScalesInfoAndControls();
     }
 
     syncMobileControlsBar();
@@ -6833,6 +9459,22 @@ input[type="range"] {
     $("tabJam").addEventListener("click", () => switchMode("jam"));
     $("tabDrill").addEventListener("click", () => switchMode("drill"));
     $("tabLicks").addEventListener("click", () => switchMode("lick"));
+    $("tabScales").addEventListener("click", () => switchMode("scales"));
+
+    // Global Shortcuts popover click toggle
+    $("shortcutsBtn").addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const wrap = $("shortcutsWrap");
+      const open = wrap.classList.toggle("open");
+      $("shortcutsBtn").setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", (ev) => {
+      const wrap = $("shortcutsWrap");
+      if (wrap && wrap.classList.contains("open") && !wrap.contains(ev.target)) {
+        wrap.classList.remove("open");
+        $("shortcutsBtn").setAttribute("aria-expanded", "false");
+      }
+    });
 
     // --- Tab 1: Jam Controls ---
     $("keyGroup").addEventListener("click", (ev) => {
@@ -6905,6 +9547,7 @@ input[type="range"] {
     if (mobileQuickPlay) {
       mobileQuickPlay.addEventListener("click", () => {
         if (state.mode === "lick") toggleLickPlay();
+        else if (state.mode === "scales") toggleScalesPlay();
         else if (state.mode === "jam") togglePlay();
       });
     }
@@ -7031,48 +9674,308 @@ input[type="range"] {
     $("chkDrums").addEventListener("change", (ev) => { audio.mix.drums = ev.target.checked; });
     $("chkClick").addEventListener("change", (ev) => { audio.mix.click = ev.target.checked; });
 
-    // --- Tab 2: D/G/B Drill Controls ---
-    $("drillKeyGroup").addEventListener("click", (ev) => {
-      const btn = ev.target.closest(".seg-btn");
-      if (!btn) return;
-      state.drillKey = btn.dataset.key;
-      setSegmentedActive("drillKeyGroup", "key", state.drillKey);
-      if (state.drillTarget) startNewDrillPrompt(state.drillRunning);
+    // --- Tab 2: Drills Controls (All 4 Drills) ---
+    function bindSegVal(containerId, cb) {
+      const el = $(containerId);
+      if (!el) return;
+      el.addEventListener("click", (ev) => {
+        const b = ev.target.closest(".seg-btn");
+        if (!b) return;
+        el.querySelectorAll(".seg-btn").forEach((x) => x.classList.toggle("active", x === b));
+        cb(b.dataset.val);
+      });
+    }
+
+    $("drillSwitcher").addEventListener("click", (ev) => {
+      const b = ev.target.closest(".drill-pill");
+      if (b) switchDrillSubmode(b.dataset.drill);
     });
 
-    $("drillTypeGroup").addEventListener("click", (ev) => {
-      const btn = ev.target.closest(".seg-btn");
-      if (!btn) return;
-      state.drillType = btn.dataset.dtype;
-      setSegmentedActive("drillTypeGroup", "dtype", state.drillType);
-      if (state.drillTarget) startNewDrillPrompt(state.drillRunning);
+    // 2.1 One Note bindings
+    bindSegVal("onOrderSeg", (v) => {
+      state.onOrder = v;
+      $("onSingleWrap").classList.toggle("hidden", v !== "single");
+      $("onPoolWrap").classList.toggle("hidden", v === "single");
+      state.onDeck = buildOneNoteDeck();
+      state.onDeckIdx = 0;
+      state.onSeqPos = -1;
+      renderOneNoteStage();
+    });
+    bindSegVal("onPoolSeg", (v) => {
+      state.onPool = v;
+      state.onDeck = buildOneNoteDeck();
+      state.onDeckIdx = 0;
+      renderOneNoteStage();
+    });
+    bindSegVal("onSingleSeg", (v) => {
+      state.onSingle = v;
+      state.onDeck = [v];
+      state.onDeckIdx = 0;
+      renderOneNoteStage();
+    });
+    bindSegVal("onDirSeg", (v) => {
+      state.onDir = v;
+      state.onSeqPos = -1;
+      renderOneNoteStage();
+    });
+    bindSegVal("onGuideSeg", (v) => {
+      state.onGuide = v;
+      renderOneNoteStage();
+    });
+    $("onBpmSlider").addEventListener("input", (ev) => {
+      state.onBpm = Number(ev.target.value);
+      $("onBpmVal").textContent = String(state.onBpm);
+      if (state.onRunning) {
+        window.clearInterval(state.onTimerId);
+        state.onTimerId = window.setInterval(stepOneNoteBeat, Math.round(60000 / state.onBpm));
+      }
+    });
+    $("onRefNote").addEventListener("change", (ev) => {
+      state.onRefNote = ev.target.checked;
+    });
+    $("onStartBtn").addEventListener("click", () => (state.onRunning ? stopOneNote() : startOneNote()));
+    $("onSkipBtn").addEventListener("click", () => {
+      if (state.onOrder !== "single") state.onDeckIdx++;
+      state.onSeqPos = -1;
+      state.onBreather = 0;
+      if (!state.onRunning) {
+        $("onMain").innerHTML = `Ready — press <span class="hl-green">Start</span> to find every <span class="hl-amber">${currentOneNote()}</span>`;
+      }
+      renderOneNoteStage();
     });
 
-    $("drillZoneGroup").addEventListener("click", (ev) => {
-      const btn = ev.target.closest(".seg-btn");
-      if (!btn) return;
-      state.drillZoneMin = Number(btn.dataset.zmin);
-      state.drillZoneMax = Number(btn.dataset.zmax);
-      $("drillZoneGroup")
-        .querySelectorAll(".seg-btn")
-        .forEach((b) => b.classList.toggle("active", b === btn));
-      if (state.drillTarget) startNewDrillPrompt(state.drillRunning);
+    // 2.2 Interval Shapes bindings
+    bindSegVal("shPoolSeg", (v) => { state.shPool = v; });
+    bindSegVal("shStrSeg", (v) => { state.shStr = v; });
+    $("shSecSlider").addEventListener("input", (ev) => {
+      state.shSec = Number(ev.target.value);
+      $("shSecVal").textContent = state.shSec.toFixed(1);
+      if (!state.shRunning) $("shTimer").textContent = `${state.shSec.toFixed(1)}s`;
+    });
+    $("shStartBtn").addEventListener("click", () => {
+      if (state.shRunning) stopShapes();
+      else {
+        state.shRunning = true;
+        $("shStartBtn").textContent = "■ Stop";
+        $("shStartBtn").classList.add("playing");
+        updateDrillRunningFlag();
+        nextShapePrompt(true);
+      }
+    });
+    $("shNextBtn").addEventListener("click", () => nextShapePrompt(state.shRunning));
+    $("shRevealBtn").addEventListener("click", revealShapeNow);
+
+    // 2.3 Find by Ear bindings
+    bindSegVal("fePoolSeg", (v) => { state.fePool = v; });
+    $("feSecSlider").addEventListener("input", (ev) => {
+      state.feSec = Number(ev.target.value);
+      $("feSecVal").textContent = state.feSec.toFixed(1);
+      if (!state.feRunning) $("feTimer").textContent = `${state.feSec.toFixed(1)}s`;
+    });
+    $("feAutoRepeat").addEventListener("change", (ev) => {
+      state.feAutoRepeat = ev.target.checked;
+      if (!state.feAutoRepeat) window.clearInterval(state.feRepeatTimerId);
+    });
+    $("feStartBtn").addEventListener("click", () => {
+      if (state.feRunning) stopFindEar();
+      else {
+        state.feRunning = true;
+        $("feStartBtn").textContent = "■ Stop";
+        $("feStartBtn").classList.add("playing");
+        updateDrillRunningFlag();
+        nextFindEar(true);
+      }
+    });
+    $("feNextBtn").addEventListener("click", () => nextFindEar(state.feRunning));
+    $("feRevealBtn").addEventListener("click", revealFindEarNow);
+    $("feReplayBtn").addEventListener("click", () => {
+      if (state.feCur) audio.playDrillNote(state.feCur.midi, 0, 1.35, 1.0);
+      else nextFindEar(false);
     });
 
-    $("drillSecSlider").addEventListener("input", (ev) => {
-      state.drillThinkSec = Number(ev.target.value);
-      $("drillSecVal").textContent = state.drillThinkSec.toFixed(1);
+    // 2.4 Interval Ear Quiz bindings
+    bindSegVal("eqLevelSeg", (v) => {
+      state.eqLevel = v;
+      state.eqCur = null;
+      state.eqAnswered = false;
+      renderQuizButtons();
+      renderFretboard();
+    });
+    $("eqRootSelect").addEventListener("change", (ev) => {
+      state.eqRootChoice = ev.target.value;
+      state.eqCur = null;
+      state.eqAnswered = false;
+      const lbl = state.eqRootChoice === "random" ? "Random Root" : `Fixed Root ${state.eqRootChoice}`;
+      const fb = $("eqFeedback");
+      fb.className = "quiz-feedback";
+      fb.innerHTML = `<span>Tap <strong>♪ Play Interval</strong> (or <strong>Next →</strong>) to hear an interval</span><span class="quiz-subhint">${lbl}</span>`;
+      renderQuizButtons();
+      renderFretboard();
+    });
+    bindSegVal("eqPlaySeg", (v) => {
+      state.eqPlay = v;
+      const dw = $("eqDirWrap");
+      dw.style.opacity = v === "harmonic" ? "0.42" : "1";
+      dw.style.pointerEvents = v === "harmonic" ? "none" : "";
+    });
+    bindSegVal("eqDirSeg", (v) => {
+      state.eqDir = v;
+      if (state.eqCur) {
+        const nextDir = v === "mixed" ? (Math.random() < 0.5 ? "up" : "down") : v;
+        state.eqCur.dir = nextDir;
+        if (!state.eqAnswered) {
+          const dirTag =
+            state.eqPlay === "harmonic"
+              ? "Harmonic"
+              : nextDir === "down"
+                ? "Down (Target → Root)"
+                : "Up (Root → Target)";
+          const spanTag = state.eqCur.octShift > 0 ? " · +1 Oct" : "";
+          $("eqFeedback").innerHTML =
+            `<span>Listen and tap the interval you heard</span><span class="quiz-subhint">Root: ${state.eqCur.root.name} · ${dirTag}${spanTag}</span>`;
+        }
+        audio.playQuizInterval(state.eqCur.root.midi, state.eqCur.semi, state.eqPlay, state.eqCur.dir, state.eqCur.octShift);
+      }
+    });
+    bindSegVal("eqSpanSeg", (v) => {
+      state.eqSpan = v;
+      if (state.eqCur) {
+        const nextOct = v === "plus1" ? 12 : v === "mixed" ? (Math.random() < 0.5 ? 12 : 0) : 0;
+        const map = nextOct > 0 ? Theory.QUIZ_ROOTS_LOW : Theory.QUIZ_ROOTS;
+        state.eqCur.octShift = nextOct;
+        state.eqCur.root = map[state.eqCur.root.name] || map.A;
+        if (!state.eqAnswered) {
+          const dirTag =
+            state.eqPlay === "harmonic"
+              ? "Harmonic"
+              : state.eqCur.dir === "down"
+                ? "Down (Target → Root)"
+                : "Up (Root → Target)";
+          const spanTag = nextOct > 0 ? " · +1 Oct" : "";
+          $("eqFeedback").innerHTML =
+            `<span>Listen and tap the interval you heard</span><span class="quiz-subhint">Root: ${state.eqCur.root.name} · ${dirTag}${spanTag}</span>`;
+        } else {
+          renderFretboard();
+        }
+        audio.playQuizInterval(state.eqCur.root.midi, state.eqCur.semi, state.eqPlay, state.eqCur.dir, nextOct);
+      }
+    });
+    $("eqResolve").addEventListener("change", (ev) => { state.eqResolve = ev.target.checked; });
+    $("eqPlayBtn").addEventListener("click", () => {
+      if (!state.eqCur) startNewQuizQuestion();
+      else audio.playQuizInterval(state.eqCur.root.midi, state.eqCur.semi, state.eqPlay, state.eqCur.dir, state.eqCur.octShift);
+    });
+    $("eqRootBtn").addEventListener("click", () => {
+      const r = state.eqCur ? state.eqCur.root : pickQuizRoot(state.eqSpan === "plus1");
+      audio.playDrillNote(r.midi, 0, 1.0, 0.95);
+    });
+    $("eqNextBtn").addEventListener("click", startNewQuizQuestion);
+    $("eqResetScore").addEventListener("click", () => {
+      state.eqScoreOk = 0;
+      state.eqScoreTot = 0;
+      renderQuizButtons();
     });
 
-    $("drillStartBtn").addEventListener("click", toggleDrillRunning);
-    $("drillNextBtn").addEventListener("click", () => {
-      audio.ensureContext();
-      startNewDrillPrompt(state.drillRunning);
+    // --- Tab 4: Scales & Arpeggios Controls ---
+    $("scalesSubmodeGroup").addEventListener("click", (ev) => {
+      const b = ev.target.closest(".seg-btn");
+      if (!b) return;
+      stopScalesSweep();
+      state.scalesSubmode = b.dataset.sub;
+      setSegmentedActive("scalesSubmodeGroup", "sub", state.scalesSubmode);
+      renderScalesInfoAndControls();
     });
-    $("drillRevealBtn").addEventListener("click", () => {
-      audio.ensureContext();
-      revealDrillNow();
+    $("scalesKeyGroup").addEventListener("click", (ev) => {
+      const b = ev.target.closest(".seg-btn");
+      if (!b) return;
+      stopScalesSweep();
+      state.scalesKey = b.dataset.key;
+      setSegmentedActive("scalesKeyGroup", "key", state.scalesKey);
+      renderScalesInfoAndControls();
     });
+    $("scaleSelect").addEventListener("change", (ev) => {
+      stopScalesSweep();
+      state.scalesId = ev.target.value;
+      renderScalesInfoAndControls();
+    });
+    $("arpSelect").addEventListener("change", (ev) => {
+      stopScalesSweep();
+      state.arpsId = ev.target.value;
+      renderScalesInfoAndControls();
+    });
+    $("scalesLabelGroup").addEventListener("click", (ev) => {
+      const b = ev.target.closest(".seg-btn");
+      if (!b) return;
+      state.scalesLabel = b.dataset.slabel;
+      setSegmentedActive("scalesLabelGroup", "slabel", state.scalesLabel);
+      renderScalesInfoAndControls();
+    });
+    $("scalesBoxGroup").addEventListener("click", (ev) => {
+      const b = ev.target.closest(".seg-btn");
+      if (!b) return;
+      stopScalesSweep();
+      state.scalesBox = Number(b.dataset.box);
+      setSegmentedActive("scalesBoxGroup", "box", state.scalesBox);
+      renderScalesInfoAndControls();
+    });
+    $("chkScalesHideOut").addEventListener("change", (ev) => {
+      state.scalesHideOutside = ev.target.checked;
+      renderScalesInfoAndControls();
+    });
+    $("chkScalesPrevBox").addEventListener("change", (ev) => {
+      state.scalesShowPrev = ev.target.checked;
+      renderScalesInfoAndControls();
+    });
+    $("chkScalesNextBox").addEventListener("change", (ev) => {
+      state.scalesShowNext = ev.target.checked;
+      renderScalesInfoAndControls();
+    });
+    $("chkHighlightAdded").addEventListener("change", (ev) => {
+      state.scalesHighlightAdded = ev.target.checked;
+      renderScalesInfoAndControls();
+    });
+    $("arpStrGroup").addEventListener("click", (ev) => {
+      const b = ev.target.closest(".seg-btn");
+      if (!b) return;
+      stopScalesSweep();
+      state.arpStringSet = b.dataset.astr;
+      setSegmentedActive("arpStrGroup", "astr", state.arpStringSet);
+      renderScalesInfoAndControls();
+    });
+    $("chkGhostScale").addEventListener("change", (ev) => {
+      state.arpGhostScale = ev.target.checked;
+      renderScalesInfoAndControls();
+    });
+    $("scalesBackingGroup").addEventListener("click", (ev) => {
+      const b = ev.target.closest(".seg-btn");
+      if (!b) return;
+      const wasPlaying = state.mode === "scales" && audio.isPlaying;
+      state.scalesBacking = b.dataset.sback;
+      setSegmentedActive("scalesBackingGroup", "sback", state.scalesBacking);
+      if (wasPlaying) {
+        stopScalesBacking();
+        toggleScalesPlay();
+      }
+      renderScalesInfoAndControls();
+    });
+    $("scalesFeelGroup").addEventListener("click", (ev) => {
+      const b = ev.target.closest(".seg-btn");
+      if (!b) return;
+      state.scalesFeel = b.dataset.sfeel;
+      setSegmentedActive("scalesFeelGroup", "sfeel", state.scalesFeel);
+      if (state.mode === "scales" && audio.isPlaying && audio.playbackKind === "vamp") {
+        audio.feel = state.scalesFeel;
+      }
+    });
+    $("scalesBpmSlider").addEventListener("input", (ev) => {
+      state.scalesBpm = Number(ev.target.value);
+      $("scalesBpmVal").textContent = String(state.scalesBpm);
+      if (state.mode === "scales" && audio.isPlaying && audio.playbackKind === "vamp") {
+        audio.bpm = state.scalesBpm;
+      }
+    });
+    $("scalesSweepBtn").addEventListener("click", playScalesSweep);
+    $("scalesPlayBtn").addEventListener("click", toggleScalesPlay);
 
     // --- Tab 3: Blues Phrasing & Turnarounds Controls ---
     $("lickKeyGroup").addEventListener("click", (ev) => {
@@ -7175,11 +10078,25 @@ input[type="range"] {
       if (ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "SELECT")) {
         return;
       }
+      if (ev.key === "?") {
+        const wrap = $("shortcutsWrap");
+        if (wrap) {
+          const open = wrap.classList.toggle("open");
+          $("shortcutsBtn").setAttribute("aria-expanded", String(open));
+        }
+        return;
+      }
       if (ev.code === "Space") {
         ev.preventDefault();
         if (state.mode === "jam") togglePlay();
-        else if (state.mode === "drill") toggleDrillRunning();
-        else toggleLickPlay();
+        else if (state.mode === "lick") toggleLickPlay();
+        else if (state.mode === "scales") toggleScalesPlay();
+        else if (state.mode === "drill") {
+          if (state.activeDrill === "onenote") state.onRunning ? stopOneNote() : startOneNote();
+          else if (state.activeDrill === "shapes") $("shStartBtn").click();
+          else if (state.activeDrill === "findear") $("feStartBtn").click();
+          else $("eqPlayBtn").click();
+        }
       } else if (state.mode === "jam") {
         if (ev.key === "h" || ev.key === "H") {
           state.hideFretboard = !state.hideFretboard;
@@ -7216,6 +10133,13 @@ input[type="range"] {
           if (audio.isPlaying && audio.lickConfig) {
             audio.lickConfig.audioMode = state.lickAudioMode;
           }
+        }
+      } else if (state.mode === "scales") {
+        if (ev.key >= "0" && ev.key <= "5") {
+          stopScalesSweep();
+          state.scalesBox = Number(ev.key);
+          setSegmentedActive("scalesBoxGroup", "box", state.scalesBox);
+          renderScalesInfoAndControls();
         }
       }
     });
@@ -7265,9 +10189,11 @@ input[type="range"] {
       audio.playBassNote(midi);
     });
     initFretSelects();
+    initOneNoteSinglePicker();
     populateLickSelect();
     bindEvents();
     rebuildProgression();
+    renderQuizButtons();
     syncLoopRangeUi();
     applyAutoCollapseForViewport();
     syncMobileControlsBar();

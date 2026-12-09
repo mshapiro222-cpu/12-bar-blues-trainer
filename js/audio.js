@@ -40,6 +40,8 @@
       this.nextBeatTime = 0;
 
       this.lickConfig = null;
+      this.vampBarObj = null;
+      this.droneNodes = null;
       this.onBeatVisual = null;
       this.onBassNoteVisual = null; // callback({ barObj, nextBarObj, feel, stepIndex })
     }
@@ -154,10 +156,94 @@
       this.timerId = window.setInterval(() => this._scheduler(), 25);
     }
 
+    startVamp({ barObj, feel, bpm }) {
+      this.ensureContext();
+      if (this.isPlaying) this.stop();
+      this.playbackKind = "vamp";
+      this.vampBarObj = barObj;
+      this.bpm = bpm || 92;
+      this.feel = feel || "shuffle";
+      this.countInRemaining = 0;
+      this.isPlaying = true;
+      this.currentBar = 0;
+      this.currentBeat = 0;
+      this.nextBeatTime = this.ctx.currentTime + 0.05;
+      this.timerId = window.setInterval(() => this._scheduler(), 25);
+    }
+
+    updateVampBar(barObj) {
+      this.vampBarObj = barObj;
+    }
+
+    startDrone(rootPc) {
+      this.ensureContext();
+      if (this.isPlaying) this.stop();
+      this.playbackKind = "drone";
+      this.isPlaying = true;
+      const now = this.ctx.currentTime;
+      const rootMidi = 36 + ((rootPc % 12) + 12) % 12; // C2..B2 warm low drone
+      const freqs = [
+        GCT.Theory.midiToFreq(rootMidi),
+        GCT.Theory.midiToFreq(rootMidi + 7),
+        GCT.Theory.midiToFreq(rootMidi + 12),
+      ];
+      const master = this.ctx.createGain();
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(620, now);
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.linearRampToValueAtTime(0.24, now + 0.35);
+      filter.connect(master);
+      master.connect(this.masterGain);
+
+      const oscs = freqs.map((f, idx) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = idx === 0 ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(f, now);
+        g.gain.value = idx === 0 ? 0.55 : idx === 1 ? 0.28 : 0.2;
+        osc.connect(g);
+        g.connect(filter);
+        osc.start(now);
+        return osc;
+      });
+      this.droneNodes = { oscs, master, filter };
+    }
+
+    updateDroneRoot(rootPc) {
+      if (!this.droneNodes || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const rootMidi = 36 + ((rootPc % 12) + 12) % 12;
+      const freqs = [
+        GCT.Theory.midiToFreq(rootMidi),
+        GCT.Theory.midiToFreq(rootMidi + 7),
+        GCT.Theory.midiToFreq(rootMidi + 12),
+      ];
+      this.droneNodes.oscs.forEach((osc, i) => {
+        osc.frequency.exponentialRampToValueAtTime(freqs[i], now + 0.08);
+      });
+    }
+
+    _stopDroneNodes() {
+      if (!this.droneNodes || !this.ctx) return;
+      const { oscs, master } = this.droneNodes;
+      this.droneNodes = null;
+      const now = this.ctx.currentTime;
+      try {
+        master.gain.cancelScheduledValues(now);
+        master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+        oscs.forEach((o) => {
+          try { o.stop(now + 0.15); } catch (_) {}
+        });
+      } catch (_) {}
+    }
+
     stop() {
       this.isPlaying = false;
       this.countInRemaining = 0;
       this.lickConfig = null;
+      this._stopDroneNodes();
       this._clearPendingTimers();
       if (this.timerId !== null) {
         window.clearInterval(this.timerId);
@@ -186,6 +272,10 @@
           if (this.lickConfig.finishedScheduling) break;
           this._scheduleLickBeat(this.currentBar, this.currentBeat, this.nextBeatTime);
           this._advanceLickBeat();
+        } else if (this.playbackKind === "vamp" && this.vampBarObj) {
+          this._scheduleGrooveParts(this.vampBarObj, this.vampBarObj, this.currentBeat, this.nextBeatTime, false, 0.88);
+          this.nextBeatTime += 60.0 / this.bpm;
+          this.currentBeat = (this.currentBeat + 1) % 4;
         } else {
           this._scheduleBeat(this.currentBar, this.currentBeat, this.nextBeatTime);
           this._advanceBeat();
@@ -494,13 +584,91 @@
       }
     }
 
-    // Plays a warm, 4-second sustained audition of the selected chord (Tab 1)
+    // Plays a warm, 4-second sustained audition of the selected chord (Tab 1) — +20% gain in v10
     playChordAudition(chord) {
       if (!chord) return;
       this.ensureContext();
       const now = this.ctx.currentTime + 0.015;
-      this._playEpianoChord(chord.voicing, now, 4.0, 0.31);
-      this._playBass(chord.bassRoot, now, 3.4, 0.24);
+      this._playEpianoChord(chord.voicing, now, 4.0, 0.372);
+      this._playBass(chord.bassRoot, now, 3.4, 0.288);
+    }
+
+    // Metronome click for Tab 2 One Note (All 6 Strings) warmup
+    playMetronomeClick(accent) {
+      this.ensureContext();
+      this._playStickClick(this.ctx.currentTime + 0.008, Boolean(accent));
+    }
+
+    // Clear, full-volume plucked guitar note with balanced sustain plateau (Drills, Ear Quiz, Scale/Arp Sweep)
+    playDrillNote(midi, delaySec, durationSec, gainScale) {
+      this.ensureContext();
+      const t = this.ctx.currentTime + 0.01 + (delaySec || 0);
+      const dur = Math.max(0.22, durationSec || 0.95);
+      const vol = 0.56 * (gainScale !== undefined ? gainScale : 1.0);
+      const freq = GCT.Theory.midiToFreq(midi);
+
+      const osc1 = this.ctx.createOscillator();
+      const osc2 = this.ctx.createOscillator();
+      const o2Gain = this.ctx.createGain();
+      const filter = this.ctx.createBiquadFilter();
+      const gain = this.ctx.createGain();
+
+      osc1.type = "triangle";
+      osc2.type = "sawtooth";
+      osc1.frequency.setValueAtTime(freq, t);
+      osc2.frequency.setValueAtTime(freq, t);
+      o2Gain.gain.setValueAtTime(0.32, t);
+
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(Math.min(3600, freq * 6.5), t);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(680, freq * 2.3), t + dur * 0.78);
+
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + 0.012);
+      gain.gain.linearRampToValueAtTime(vol * 0.65, t + dur * 0.3);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+      osc1.connect(filter);
+      osc2.connect(o2Gain);
+      o2Gain.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.masterGain);
+
+      osc1.start(t);
+      osc2.start(t);
+      osc1.stop(t + dur + 0.04);
+      osc2.stop(t + dur + 0.04);
+    }
+
+    // Interval Ear Quiz playback: Harmonic (1.35s), Melodic (0.85s -> 0.58s 1.2s), Both (exact Melodic + exact Harmonic)
+    playQuizInterval(rootMidi, semi, style, dir, octShift) {
+      const shift = octShift || 0;
+      const tMidi = rootMidi + semi + shift;
+      const first = dir === "down" ? tMidi : rootMidi;
+      const second = dir === "down" ? rootMidi : tMidi;
+      if (style === "harmonic") {
+        this.playDrillNote(rootMidi, 0, 1.35, 0.85);
+        this.playDrillNote(tMidi, 0, 1.35, 0.85);
+      } else if (style === "both") {
+        this.playDrillNote(first, 0, 0.85, 1.0);
+        this.playDrillNote(second, 0.58, 1.2, 1.0);
+        this.playDrillNote(rootMidi, 1.82, 1.35, 0.85);
+        this.playDrillNote(tMidi, 1.82, 1.35, 0.85);
+      } else {
+        this.playDrillNote(first, 0, 0.85, 1.0);
+        this.playDrillNote(second, 0.58, 1.2, 1.0);
+      }
+    }
+
+    // Melodic resolution back to the Root (shifted by octShift for +1 Oct compound intervals)
+    playIntervalResolution(rootMidi, semi, octShift) {
+      const iv = GCT.Theory.DRILL_INTERVALS[semi];
+      if (!iv || !iv.res) return;
+      const shift = octShift || 0;
+      iv.res.forEach((stepSemi, idx) => {
+        const isLast = idx === iv.res.length - 1;
+        this.playDrillNote(rootMidi + shift + stepSemi, 0.16 + idx * 0.34, isLast ? 0.95 : 0.42, 0.88);
+      });
     }
 
     // Singing ADSR lead voice exclusively for Tab 3 Licks (Warm Amp | Clean | Rhodes)

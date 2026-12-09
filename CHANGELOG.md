@@ -1,7 +1,7 @@
 # 12-Bar Blues Chord-Tone Trainer — Master Version Log
 
 **Workspace:** `c:\Users\Michael\OneDrive\Documents\Gemini Antigravity\Qwen4-35B-A3B Config\GuitarChordTrainer`  
-**Current Live Version:** **v9** (universal single self-contained `12BarBluesTrainer.html` at workspace root)  
+**Current Live Version:** **v10** (universal single self-contained `12BarBluesTrainer.html` at workspace root)  
 **Architecture Standard:** 100% offline universal single-file HTML (`12BarBluesTrainer.html`, built from modular source files via `build.ps1` with zero server and zero external CDN dependencies; works natively on Windows PC, Android Chrome/Samsung Internet, and macOS Safari), right-handed TAB fretboard orientation (`e → B → G → D → A → E`, nut on left `0 → 17`), sample-accurate Web Audio lookahead scheduler (`25ms` tick, `140ms` lookahead).
 
 ---
@@ -20,11 +20,37 @@ Every release is snapshotted into its own standalone folder before the next vers
 | **v6** | Dec 8, 2026 | `v6-backup/index.html` | Singing electric-guitar ADSR sustain & fuller note ring in Tab 3, 3-way **Lead Tone** selector (`Warm Amp \| Clean \| Rhodes`, lead-only), live **Lick Vol** slider (`0%–150%`), **10 new turnarounds** (16 total in Turnarounds / 33 licks overall), and clearly separated clickable top-right Mode Tab buttons. |
 | **v7** | Dec 8, 2026 | `v7-backup/12BarBluesTrainer.html` | Extended **0–17 fret** neck (with softened `0.968` taper, 17th-fret inlay/marker, and **`12–17`** Position Clamp preset) plus an opt-in, pixel-aligned **4-String Bass Fretboard (`G – D – A – E`)** toggled outside/below the guitar box (default Off) with `Fretted Box \| Open Low` positioning, bright yellow live note highlight, dim bar-path dots, 1-line bass formula readout, and automatic `Intervals \| Notes` sync. |
 | **v8** | Dec 8, 2026 | `v8-backup/12BarBluesTrainer.html` | **Universal single self-contained offline HTML** (`build.ps1` + `src/template.html`) for Windows PC, Android (Galaxy Tablet / S25 Ultra), and macOS Safari with zero desktop regression: **Screen Wake Lock** while playing/drilling, touch-friendly 2-tap **`Loop Range`** bar picker, **`touch-action: manipulation`** + **`@media (pointer: coarse)`** thumb targets, landscape full-neck mobile framing (`min-width: 760px`), **auto-centered fret-zone scroll** on narrow screens, and a portrait-only collapsible **`Controls ▴`** bar. |
-| **v9** *(current)* | Dec 8, 2026 | `12BarBluesTrainer.html` | Personalized title (**`Mike's 12-Bar Blues Chord-Tone Trainer`**), Tab 2 renamed to **`Interval & Note Drill`** with a natural full-width **`0–12` fret** neck (Tabs 1 & 3 stay `0–17`), and an **automatic phone-landscape playing layout** (`@media (max-height: 540px) and (pointer: coarse)`) that auto-collapses controls and fits **all 12 chords (2×6 grid) + the full `0–17` fretboard simultaneously** on Android/iPhone sideways screens with zero effect on Windows PC or Galaxy Tablet. |
+| **v9** | Dec 8, 2026 | `v9-backup/12BarBluesTrainer.html` | Personalized title (**`Mike's 12-Bar Blues Chord-Tone Trainer`**), Tab 2 renamed to **`Interval & Note Drill`** with a natural full-width **`0–12` fret** neck (Tabs 1 & 3 stay `0–17`), and an **automatic phone-landscape playing layout** (`@media (max-height: 540px) and (pointer: coarse)`) that auto-collapses controls and fits **all 12 chords (2×6 grid) + the full `0–17` fretboard simultaneously** on Android/iPhone sideways screens with zero effect on Windows PC or Galaxy Tablet. |
+| **v10** *(current)* | Dec 8, 2026 | `12BarBluesTrainer.html` | **Major feature release:** (1) **Disable touch-to-play on Guitar & Bass fretboards** so mobile finger scrolling never fires stray notes (PC mouse clicks unchanged); (2) **`♪ Hear Chord` +20% volume** (backing mix untouched); (3) **Global `⌨ Shortcuts` hover/click/`?` popover** replacing the inline shortcut text line; (4) **Tab 2 completely overhauled and renamed to `Drills`** with 4 focused drills (`One Note (All 6)` metronome warmup, `Interval Shapes`, `Find by Ear`, and mobile-portrait-optimized **`Interval Ear Quiz`** with 4 progressive levels, 12-root dropdown + Random, `Harmonic | Melodic | Both`, `Up | Down | Mixed`, `1 Oct | +1 Oct | Mixed`, melodic resolution, and A/B compare); (5) **New Tab 4: `Scales & Arpeggios`** with all 12 keys, 12 scales & modes, 14 arpeggios (Triads, Sus4, 7ths, `Dom 7 Blues`, 9ths), exact in-position **Box 1–5** + strict-adjacent **`+ Prev` / `+ Next`**, 3-string sets, **`Ghost Scale`**, color-coded Note+Interval pills, 2-line formula card, live `Vamp`/`Drone` backing, and `♪ Play Scale / ♪ Play Arp` sweep. |
 
 ---
 
-## v9 — December 8, 2026 *(Current)*
+## v10 — December 8, 2026 *(Current)*
+
+### Changed & Added
+- **Disable Touch-to-Play on Fretboards (`js/fretboard.js`, `js/app.js`):**
+  - Both Guitar (`FretboardView`) and Bass (`BassFretboardView`) ignore `ev.pointerType === "touch"` (no stray notes, no `preventDefault()` scroll hijack on Android/iOS), while desktop mouse clicks stay instant.
+  - Tab 3 SVG TAB notes use `click` on touch so scrolling over TAB doesn't trigger stray notes.
+- **`♪ Hear Chord` Button Only — +20% Volume (`js/audio.js`):**
+  - Boosted `playChordAudition()` gain by +20% only; all backing groove/mix levels remain untouched.
+- **Global `⌨ Shortcuts` Popover (`src/template.html`, `styles.css`, `js/app.js`):**
+  - Replaced `#fretboardTip` text line with a compact **`⌨ Shortcuts`** pill at the top-right of the fretboard header; opens on hover, click, or `?` showing only shortcuts for the active tab (auto-hidden on touch devices).
+- **Tab 2 Overhaul — Renamed to `Drills` (`src/template.html`, `styles.css`, `js/theory.js`, `js/audio.js`, `js/fretboard.js`, `js/app.js`):**
+  - Removed old `Chord Tones` and `Any Note Name` quizzes; separated the always-visible 4-way Drill Switcher and active Drill/Quiz stage outside collapsible settings for effortless mobile portrait use.
+  - **`One Note (All 6 Strings)`:** Metronome fretboard warmup (`35–100 BPM`, default `50 BPM`), `Circle of 4ths | Random | Single Note`, `Naturals (7) | All 12`, `Up (E→e) | Up & Back`, `Show Guide | Flash on Beat | Hidden`, toggleable **Reference Note** ear-check, 2-beat `Next up` breather, frets `1–12`.
+  - **`Interval Shapes`:** Orange Root anchor (`E & A` or `E–A–D–G`) + Root audio cue, `Blues Core` or `All Intervals`, `10.0s` default think timer (`2.0s–15.0s`), reveals closest playable shapes & plays `Root → Target`.
+  - **`Find by Ear`:** Plays a clean guitar tone (`Naturals` or `All 12`), optional 2.5s auto-repeat + `♪ Replay`, `10.0s` default timer or manual `Next` / `Reveal`, reveals Note Name + exact-octave spots on frets `0–12`.
+  - **`Interval Ear Quiz`:** 4 progressive levels (`Core 3`, `Blues`, `Major`, `All 12`), single **Root Context** dropdown (all 12 fixed roots + `Random Root`), `Harmonic | Melodic | Both` (identical durations inside `Both`), `Direction: Up | Down | Mixed` (`Down` = `Target → Root`), `Span: 1 Oct | +1 Oct | Mixed` (compound intervals anchored on Low E `0–11`), automatic melodic **Resolution**, post-answer **A/B Compare**, live fretboard shape flash, and session score.
+- **New Tab 4 — `Scales & Arpeggios` (`src/template.html`, `styles.css`, `js/theory.js`, `js/audio.js`, `js/fretboard.js`, `js/app.js`):**
+  - `View: Scales | Arpeggios` switch covering all **12 keys**, **12 scales & modes** (Pentatonic, Blues, all 7 Major Modes with Natural-Minor-based minor-mode phrasing, Harmonic Minor), and **14 arpeggios** (Major/Minor/Sus4/Dim/Aug triads, Dom 7, **`Dom 7 Blues (1 b3 3 5 b7)`**, Maj 7, Min 7, m7b5, Dim 7, Dom/Maj/Min 9).
+  - Exact in-position **Box 1–5** (relative minor box alignment across major/minor + dual-octave open-string support) with `Hide Out` and strict-adjacent **`+ Prev` / `+ Next`** checkboxes (never repeats disconnected octaves).
+  - Arpeggio **3-String Sets** (`All 6 | G-B-e | D-G-B | A-D-G | E-A-D`) + **`Ghost Scale`** dashed pentatonic overlay.
+  - 2-line info card with color-coded Note+Interval pills & plain-English formula/parent-scale description (line 2 auto-hides in Phone Landscape).
+  - Seamless live `Vamp` (all 12 keys & chord qualities) / `Drone` (Root+5th pad) backing that stays running while switching boxes or scales, plus `♪ Play Scale / ♪ Play Arp` ascending & descending sweep with live fretboard spotlight ring.
+
+---
+
+## v9 — December 8, 2026 *(Archived in `v9-backup/`)*
 
 ### Changed & Added
 - **Personalized Title:** Updated app heading and browser `<title>` to **`Mike's 12-Bar Blues Chord-Tone Trainer`**.
