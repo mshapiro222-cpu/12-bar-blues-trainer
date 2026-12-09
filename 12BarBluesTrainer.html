@@ -5104,6 +5104,7 @@ input[type="range"] {
       this.lickConfig = null;
       this.vampBarObj = null;
       this.droneNodes = null;
+      this.activeDrillVoices = [];
       this.onBeatVisual = null;
       this.onBassNoteVisual = null; // callback({ barObj, nextBarObj, feel, stepIndex })
     }
@@ -5329,11 +5330,35 @@ input[type="range"] {
       } catch (_) {}
     }
 
+    stopDrillAudio() {
+      if (!this.ctx || !this.activeDrillVoices.length) {
+        this.activeDrillVoices = [];
+        return;
+      }
+      const now = this.ctx.currentTime;
+      const voices = this.activeDrillVoices;
+      this.activeDrillVoices = [];
+      for (const v of voices) {
+        try {
+          v.outG.gain.cancelScheduledValues(now);
+          if (v.startTime > now + 0.005) {
+            v.outG.gain.setValueAtTime(0.0001, now);
+            v.src.stop(now);
+          } else {
+            v.outG.gain.setValueAtTime(Math.max(0.0001, v.outG.gain.value), now);
+            v.outG.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+            v.src.stop(now + 0.025);
+          }
+        } catch (_) {}
+      }
+    }
+
     stop() {
       this.isPlaying = false;
       this.countInRemaining = 0;
       this.lickConfig = null;
       this._stopDroneNodes();
+      this.stopDrillAudio();
       this._clearPendingTimers();
       if (this.timerId !== null) {
         window.clearInterval(this.timerId);
@@ -5756,10 +5781,19 @@ input[type="range"] {
 
       src.start(t);
       src.stop(t + dur + 0.14);
+
+      const entry = { src, outG, startTime: t };
+      this.activeDrillVoices.push(entry);
+      src.onended = () => {
+        const idx = this.activeDrillVoices.indexOf(entry);
+        if (idx !== -1) this.activeDrillVoices.splice(idx, 1);
+      };
     }
 
-    // Interval Ear Quiz playback: Harmonic (1.35s), Melodic (0.85s -> 0.58s 1.2s), Both (exact Melodic + exact Harmonic)
+    // Interval Ear Quiz playback: cancels any prior ringing/scheduled quiz audio so notes never collide
     playQuizInterval(rootMidi, semi, style, dir, octShift) {
+      this.ensureContext();
+      this.stopDrillAudio();
       const shift = octShift || 0;
       const tMidi = rootMidi + semi + shift;
       const first = dir === "down" ? tMidi : rootMidi;
@@ -5778,8 +5812,10 @@ input[type="range"] {
       }
     }
 
-    // Melodic resolution back to the Root (shifted by octShift for +1 Oct compound intervals)
+    // Melodic resolution back to the Root (cancels any pending Both/Harmonic notes first!)
     playIntervalResolution(rootMidi, semi, octShift) {
+      this.ensureContext();
+      this.stopDrillAudio();
       const iv = GCT.Theory.DRILL_INTERVALS[semi];
       if (!iv || !iv.res) return;
       const shift = octShift || 0;
@@ -9033,6 +9069,13 @@ input[type="range"] {
     audio.playQuizInterval(root.midi, semi, state.eqPlay, dir, octShift);
   }
 
+  function quizNoteName(rootName, midi, semi) {
+    const flatRoots = new Set(["Bb", "C", "Db", "Eb", "F", "Gb", "Ab"]);
+    const flatIntervals = new Set([1, 3, 6, 8, 10]); // b2, b3, b5, b6, b7
+    const useFlats = flatRoots.has(rootName) || flatIntervals.has(semi);
+    return (useFlats ? Theory.FLAT_NAMES : Theory.SHARP_NAMES)[((midi % 12) + 12) % 12];
+  }
+
   function onQuizGuess(semi) {
     audio.ensureContext();
     if (!state.eqCur) {
@@ -9043,7 +9086,7 @@ input[type="range"] {
     if (state.eqAnswered) {
       state.eqCompareSemi = semi;
       const iv = Theory.DRILL_INTERVALS[semi];
-      const tNote = Theory.FLAT_NAMES[(root.midi + semi) % 12];
+      const tNote = quizNoteName(root.name, root.midi + semi, semi);
       const spanTag = octShift > 0 ? " (+1 Oct)" : "";
       $("eqFeedback").innerHTML =
         `<span>Comparing: <strong>${iv.name} (${iv.sym} · ${tNote})${spanTag}</strong> from ${root.name}</span><span class="quiz-subhint">Tap Next → when ready</span>`;
@@ -9058,7 +9101,7 @@ input[type="range"] {
     const correct = semi === targetSemi;
     if (correct) state.eqScoreOk++;
     const ansIv = Theory.DRILL_INTERVALS[targetSemi];
-    const tNote = Theory.FLAT_NAMES[(root.midi + targetSemi) % 12];
+    const tNote = quizNoteName(root.name, root.midi + targetSemi, targetSemi);
     const spanTag = octShift > 0 ? " + 1 Oct" : "";
     const fb = $("eqFeedback");
     fb.className = "quiz-feedback " + (correct ? "correct" : "wrong");
@@ -9072,6 +9115,8 @@ input[type="range"] {
     renderFretboard();
     if (state.eqResolve) {
       audio.playIntervalResolution(root.midi, targetSemi, octShift);
+    } else {
+      audio.stopDrillAudio();
     }
   }
 
@@ -9969,6 +10014,7 @@ input[type="range"] {
       else audio.playQuizInterval(state.eqCur.root.midi, state.eqCur.semi, state.eqPlay, state.eqCur.dir, state.eqCur.octShift);
     });
     $("eqRootBtn").addEventListener("click", () => {
+      audio.stopDrillAudio();
       const r = state.eqCur ? state.eqCur.root : pickQuizRoot(state.eqSpan === "plus1");
       audio.playDrillNote(r.midi, 0, 1.0, 0.95);
     });

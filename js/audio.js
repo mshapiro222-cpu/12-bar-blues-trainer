@@ -45,6 +45,7 @@
       this.lickConfig = null;
       this.vampBarObj = null;
       this.droneNodes = null;
+      this.activeDrillVoices = [];
       this.onBeatVisual = null;
       this.onBassNoteVisual = null; // callback({ barObj, nextBarObj, feel, stepIndex })
     }
@@ -270,11 +271,35 @@
       } catch (_) {}
     }
 
+    stopDrillAudio() {
+      if (!this.ctx || !this.activeDrillVoices.length) {
+        this.activeDrillVoices = [];
+        return;
+      }
+      const now = this.ctx.currentTime;
+      const voices = this.activeDrillVoices;
+      this.activeDrillVoices = [];
+      for (const v of voices) {
+        try {
+          v.outG.gain.cancelScheduledValues(now);
+          if (v.startTime > now + 0.005) {
+            v.outG.gain.setValueAtTime(0.0001, now);
+            v.src.stop(now);
+          } else {
+            v.outG.gain.setValueAtTime(Math.max(0.0001, v.outG.gain.value), now);
+            v.outG.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+            v.src.stop(now + 0.025);
+          }
+        } catch (_) {}
+      }
+    }
+
     stop() {
       this.isPlaying = false;
       this.countInRemaining = 0;
       this.lickConfig = null;
       this._stopDroneNodes();
+      this.stopDrillAudio();
       this._clearPendingTimers();
       if (this.timerId !== null) {
         window.clearInterval(this.timerId);
@@ -697,10 +722,19 @@
 
       src.start(t);
       src.stop(t + dur + 0.14);
+
+      const entry = { src, outG, startTime: t };
+      this.activeDrillVoices.push(entry);
+      src.onended = () => {
+        const idx = this.activeDrillVoices.indexOf(entry);
+        if (idx !== -1) this.activeDrillVoices.splice(idx, 1);
+      };
     }
 
-    // Interval Ear Quiz playback: Harmonic (1.35s), Melodic (0.85s -> 0.58s 1.2s), Both (exact Melodic + exact Harmonic)
+    // Interval Ear Quiz playback: cancels any prior ringing/scheduled quiz audio so notes never collide
     playQuizInterval(rootMidi, semi, style, dir, octShift) {
+      this.ensureContext();
+      this.stopDrillAudio();
       const shift = octShift || 0;
       const tMidi = rootMidi + semi + shift;
       const first = dir === "down" ? tMidi : rootMidi;
@@ -719,8 +753,10 @@
       }
     }
 
-    // Melodic resolution back to the Root (shifted by octShift for +1 Oct compound intervals)
+    // Melodic resolution back to the Root (cancels any pending Both/Harmonic notes first!)
     playIntervalResolution(rootMidi, semi, octShift) {
+      this.ensureContext();
+      this.stopDrillAudio();
       const iv = GCT.Theory.DRILL_INTERVALS[semi];
       if (!iv || !iv.res) return;
       const shift = octShift || 0;

@@ -1617,6 +1617,13 @@
     audio.playQuizInterval(root.midi, semi, state.eqPlay, dir, octShift);
   }
 
+  function quizNoteName(rootName, midi, semi) {
+    const flatRoots = new Set(["Bb", "C", "Db", "Eb", "F", "Gb", "Ab"]);
+    const flatIntervals = new Set([1, 3, 6, 8, 10]); // b2, b3, b5, b6, b7
+    const useFlats = flatRoots.has(rootName) || flatIntervals.has(semi);
+    return (useFlats ? Theory.FLAT_NAMES : Theory.SHARP_NAMES)[((midi % 12) + 12) % 12];
+  }
+
   function onQuizGuess(semi) {
     audio.ensureContext();
     if (!state.eqCur) {
@@ -1627,7 +1634,7 @@
     if (state.eqAnswered) {
       state.eqCompareSemi = semi;
       const iv = Theory.DRILL_INTERVALS[semi];
-      const tNote = Theory.FLAT_NAMES[(root.midi + semi) % 12];
+      const tNote = quizNoteName(root.name, root.midi + semi, semi);
       const spanTag = octShift > 0 ? " (+1 Oct)" : "";
       $("eqFeedback").innerHTML =
         `<span>Comparing: <strong>${iv.name} (${iv.sym} · ${tNote})${spanTag}</strong> from ${root.name}</span><span class="quiz-subhint">Tap Next → when ready</span>`;
@@ -1642,7 +1649,7 @@
     const correct = semi === targetSemi;
     if (correct) state.eqScoreOk++;
     const ansIv = Theory.DRILL_INTERVALS[targetSemi];
-    const tNote = Theory.FLAT_NAMES[(root.midi + targetSemi) % 12];
+    const tNote = quizNoteName(root.name, root.midi + targetSemi, targetSemi);
     const spanTag = octShift > 0 ? " + 1 Oct" : "";
     const fb = $("eqFeedback");
     fb.className = "quiz-feedback " + (correct ? "correct" : "wrong");
@@ -1656,6 +1663,8 @@
     renderFretboard();
     if (state.eqResolve) {
       audio.playIntervalResolution(root.midi, targetSemi, octShift);
+    } else {
+      audio.stopDrillAudio();
     }
   }
 
@@ -2553,6 +2562,7 @@
       else audio.playQuizInterval(state.eqCur.root.midi, state.eqCur.semi, state.eqPlay, state.eqCur.dir, state.eqCur.octShift);
     });
     $("eqRootBtn").addEventListener("click", () => {
+      audio.stopDrillAudio();
       const r = state.eqCur ? state.eqCur.root : pickQuizRoot(state.eqSpan === "plus1");
       audio.playDrillNote(r.midi, 0, 1.0, 0.95);
     });
