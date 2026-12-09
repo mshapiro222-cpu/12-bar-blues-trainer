@@ -1,8 +1,8 @@
 # 12-Bar Blues Chord-Tone Trainer — Project Handoff
 
 **Project Folder:** `c:\Users\Michael\OneDrive\Documents\Gemini Antigravity\Qwen4-35B-A3B Config\GuitarChordTrainer`  
-**Status:** v10 Complete & Verified (December 8, 2026)  
-**Version History:** See `CHANGELOG.md` for full version-by-version changelog; previous snapshots live in `v1-backup/` through `v9-backup/`.  
+**Status:** v11 Complete & Verified (December 8, 2026)  
+**Version History:** See `CHANGELOG.md` for full version-by-version changelog; previous snapshots live in `v1-backup/` through `v10-backup/`.  
 **Target Environment:** Universal 100% offline single-file HTML (`12BarBluesTrainer.html`) working directly on Windows 11 desktop (Chrome / Edge), Android devices (Samsung S25 Ultra & Galaxy Tablet via Chrome / Samsung Internet), and macOS Safari — zero server, zero external CDN dependencies.
 
 ---
@@ -33,7 +33,7 @@ This custom local web app is built specifically for a **20-year casual guitarist
 
 ---
 
-## 3. Current v10 File Inventory
+## 3. Current v11 File Inventory
 
 | File / Folder | Responsibility |
 | :--- | :--- |
@@ -43,16 +43,16 @@ This custom local web app is built specifically for a **20-year casual guitarist
 | `styles.css` | Dark high-contrast styling with responsive mobile portrait 2×2 grids (tabs, drills, quiz buttons), `@media (pointer: coarse)` touch targets, and automatic `@media (max-height: 540px) and (pointer: coarse)` phone-landscape playing layout. |
 | `js/theory.js` | `GCT.Theory` — `0–17` guitar & 4-string bass math, 7-key 12-bar blues chord/style library, **all 12 keys**, **12 scales/modes**, **14 arpeggios** (incl. `Dom 7 Blues`), exact in-position `PENT_BOXES` + `computeBoxInstances()`, dynamic `buildVampBarObj()`, and Tab 2 Drill/Interval tables. |
 | `js/licks.js` | `GCT.Licks` — **33 transposable blues phrasing cells** across 5 categories and 7 keys. |
-| `js/audio.js` | `GCT.Audio` (`BluesAudioEngine`) — Lookahead Web Audio groove engine (`Shuffle`, `Straight`, `Vamp`, `Drone`), +20% `playChordAudition()`, singing Tab-3 lead tones, and full-volume Drill / Ear Quiz audio (`playMetronomeClick`, `playDrillNote`, `playQuizInterval`, `playIntervalResolution`). |
+| `js/audio.js` | `GCT.Audio` (`BluesAudioEngine`) — Pure-code Studio DSP Web Audio engine: **2-Op FM Rhodes**, **Smooth Vintage Bass**, **6-osc metallic FM hi-hat + dual-shell snare + beater kick**, procedural `0.38s` wood-room reverb, calibrated `0.75×` groove loudness bus, **Karplus-Strong physical-modeled clean guitar** (fret clicks, Drills, Ear Quiz, Scale/Arp sweeps), `Vamp`/`Drone` backing, +20% `playChordAudition()`, and Tab-3 singing lead tones. |
 | `js/fretboard.js` | `GCT.Fretboard` & `GCT.BassFretboard` — Touch-scroll-safe persistent SVG guitar (`0–17` & `0–12`) and bass (`0–17`) fretboards with Jam, Drill multi-marker, Lick spotlight, and Scales & Arpeggios (Box 1–5, adjacent `+ Prev`/`+ Next`, Ghost Pentatonic, 3-string sets, sweep spotlight) renderers. |
 | `js/app.js` | Full 4-tab controller: 12-Bar Jam, 4-Drill suite (`One Note`, `Interval Shapes`, `Find by Ear`, `Interval Ear Quiz`), Blues Phrasing TAB, `Scales & Arpeggios`, global `⌨ Shortcuts` popover, Wake Lock, and automatic mobile viewport handling. |
 | `CHANGELOG.md` | Master version history covering v1–v10 and all backup snapshots. |
-| `v1-backup/` … `v9-backup/` | Untouched standalone offline snapshots of v1 through v9. |
+| `v1-backup/` … `v10-backup/` | Untouched standalone offline snapshots of v1 through v10. |
 | `HANDOFF.md` | This handoff reference document. |
 
 ---
 
-## 4. What v10 Does (Verified Working)
+## 4. What v11 Does (Verified Working)
 
 ### Mode 1: 12-Bar Jam & Target
 - **7 Keys:** `A`, `E`, `G`, `B`, `C`, `D`, `Bb` (each auto-selects an ergonomic default fret clamp).

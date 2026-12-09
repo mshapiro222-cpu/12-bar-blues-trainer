@@ -1,7 +1,7 @@
 # 12-Bar Blues Chord-Tone Trainer — Master Version Log
 
 **Workspace:** `c:\Users\Michael\OneDrive\Documents\Gemini Antigravity\Qwen4-35B-A3B Config\GuitarChordTrainer`  
-**Current Live Version:** **v10** (universal single self-contained `12BarBluesTrainer.html` at workspace root)  
+**Current Live Version:** **v11** (universal single self-contained `12BarBluesTrainer.html` at workspace root)  
 **Architecture Standard:** 100% offline universal single-file HTML (`12BarBluesTrainer.html`, built from modular source files via `build.ps1` with zero server and zero external CDN dependencies; works natively on Windows PC, Android Chrome/Samsung Internet, and macOS Safari), right-handed TAB fretboard orientation (`e → B → G → D → A → E`, nut on left `0 → 17`), sample-accurate Web Audio lookahead scheduler (`25ms` tick, `140ms` lookahead).
 
 ---
@@ -21,11 +21,23 @@ Every release is snapshotted into its own standalone folder before the next vers
 | **v7** | Dec 8, 2026 | `v7-backup/12BarBluesTrainer.html` | Extended **0–17 fret** neck (with softened `0.968` taper, 17th-fret inlay/marker, and **`12–17`** Position Clamp preset) plus an opt-in, pixel-aligned **4-String Bass Fretboard (`G – D – A – E`)** toggled outside/below the guitar box (default Off) with `Fretted Box \| Open Low` positioning, bright yellow live note highlight, dim bar-path dots, 1-line bass formula readout, and automatic `Intervals \| Notes` sync. |
 | **v8** | Dec 8, 2026 | `v8-backup/12BarBluesTrainer.html` | **Universal single self-contained offline HTML** (`build.ps1` + `src/template.html`) for Windows PC, Android (Galaxy Tablet / S25 Ultra), and macOS Safari with zero desktop regression: **Screen Wake Lock** while playing/drilling, touch-friendly 2-tap **`Loop Range`** bar picker, **`touch-action: manipulation`** + **`@media (pointer: coarse)`** thumb targets, landscape full-neck mobile framing (`min-width: 760px`), **auto-centered fret-zone scroll** on narrow screens, and a portrait-only collapsible **`Controls ▴`** bar. |
 | **v9** | Dec 8, 2026 | `v9-backup/12BarBluesTrainer.html` | Personalized title (**`Mike's 12-Bar Blues Chord-Tone Trainer`**), Tab 2 renamed to **`Interval & Note Drill`** with a natural full-width **`0–12` fret** neck (Tabs 1 & 3 stay `0–17`), and an **automatic phone-landscape playing layout** (`@media (max-height: 540px) and (pointer: coarse)`) that auto-collapses controls and fits **all 12 chords (2×6 grid) + the full `0–17` fretboard simultaneously** on Android/iPhone sideways screens with zero effect on Windows PC or Galaxy Tablet. |
-| **v10** *(current)* | Dec 8, 2026 | `12BarBluesTrainer.html` | **Major feature release:** (1) **Disable touch-to-play on Guitar & Bass fretboards** so mobile finger scrolling never fires stray notes (PC mouse clicks unchanged); (2) **`♪ Hear Chord` +20% volume** (backing mix untouched); (3) **Global `⌨ Shortcuts` hover/click/`?` popover** replacing the inline shortcut text line; (4) **Tab 2 completely overhauled and renamed to `Drills`** with 4 focused drills (`One Note (All 6)` metronome warmup, `Interval Shapes`, `Find by Ear`, and mobile-portrait-optimized **`Interval Ear Quiz`** with 4 progressive levels, 12-root dropdown + Random, `Harmonic | Melodic | Both`, `Up | Down | Mixed`, `1 Oct | +1 Oct | Mixed`, melodic resolution, and A/B compare); (5) **New Tab 4: `Scales & Arpeggios`** with all 12 keys, 12 scales & modes, 14 arpeggios (Triads, Sus4, 7ths, `Dom 7 Blues`, 9ths), exact in-position **Box 1–5** + strict-adjacent **`+ Prev` / `+ Next`**, 3-string sets, **`Ghost Scale`**, color-coded Note+Interval pills, 2-line formula card, live `Vamp`/`Drone` backing, and `♪ Play Scale / ♪ Play Arp` sweep. |
+| **v10** | Dec 8, 2026 | `v10-backup/12BarBluesTrainer.html` | **Major feature release:** Touch-to-play disabled on Guitar & Bass fretboards, `♪ Hear Chord` +20% volume, global `⌨ Shortcuts` popover, overhauled **Tab 2 (`Drills`)** with 4 focused drills (`One Note (All 6)`, `Interval Shapes`, `Find by Ear`, mobile-portrait `Interval Ear Quiz`), and **Tab 4 (`Scales & Arpeggios`)** with 12 keys, 12 scales/modes, 14 arpeggios (incl. Minor-Pentatonic-anchored `Dom 7 Blues`), Box 1–5 with adjacent `+ Prev`/`+ Next`, 3-string sets, and `Ghost Scale`. |
+| **v11** *(current)* | Dec 8, 2026 | `12BarBluesTrainer.html` | **Pure-Code Studio DSP Audio Upgrade:** Upgraded Web Audio backing band & guitar tone with zero external sample bloat (~+4 KB): **2-Op FM Rhodes** (bell tine + warm body + gentle tremolo + subtle chord roll), **Smooth Vintage Bass** (soft `20ms` attack, warm `480 Hz → 200 Hz` lowpass), **Upgraded DSP Drums** (6-oscillator metallic bronze hi-hat, dual-shell + shaped wire snare, beater-click kick), **Subtle Wood-Room Reverb** (`0.38s` procedural ConvolverNode) routed through a loudness-matched `0.75×` groove bus, and **Karplus-Strong Physical-Modeled Clean Guitar** for fretboard clicks, Drills, `Interval Ear Quiz`, `Find by Ear`, and `♪ Play Scale / ♪ Play Arp` (Tab 3 singing bend/vibrato lead voices preserved). |
 
 ---
 
-## v10 — December 8, 2026 *(Current)*
+## v11 — December 8, 2026 *(Current)*
+
+### Changed & Upgraded
+- **2-Op FM Rhodes Backing Keys (`js/audio.js`):** Replaced basic triangle e-piano with a warm 2-operator FM Rhodes featuring bell-tine transient (`7×`), subtle 7ms chord roll, gentle `4.5 Hz` tremolo, and subtle room reverb send.
+- **Smooth Vintage Blues Bass (`js/audio.js`):** Soft `20ms` attack, warm `480 Hz → 200 Hz` lowpass envelope, and light sawtooth body blend (`0.10`) so bass supports the groove smoothly without harsh pluck punch.
+- **Upgraded DSP Drums (`js/audio.js`):** Replaced white-noise hi-hat with a **6-oscillator metallic FM bronze hi-hat**, upgraded snare to dual-shell resonance + shaped snare-wire rattle, and added beater transient to kick.
+- **Calibrated Loudness & Room Glue (`js/audio.js`):** Added a `0.38s` procedural warm wood-room ConvolverNode (`14%` wet) and routed the backing band through a `-2.5 dB` (`0.75×`) trim bus matching v10's overall baseline loudness (preserving the +20% `♪ Hear Chord` audition level).
+- **Karplus-Strong Clean Guitar (`js/audio.js`):** Physical-modeled vibrating string synthesis (fractional-delay exact pitch, pick-position comb notch, woody `195 Hz` body resonance) powering Fretboard clicks, Tab 2 Drills (`One Note`, `Interval Shapes`, `Find by Ear`, `Interval Ear Quiz`), and Tab 4 `♪ Play Scale / ♪ Play Arp`. Tab 3 `Blues Phrasing` lead voices (`Warm Amp | Clean | Rhodes`) remain untouched for smooth bends, curls, slides, and vibrato.
+
+---
+
+## v10 — December 8, 2026 *(Archived in `v10-backup/`)*
 
 ### Changed & Added
 - **Disable Touch-to-Play on Fretboards (`js/fretboard.js`, `js/app.js`):**
