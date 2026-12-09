@@ -13,7 +13,7 @@
     <header class="topbar">
       <div class="brand">
         <div class="brand-title">Mike's 12-Bar Blues Chord-Tone Trainer</div>
-        <div class="brand-sub">v11 · 0–17 Frets · Universal Offline Single-File · TAB Layout (e → E)</div>
+        <div class="brand-sub">v12 · 0–17 Frets · Universal Offline Single-File · TAB Layout (e → E)</div>
       </div>
 
       <!-- TOUCH DEVICES ONLY: Collapse/expand controls + quick Play/Stop (hidden on mouse desktop) -->
@@ -191,7 +191,7 @@
       </div>
     </section>
 
-    <!-- TAB 2: DRILLS — ALWAYS-VISIBLE 4-WAY MODE SWITCHER (Outside Collapsible Settings) -->
+    <!-- TAB 2: DRILLS — ALWAYS-VISIBLE 5-WAY MODE SWITCHER (Outside Collapsible Settings) -->
     <section id="drillNavSection" class="panel drill-nav-panel hidden">
       <div id="drillSwitcher" class="drill-switcher" role="tablist" aria-label="Drill types">
         <button type="button" class="drill-pill" data-drill="onenote">
@@ -205,6 +205,9 @@
         </button>
         <button type="button" class="drill-pill active" data-drill="earquiz">
           Interval Ear Quiz <span class="pill-tag">Quiz</span>
+        </button>
+        <button type="button" class="drill-pill" data-drill="chordtone">
+          Chord-Tone Quiz <span class="pill-tag">Harmony</span>
         </button>
       </div>
     </section>
@@ -356,6 +359,46 @@
           <label class="toggle-chip" title="Play melodic resolution back to the root after answering"><input id="eqResolve" type="checkbox" checked /><span>Resolve</span></label>
         </div>
       </div>
+
+      <!-- 5. Chord-Tone Ear Quiz Settings (Degree heard over sustained I7 / i7 chord) -->
+      <div id="cfg-chordtone" class="control-row eq-settings-row hidden">
+        <div class="control-group">
+          <span class="label">Chord</span>
+          <div id="ctChordSeg" class="segmented">
+            <button type="button" class="seg-btn active" data-val="dom7">Dom 7 (I7)</button>
+            <button type="button" class="seg-btn" data-val="min7">Min 7 (i7)</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <span class="label">Degree Pool</span>
+          <div id="ctPoolSeg" class="segmented">
+            <button type="button" class="seg-btn" data-val="core">Core 4 (Chord Tones)</button>
+            <button type="button" class="seg-btn active" data-val="blues">Blues Palette (8)</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label class="label" for="ctKeySelect">Key Context</label>
+          <select id="ctKeySelect" class="root-select" aria-label="Chord-tone quiz key">
+            <option value="A" selected>Fixed Key: A</option>
+            <option value="Bb">Fixed Key: Bb</option>
+            <option value="B">Fixed Key: B</option>
+            <option value="C">Fixed Key: C</option>
+            <option value="Db">Fixed Key: Db</option>
+            <option value="D">Fixed Key: D</option>
+            <option value="Eb">Fixed Key: Eb</option>
+            <option value="E">Fixed Key: E</option>
+            <option value="F">Fixed Key: F</option>
+            <option value="Gb">Fixed Key: Gb</option>
+            <option value="G">Fixed Key: G</option>
+            <option value="Ab">Fixed Key: Ab</option>
+            <option value="random">Random Key</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <span class="label">Aid</span>
+          <label class="toggle-chip" title="Play melodic resolution back to the Root over the chord after answering"><input id="ctResolve" type="checkbox" checked /><span>Resolve</span></label>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 2: ALWAYS-VISIBLE ACTIVE DRILL / QUIZ STAGE (Outside Collapsible Settings) -->
@@ -439,6 +482,29 @@
         </div>
 
         <div id="eqButtonsGrid" class="quiz-grid"></div>
+      </div>
+
+      <!-- STAGE 5: Chord-Tone Ear Quiz (Hear a degree over I7 / i7 harmony) -->
+      <div id="stage-chordtone" class="drill-stage-inner hidden">
+        <div class="quiz-header-row">
+          <div class="score-box">
+            <span>Score:</span>
+            <span id="ctScore" class="score-val">0 / 0</span>
+            <button id="ctResetScore" type="button" class="btn-link">Reset</button>
+          </div>
+          <div class="stage-actions">
+            <button id="ctPlayBtn" type="button" class="btn btn-accent">♪ Play Chord + Note</button>
+            <button id="ctChordBtn" type="button" class="btn btn-ghost">♪ Hear A7</button>
+            <button id="ctNextBtn" type="button" class="btn btn-primary">Next →</button>
+          </div>
+        </div>
+
+        <div id="ctFeedback" class="quiz-feedback">
+          <span>Tap <strong>♪ Play Chord + Note</strong> (or <strong>Next →</strong>) to hear a degree over the chord</span>
+          <span class="quiz-subhint">A7 · Blues Palette (8)</span>
+        </div>
+
+        <div id="ctButtonsGrid" class="quiz-grid"></div>
       </div>
     </section>
 
@@ -676,6 +742,7 @@
           <div id="lickAudioGroup" class="segmented">
             <button type="button" class="seg-btn" data-laudio="lick">Lick Only</button>
             <button type="button" class="seg-btn active" data-laudio="both">Lick + Band</button>
+            <button type="button" class="seg-btn" data-laudio="echo" title="Call &amp; Response: 1 pass Lick + Band (listen), then 1 pass Band Only (your turn)">Echo</button>
             <button type="button" class="seg-btn" data-laudio="band">Band Only</button>
           </div>
         </div>
@@ -730,6 +797,7 @@
           <span id="lickWhy" class="lick-why"></span>
         </div>
         <div class="beat-wrap">
+          <span id="lickEchoTag" class="echo-tag hidden">LISTEN</span>
           <span id="lickCountInTag" class="countin-tag hidden">COUNT-IN</span>
           <div class="beat-dots" id="lickBeatDots" aria-label="Lick beat indicator">
             <span class="beat-dot" data-beat="0">1</span>

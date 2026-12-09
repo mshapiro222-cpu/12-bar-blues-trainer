@@ -1308,7 +1308,8 @@ input[type="range"] {
     padding: 2px 4px;
     border-radius: 7px;
   }
-  #fretboardHost svg {
+  #fretboardHost svg,
+  #bassFretboardHost svg {
     min-width: 0;
     width: 100%;
     max-height: 184px;
@@ -1892,6 +1893,9 @@ input[type="range"] {
     font-size: 0.78rem;
     text-align: center;
   }
+  .drill-pill:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
   .pill-tag {
     display: none;
   }
@@ -1961,4 +1965,27 @@ input[type="range"] {
   .pill-tag {
     display: none;
   }
+}
+
+/* v12: Tab 3 Echo Call & Response status badge + subtle response highlight */
+.echo-tag {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  white-space: nowrap;
+}
+.echo-tag.is-response {
+  border-color: rgba(16, 185, 129, 0.7);
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+}
+.tab-wrap.echo-response-active {
+  border-color: rgba(16, 185, 129, 0.65);
+  box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.25);
 }

@@ -7,14 +7,18 @@
     constructor() {
       this.ctx = null;
       this.masterGain = null;
+      this.limiter = null;
       this.dspBus = null;
       this.roomSend = null;
       this.roomWet = null;
+      this.transportBus = null;
+      this.transportRoomSend = null;
+      this.transportLeadBus = null;
       this.noiseBuffer = null;
       this.tubeCurve = null;
 
       this.isPlaying = false;
-      this.playbackKind = "jam"; // "jam" | "lick"
+      this.playbackKind = "jam"; // "jam" | "lick" | "vamp" | "drone" | "metronome"
       this.timerId = null;
       this.pendingTimers = [];
 
@@ -44,8 +48,10 @@
 
       this.lickConfig = null;
       this.vampBarObj = null;
+      this.metronomeConfig = null;
       this.droneNodes = null;
       this.activeDrillVoices = [];
+      this.activeQuizChordBuses = [];
       this.onBeatVisual = null;
       this.onBassNoteVisual = null; // callback({ barObj, nextBarObj, feel, stepIndex })
     }
@@ -56,7 +62,16 @@
         this.ctx = new AudioCtx();
         this.masterGain = this.ctx.createGain();
         this.masterGain.gain.value = 0.78;
-        this.masterGain.connect(this.ctx.destination);
+
+        // v12: Transparent safety limiter preventing digital clipping on hot lick/chord peaks
+        this.limiter = this.ctx.createDynamicsCompressor();
+        this.limiter.threshold.value = -2.5;
+        this.limiter.knee.value = 6;
+        this.limiter.ratio.value = 12;
+        this.limiter.attack.value = 0.003;
+        this.limiter.release.value = 0.08;
+        this.masterGain.connect(this.limiter);
+        this.limiter.connect(this.ctx.destination);
 
         // v11: Calibrated groove bus (-2.5 dB trim) matching v10 perceived baseline loudness
         this.dspBus = this.ctx.createGain();
@@ -89,8 +104,57 @@
         this.roomWet.connect(this.dspBus);
       }
       if (this.ctx.state === "suspended") {
-        this.ctx.resume();
+        this.ctx.resume().catch(() => {});
       }
+    }
+
+    _initTransportBuses() {
+      this._fadeOutTransportBuses();
+      if (!this.ctx) return;
+      this.transportBus = this.ctx.createGain();
+      this.transportBus.gain.value = 1.0;
+      this.transportBus.connect(this.dspBus);
+
+      this.transportRoomSend = this.ctx.createGain();
+      this.transportRoomSend.gain.value = 1.0;
+      this.transportRoomSend.connect(this.roomSend);
+
+      this.transportLeadBus = this.ctx.createGain();
+      this.transportLeadBus.gain.value = 1.0;
+      this.transportLeadBus.connect(this.masterGain);
+    }
+
+    _fadeOutTransportBuses() {
+      if (!this.ctx) return;
+      const oldBuses = [this.transportBus, this.transportRoomSend, this.transportLeadBus].filter(Boolean);
+      this.transportBus = null;
+      this.transportRoomSend = null;
+      this.transportLeadBus = null;
+      if (!oldBuses.length) return;
+      const now = this.ctx.currentTime;
+      for (const bus of oldBuses) {
+        try {
+          bus.gain.cancelScheduledValues(now);
+          bus.gain.setValueAtTime(Math.max(0.0001, bus.gain.value), now);
+          bus.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+        } catch (_) {}
+      }
+      window.setTimeout(() => {
+        for (const bus of oldBuses) {
+          try { bus.disconnect(); } catch (_) {}
+        }
+      }, 45);
+    }
+
+    _outputLatencyMs() {
+      if (!this.ctx) return 0;
+      const lat =
+        typeof this.ctx.outputLatency === "number" && this.ctx.outputLatency > 0
+          ? this.ctx.outputLatency
+          : typeof this.ctx.baseLatency === "number" && this.ctx.baseLatency > 0
+            ? this.ctx.baseLatency
+            : 0;
+      return Math.min(350, lat * 1000);
     }
 
     _createNoiseBuffer(durationSec) {
@@ -115,11 +179,18 @@
     }
 
     _scheduleUiTimeout(fn, delayMs) {
+      const totalMs = Math.max(0, delayMs + this._outputLatencyMs());
       const id = window.setTimeout(() => {
         this.pendingTimers = this.pendingTimers.filter((t) => t !== id);
         if (this.isPlaying) fn();
-      }, Math.max(0, delayMs));
+      }, totalMs);
       this.pendingTimers.push(id);
+    }
+
+    scheduleUiAt(audioTime, fn) {
+      if (!this.ctx) return;
+      const delayMs = (audioTime - this.ctx.currentTime) * 1000;
+      this._scheduleUiTimeout(fn, delayMs);
     }
 
     _clearPendingTimers() {
@@ -150,8 +221,10 @@
     start() {
       this.ensureContext();
       if (this.isPlaying) this.stop();
+      this._initTransportBuses();
       this.playbackKind = "jam";
       this.lickConfig = null;
+      this.metronomeConfig = null;
       this.isPlaying = true;
       if (this.currentBar < this.loopStartBar || this.currentBar > this.loopEndBar) {
         this.currentBar = this.loopStartBar;
@@ -165,14 +238,17 @@
     startLick({ lick, audioMode, loop, feel, bpm, countIn, onBeatVisual, onEventVisual, onStop }) {
       this.ensureContext();
       if (this.isPlaying) this.stop();
+      this._initTransportBuses();
 
       this.playbackKind = "lick";
       this.bpm = bpm || lick.defaultBpm || 90;
       this.feel = feel || lick.feel || "shuffle";
       this.countInEnabled = Boolean(countIn);
+      this.metronomeConfig = null;
       this.lickConfig = {
         lick,
         audioMode: audioMode || "both",
+        echoPhase: "call", // "call" | "response" (used when audioMode === "echo")
         loop: Boolean(loop),
         onBeatVisual: onBeatVisual || null,
         onEventVisual: onEventVisual || null,
@@ -191,8 +267,10 @@
     startVamp({ barObj, feel, bpm }) {
       this.ensureContext();
       if (this.isPlaying) this.stop();
+      this._initTransportBuses();
       this.playbackKind = "vamp";
       this.vampBarObj = barObj;
+      this.metronomeConfig = null;
       this.bpm = bpm || 92;
       this.feel = feel || "shuffle";
       this.countInRemaining = 0;
@@ -200,6 +278,21 @@
       this.currentBar = 0;
       this.currentBeat = 0;
       this.nextBeatTime = this.ctx.currentTime + 0.05;
+      this.timerId = window.setInterval(() => this._scheduler(), 25);
+    }
+
+    // v12: Sample-accurate Web Audio lookahead metronome for Tab 2 One Note drill
+    startMetronome({ bpm, onScheduleBeat }) {
+      this.ensureContext();
+      if (this.isPlaying) this.stop();
+      this._initTransportBuses();
+      this.playbackKind = "metronome";
+      this.bpm = bpm || 50;
+      this.countInRemaining = 0;
+      this.metronomeConfig = { onScheduleBeat };
+      this.isPlaying = true;
+      this.nextBeatTime = this.ctx.currentTime + 0.04;
+      this._scheduler();
       this.timerId = window.setInterval(() => this._scheduler(), 25);
     }
 
@@ -252,6 +345,8 @@
         GCT.Theory.midiToFreq(rootMidi + 12),
       ];
       this.droneNodes.oscs.forEach((osc, i) => {
+        osc.frequency.cancelScheduledValues(now);
+        osc.frequency.setValueAtTime(osc.frequency.value, now);
         osc.frequency.exponentialRampToValueAtTime(freqs[i], now + 0.08);
       });
     }
@@ -272,8 +367,9 @@
     }
 
     stopDrillAudio() {
-      if (!this.ctx || !this.activeDrillVoices.length) {
+      if (!this.ctx) {
         this.activeDrillVoices = [];
+        this.activeQuizChordBuses = [];
         return;
       }
       const now = this.ctx.currentTime;
@@ -292,12 +388,30 @@
           }
         } catch (_) {}
       }
+      const chordBuses = this.activeQuizChordBuses;
+      this.activeQuizChordBuses = [];
+      for (const b of chordBuses) {
+        try {
+          b.gain.cancelScheduledValues(now);
+          b.gain.setValueAtTime(Math.max(0.0001, b.gain.value), now);
+          b.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+        } catch (_) {}
+      }
+      if (chordBuses.length) {
+        window.setTimeout(() => {
+          for (const b of chordBuses) {
+            try { b.disconnect(); } catch (_) {}
+          }
+        }, 45);
+      }
     }
 
     stop() {
       this.isPlaying = false;
       this.countInRemaining = 0;
       this.lickConfig = null;
+      this.metronomeConfig = null;
+      this._fadeOutTransportBuses();
       this._stopDroneNodes();
       this.stopDrillAudio();
       this._clearPendingTimers();
@@ -317,6 +431,14 @@
 
     _scheduler() {
       if (!this.isPlaying || !this.ctx) return;
+      if (this.ctx.state === "suspended") {
+        this.ctx.resume().catch(() => {});
+        return;
+      }
+      // v12: Stall/throttle resync guard (prevents past-beat catch-up bursts on Android/background tabs)
+      if (this.nextBeatTime < this.ctx.currentTime - 0.15) {
+        this.nextBeatTime = this.ctx.currentTime + 0.05;
+      }
       const scheduleAhead = 0.14;
       while (this.nextBeatTime < this.ctx.currentTime + scheduleAhead) {
         if (this.countInRemaining > 0) {
@@ -324,12 +446,18 @@
           this._scheduleCountInBeat(countBeatIdx, this.nextBeatTime);
           this.countInRemaining--;
           this.nextBeatTime += 60.0 / this.bpm;
+        } else if (this.playbackKind === "metronome" && this.metronomeConfig) {
+          const beatTime = this.nextBeatTime;
+          this.nextBeatTime += 60.0 / this.bpm;
+          if (this.metronomeConfig.onScheduleBeat) {
+            this.metronomeConfig.onScheduleBeat(beatTime);
+          }
         } else if (this.playbackKind === "lick" && this.lickConfig) {
           if (this.lickConfig.finishedScheduling) break;
           this._scheduleLickBeat(this.currentBar, this.currentBeat, this.nextBeatTime);
           this._advanceLickBeat();
         } else if (this.playbackKind === "vamp" && this.vampBarObj) {
-          this._scheduleGrooveParts(this.vampBarObj, this.vampBarObj, this.currentBeat, this.nextBeatTime, false, 0.88);
+          this._scheduleGrooveParts(this.vampBarObj, this.vampBarObj, this.currentBeat, this.nextBeatTime, false, 0.88, false);
           this.nextBeatTime += 60.0 / this.bpm;
           this.currentBeat = (this.currentBeat + 1) % 4;
         } else {
@@ -358,7 +486,23 @@
         this.currentBeat = 0;
         this.currentBar++;
         if (this.currentBar >= cfg.lick.totalBars) {
-          if (cfg.loop) {
+          if (cfg.audioMode === "echo") {
+            if (cfg.echoPhase === "call") {
+              cfg.echoPhase = "response";
+              this.currentBar = 0;
+            } else if (cfg.loop) {
+              cfg.echoPhase = "call";
+              this.currentBar = 0;
+            } else {
+              cfg.finishedScheduling = true;
+              const stopDelayMs = Math.max(80, (this.nextBeatTime - this.ctx.currentTime) * 1000);
+              const onStop = cfg.onStop;
+              this._scheduleUiTimeout(() => {
+                this.stop();
+                if (onStop) onStop();
+              }, stopDelayMs);
+            }
+          } else if (cfg.loop) {
             this.currentBar = 0;
           } else {
             cfg.finishedScheduling = true;
@@ -374,13 +518,14 @@
     }
 
     _scheduleCountInBeat(countBeatIdx, time) {
-      this._playStickClick(time, countBeatIdx === 0);
+      this._playStickClick(time, countBeatIdx === 0, this.transportLeadBus || this.masterGain);
       const delayMs = (time - this.ctx.currentTime) * 1000;
 
       if (this.playbackKind === "lick" && this.lickConfig && this.lickConfig.onBeatVisual) {
         const cb = this.lickConfig.onBeatVisual;
+        const echoPhase = this.lickConfig.audioMode === "echo" ? this.lickConfig.echoPhase : null;
         this._scheduleUiTimeout(() => {
-          cb({ barIndex: 0, beatIndex: countBeatIdx, isCountIn: true });
+          cb({ barIndex: 0, beatIndex: countBeatIdx, isCountIn: true, echoPhase });
         }, delayMs);
       } else if (this.onBeatVisual) {
         const startBar = this.currentBar;
@@ -396,34 +541,58 @@
       }
     }
 
-    _scheduleGrooveParts(barObj, nextBarObj, beatIdx, time, includeClick, bandGainScale) {
+    _scheduleGrooveParts(barObj, nextBarObj, beatIdx, time, includeClick, bandGainScale, useMix) {
       const secPerBeat = 60.0 / this.bpm;
       const isShuffle = this.feel === "shuffle";
       const offRatio = isShuffle ? 2 / 3 : 0.5;
       const offTime = time + secPerBeat * offRatio;
       const scale = bandGainScale !== undefined ? bandGainScale : 1.0;
+      const respectMix = useMix !== false;
+
+      const playChords = respectMix ? this.mix.chords : true;
+      const playBass = respectMix ? this.mix.bass : true;
+      const playDrums = respectMix ? this.mix.drums : true;
+      const dest = this.transportBus || this.dspBus;
+      const roomDest = this.transportRoomSend || this.roomSend;
 
       const root = barObj.chord.bassRoot;
       const walkType = barObj.chord.bassWalk || "dom";
       const nextRoot = nextBarObj ? nextBarObj.chord.bassRoot : root;
-      const thirdStep = walkType === "dom" ? 4 : 3;
-      const fifthStep = walkType === "halfdim" ? 6 : 7;
-      const steadyFourthStep = walkType === "dom" ? 9 : 10;
+
+      let thirdStep = 4;
+      let fifthStep = 7;
+      let steadyFourthStep = 9;
+      let straightBeat4Step = 10;
+      if (walkType === "maj") {
+        thirdStep = 4; fifthStep = 7; steadyFourthStep = 9; straightBeat4Step = 9;
+      } else if (walkType === "sus4") {
+        thirdStep = 5; fifthStep = 7; steadyFourthStep = 5; straightBeat4Step = 5;
+      } else if (walkType === "aug") {
+        thirdStep = 4; fifthStep = 8; steadyFourthStep = 12; straightBeat4Step = 4;
+      } else if (walkType === "min") {
+        thirdStep = 3; fifthStep = 7; steadyFourthStep = 10; straightBeat4Step = 3;
+      } else if (walkType === "min_triad") {
+        thirdStep = 3; fifthStep = 7; steadyFourthStep = 12; straightBeat4Step = 3;
+      } else if (walkType === "halfdim") {
+        thirdStep = 3; fifthStep = 6; steadyFourthStep = 10; straightBeat4Step = 3;
+      } else if (walkType === "dim") {
+        thirdStep = 3; fifthStep = 6; steadyFourthStep = 9; straightBeat4Step = 9;
+      }
 
       if (isShuffle) {
-        if (this.mix.chords) {
+        if (playChords) {
           if (beatIdx === 0) {
-            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 1.45, 0.24 * scale);
+            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 1.45, 0.24 * scale, dest, roomDest);
           } else if (beatIdx === 1) {
-            this._playEpianoChord(barObj.chord.voicing, offTime, secPerBeat * 0.65, 0.14 * scale);
+            this._playEpianoChord(barObj.chord.voicing, offTime, secPerBeat * 0.65, 0.14 * scale, dest, roomDest);
           } else if (beatIdx === 2) {
-            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 0.75, 0.16 * scale);
+            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 0.75, 0.16 * scale, dest, roomDest);
           } else if (beatIdx === 3) {
-            this._playEpianoChord(barObj.chord.voicing, offTime, secPerBeat * 0.45, 0.13 * scale);
+            this._playEpianoChord(barObj.chord.voicing, offTime, secPerBeat * 0.45, 0.13 * scale, dest, roomDest);
           }
         }
 
-        if (this.mix.bass) {
+        if (playBass) {
           let bassMidi = root;
           if (beatIdx === 0) bassMidi = root;
           else if (beatIdx === 1) bassMidi = root + thirdStep;
@@ -435,7 +604,7 @@
               bassMidi = root + steadyFourthStep;
             }
           }
-          this._playBass(bassMidi, time, secPerBeat * 0.88, (beatIdx === 0 ? 0.34 : 0.28) * scale);
+          this._playBass(bassMidi, time, secPerBeat * 0.88, (beatIdx === 0 ? 0.34 : 0.28) * scale, dest);
         }
         // Emit live bass step sync even if bass track is muted (great for playing along on real bass!)
         if (this.onBassNoteVisual) {
@@ -446,47 +615,47 @@
           }, delayMs);
         }
 
-        if (this.mix.drums) {
+        if (playDrums) {
           if (beatIdx === 0 || beatIdx === 2) {
-            this._playKick(time, (beatIdx === 0 ? 0.46 : 0.36) * scale);
+            this._playKick(time, (beatIdx === 0 ? 0.46 : 0.36) * scale, dest);
           }
           if (beatIdx === 1 || beatIdx === 3) {
-            this._playSnare(time, 0.2 * scale);
+            this._playSnare(time, 0.2 * scale, dest, roomDest);
           }
-          this._playHat(time, (beatIdx === 0 ? 0.11 : 0.08) * scale);
+          this._playHat(time, (beatIdx === 0 ? 0.11 : 0.08) * scale, dest, roomDest);
           if (beatIdx === 1 || beatIdx === 3) {
-            this._playHat(offTime, 0.065 * scale);
+            this._playHat(offTime, 0.065 * scale, dest, roomDest);
           }
         }
       } else {
-        if (this.mix.chords) {
+        if (playChords) {
           if (beatIdx === 0) {
-            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 1.55, 0.25 * scale);
+            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 1.55, 0.25 * scale, dest, roomDest);
           } else if (beatIdx === 1) {
-            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 0.55, 0.11 * scale);
+            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 0.55, 0.11 * scale, dest, roomDest);
           } else if (beatIdx === 2) {
-            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 1.15, 0.18 * scale);
+            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 1.15, 0.18 * scale, dest, roomDest);
           } else if (beatIdx === 3) {
-            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 0.55, 0.12 * scale);
+            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 0.55, 0.12 * scale, dest, roomDest);
           }
         }
 
-        if (this.mix.bass) {
+        if (playBass) {
           const eighthDur = secPerBeat * 0.46;
           if (beatIdx === 0) {
-            this._playBass(root, time, secPerBeat * 1.35, 0.35 * scale);
+            this._playBass(root, time, secPerBeat * 1.35, 0.35 * scale, dest);
           } else if (beatIdx === 1) {
-            this._playBass(root, offTime, eighthDur, 0.25 * scale);
+            this._playBass(root, offTime, eighthDur, 0.25 * scale, dest);
           } else if (beatIdx === 2) {
-            this._playBass(root + fifthStep, time, eighthDur, 0.3 * scale);
-            this._playBass(root, offTime, eighthDur, 0.27 * scale);
+            this._playBass(root + fifthStep, time, eighthDur, 0.3 * scale, dest);
+            this._playBass(root, offTime, eighthDur, 0.27 * scale, dest);
           } else if (beatIdx === 3) {
-            this._playBass(root + (walkType === "dom" ? 10 : thirdStep), time, eighthDur, 0.27 * scale);
+            this._playBass(root + straightBeat4Step, time, eighthDur, 0.27 * scale, dest);
             if (nextRoot !== root) {
               const approach = nextRoot > root ? nextRoot - 1 : nextRoot + 1;
-              this._playBass(approach, offTime, eighthDur, 0.25 * scale);
+              this._playBass(approach, offTime, eighthDur, 0.25 * scale, dest);
             } else {
-              this._playBass(root + fifthStep, offTime, eighthDur, 0.22 * scale);
+              this._playBass(root + fifthStep, offTime, eighthDur, 0.22 * scale, dest);
             }
           }
         }
@@ -508,23 +677,23 @@
           }
         }
 
-        if (this.mix.drums) {
+        if (playDrums) {
           if (beatIdx === 0) {
-            this._playKick(time, 0.48 * scale);
+            this._playKick(time, 0.48 * scale, dest);
           } else if (beatIdx === 2) {
-            this._playKick(time, 0.38 * scale);
-            this._playKick(offTime, 0.32 * scale);
+            this._playKick(time, 0.38 * scale, dest);
+            this._playKick(offTime, 0.32 * scale, dest);
           }
           if (beatIdx === 1 || beatIdx === 3) {
-            this._playSnare(time, 0.23 * scale);
+            this._playSnare(time, 0.23 * scale, dest, roomDest);
           }
-          this._playHat(time, (beatIdx === 0 ? 0.11 : 0.085) * scale);
-          this._playHat(offTime, 0.055 * scale);
+          this._playHat(time, (beatIdx === 0 ? 0.11 : 0.085) * scale, dest, roomDest);
+          this._playHat(offTime, 0.055 * scale, dest, roomDest);
         }
       }
 
       if (includeClick && this.mix.click) {
-        this._playClick(time, beatIdx === 0);
+        this._playClick(time, beatIdx === 0, this.transportLeadBus || this.masterGain);
       }
     }
 
@@ -546,7 +715,7 @@
         }, delayMs);
       }
 
-      this._scheduleGrooveParts(barObj, nextBarObj, beatIdx, time, true, 1.0);
+      this._scheduleGrooveParts(barObj, nextBarObj, beatIdx, time, true, 1.0, true);
     }
 
     _scheduleLickBeat(barIdx, beatIdx, time) {
@@ -557,24 +726,34 @@
       if (!barObj) return;
       const nextBarObj = lick.bars[(barIdx + 1) % lick.totalBars];
       const secPerBeat = 60.0 / this.bpm;
+      const isEcho = cfg.audioMode === "echo";
+      const echoPhase = isEcho ? cfg.echoPhase : null;
 
       const beatDelayMs = (time - this.ctx.currentTime) * 1000;
       if (cfg.onBeatVisual) {
         const cb = cfg.onBeatVisual;
         this._scheduleUiTimeout(() => {
-          cb({ barIndex: barIdx, beatIndex: beatIdx, isCountIn: false });
+          cb({ barIndex: barIdx, beatIndex: beatIdx, isCountIn: false, echoPhase });
         }, beatDelayMs);
       }
 
-      if (cfg.audioMode === "both" || cfg.audioMode === "band") {
-        const bandScale = cfg.audioMode === "both" ? 0.78 : 1.0;
-        this._scheduleGrooveParts(barObj, nextBarObj, beatIdx, time, false, bandScale);
+      const playBand = cfg.audioMode === "both" || cfg.audioMode === "band" || isEcho;
+      const playLeadAudio =
+        cfg.audioMode === "lick" || cfg.audioMode === "both" || (isEcho && echoPhase === "call");
+
+      if (playBand) {
+        const bandScale = playLeadAudio ? 0.78 : 1.0;
+        this._scheduleGrooveParts(barObj, nextBarObj, beatIdx, time, false, bandScale, false);
       }
 
-      const playLeadAudio = cfg.audioMode === "lick" || cfg.audioMode === "both";
+      const leadDest = this.transportLeadBus || this.masterGain;
       for (const ev of lick.events) {
-        if (ev.bar === barIdx && ev.beat >= beatIdx - 0.001 && ev.beat < beatIdx + 0.999) {
-          const offsetBeats = Math.max(0, ev.beat - beatIdx);
+        const effBeat =
+          GCT.Licks && GCT.Licks.getEffectiveEventBeat
+            ? GCT.Licks.getEffectiveEventBeat(ev, lick.events, this.feel)
+            : ev.beat;
+        if (ev.bar === barIdx && effBeat >= beatIdx - 0.001 && effBeat < beatIdx + 0.999) {
+          const offsetBeats = Math.max(0, effBeat - beatIdx);
           const evTime = time + offsetBeats * secPerBeat;
           // Fuller singing guitar legato ring duration (prevents staccato clipping)
           const durSec = Math.max(0.24, ev.dur * secPerBeat * 1.12);
@@ -590,6 +769,7 @@
                 legato: nt.legato,
                 vibrato: nt.vibrato,
                 gainScale: perVoiceGain,
+                dest: leadDest,
               });
             }
           }
@@ -649,17 +829,22 @@
       this._playBass(chord.bassRoot, now, 3.4, 0.44);
     }
 
-    // Metronome click for Tab 2 One Note (All 6 Strings) warmup
+    // Metronome click for Tab 2 One Note (All 6 Strings) warmup (immediate or sample-accurate at time)
     playMetronomeClick(accent) {
       this.ensureContext();
-      this._playStickClick(this.ctx.currentTime + 0.008, Boolean(accent));
+      this._playStickClick(this.ctx.currentTime + 0.008, Boolean(accent), this.masterGain);
     }
 
-    // v11: Karplus-Strong physical-modeled clean plucked guitar (Drills, Ear Quiz, Fret clicks, Scale/Arp sweeps)
-    playDrillNote(midi, delaySec, durationSec, gainScale) {
+    playStickClickAt(time, accent) {
+      if (!this.ctx) return;
+      this._playStickClick(time, Boolean(accent), this.transportLeadBus || this.masterGain);
+    }
+
+    // v11/v12: Karplus-Strong physical-modeled clean plucked guitar (sample-accurate start time)
+    playDrillNoteAt(midi, startTime, durationSec, gainScale) {
       this.ensureContext();
       const sr = this.ctx.sampleRate;
-      const t = this.ctx.currentTime + 0.01 + (delaySec || 0);
+      const t = Math.max(this.ctx.currentTime + 0.004, startTime);
       const dur = Math.max(0.24, durationSec || 0.95);
       const scale = gainScale !== undefined ? gainScale : 1.0;
       const fr = GCT.Theory.midiToFreq(midi);
@@ -729,6 +914,51 @@
         const idx = this.activeDrillVoices.indexOf(entry);
         if (idx !== -1) this.activeDrillVoices.splice(idx, 1);
       };
+    }
+
+    playDrillNote(midi, delaySec, durationSec, gainScale) {
+      this.ensureContext();
+      this.playDrillNoteAt(midi, this.ctx.currentTime + 0.01 + (delaySec || 0), durationSec, gainScale);
+    }
+
+    // v12: Chord-Tone Ear Quiz — plays sustained I7/i7 chord + target note cleanly above it
+    _playTrackedQuizChord(chordObj, startTime, durationSec, chordVol, bassVol) {
+      const qBus = this.ctx.createGain();
+      qBus.gain.setValueAtTime(1.0, startTime);
+      qBus.connect(this.dspBus);
+      this.activeQuizChordBuses.push(qBus);
+      this._playEpianoChord(chordObj.voicing, startTime, durationSec, chordVol, qBus, null);
+      this._playBass(chordObj.bassRoot, startTime, Math.max(0.8, durationSec - 0.35), bassVol, qBus);
+      window.setTimeout(() => {
+        const idx = this.activeQuizChordBuses.indexOf(qBus);
+        if (idx !== -1) this.activeQuizChordBuses.splice(idx, 1);
+      }, (durationSec + 0.4) * 1000);
+    }
+
+    playChordToneQuiz(chordObj, targetMidi, chordOnly) {
+      if (!chordObj) return;
+      this.ensureContext();
+      this.stopDrillAudio();
+      const now = this.ctx.currentTime + 0.015;
+      if (chordOnly) {
+        this._playTrackedQuizChord(chordObj, now, 2.3, 0.50, 0.38);
+      } else {
+        this._playTrackedQuizChord(chordObj, now, 2.6, 0.44, 0.34);
+        this.playDrillNoteAt(targetMidi, now + 0.72, 1.45, 1.04);
+      }
+    }
+
+    playChordToneResolution(chordObj, rootMidi, resSteps) {
+      if (!chordObj || !resSteps || !resSteps.length) return;
+      this.ensureContext();
+      this.stopDrillAudio();
+      const now = this.ctx.currentTime + 0.015;
+      const totalDur = Math.max(1.8, 0.3 + resSteps.length * 0.34 + 0.85);
+      this._playTrackedQuizChord(chordObj, now, totalDur, 0.36, 0.28);
+      resSteps.forEach((semi, idx) => {
+        const isLast = idx === resSteps.length - 1;
+        this.playDrillNoteAt(rootMidi + semi, now + 0.16 + idx * 0.33, isLast ? 0.95 : 0.42, 0.94);
+      });
     }
 
     // Interval Ear Quiz playback: cancels any prior ringing/scheduled quiz audio so notes never collide
@@ -905,7 +1135,7 @@
         epLp.connect(envGain);
       }
 
-      envGain.connect(this.masterGain);
+      envGain.connect(o.dest || this.masterGain);
       osc1.start(now);
       osc2.start(now);
       osc1.stop(releaseEnd + 0.03);
@@ -913,7 +1143,9 @@
     }
 
     // v11: Upgraded 2-Op FM Rhodes Electric Piano (bell tine + warm body + gentle tremolo + room)
-    _playEpianoChord(midiNotes, time, duration, volume) {
+    _playEpianoChord(midiNotes, time, duration, volume, dest, roomDest) {
+      const outDest = dest || this.dspBus;
+      const wetDest = roomDest === undefined ? this.roomSend : roomDest;
       const bus = this.ctx.createGain();
       const lp = this.ctx.createBiquadFilter();
       lp.type = "lowpass";
@@ -940,8 +1172,8 @@
 
       lp.connect(trem);
       trem.connect(bus);
-      bus.connect(this.dspBus);
-      if (this.roomSend) bus.connect(this.roomSend);
+      bus.connect(outDest);
+      if (wetDest) bus.connect(wetDest);
 
       midiNotes.forEach((midi, idx) => {
         const nt = time + idx * 0.007; // subtle natural chord roll
@@ -980,7 +1212,8 @@
     }
 
     // v11: Smooth, round vintage blues bass (soft 20ms attack, warm 480Hz->200Hz filter, zero slap punch)
-    _playBass(midi, time, duration, volume) {
+    _playBass(midi, time, duration, volume, dest) {
+      const outDest = dest || this.dspBus;
       const fr = GCT.Theory.midiToFreq(midi);
       const o1 = this.ctx.createOscillator();
       const o2 = this.ctx.createOscillator();
@@ -1009,7 +1242,7 @@
       o2.connect(g2);
       g2.connect(lp);
       lp.connect(gain);
-      gain.connect(this.dspBus);
+      gain.connect(outDest);
 
       o1.start(time);
       o2.start(time);
@@ -1018,7 +1251,8 @@
     }
 
     // v11: Upgraded punchy acoustic-envelope kick with beater click transient
-    _playKick(time, volume) {
+    _playKick(time, volume, dest) {
+      const outDest = dest || this.dspBus;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.type = "sine";
@@ -1030,7 +1264,7 @@
       gain.gain.exponentialRampToValueAtTime(0.001, time + 0.22);
 
       osc.connect(gain);
-      gain.connect(this.dspBus);
+      gain.connect(outDest);
       osc.start(time);
       osc.stop(time + 0.24);
 
@@ -1045,13 +1279,15 @@
       cg.gain.exponentialRampToValueAtTime(0.001, time + 0.015);
       click.connect(cf);
       cf.connect(cg);
-      cg.connect(this.dspBus);
+      cg.connect(outDest);
       click.start(time);
       click.stop(time + 0.022);
     }
 
     // v11: Dual-shell + shaped snare-wire acoustic-style snare with subtle room send
-    _playSnare(time, volume) {
+    _playSnare(time, volume, dest, roomDest) {
+      const outDest = dest || this.dspBus;
+      const wetDest = roomDest === undefined ? this.roomSend : roomDest;
       const sh1 = this.ctx.createOscillator();
       const sh2 = this.ctx.createOscillator();
       const shG = this.ctx.createGain();
@@ -1065,8 +1301,8 @@
       shG.gain.exponentialRampToValueAtTime(0.001, time + 0.11);
       sh1.connect(shG);
       sh2.connect(shG);
-      shG.connect(this.dspBus);
-      if (this.roomSend) shG.connect(this.roomSend);
+      shG.connect(outDest);
+      if (wetDest) shG.connect(wetDest);
       sh1.start(time);
       sh2.start(time);
       sh1.stop(time + 0.12);
@@ -1088,14 +1324,16 @@
       src.connect(hp);
       hp.connect(pk);
       pk.connect(wg);
-      wg.connect(this.dspBus);
-      if (this.roomSend) wg.connect(this.roomSend);
+      wg.connect(outDest);
+      if (wetDest) wg.connect(wetDest);
       src.start(time);
       src.stop(time + 0.18);
     }
 
     // v11: 6-oscillator metallic FM hi-hat (inharmonic bronze partials + subtle room)
-    _playHat(time, volume) {
+    _playHat(time, volume, dest, roomDest) {
+      const outDest = dest || this.dspBus;
+      const wetDest = roomDest === undefined ? this.roomSend : roomDest;
       const partials = [296, 421, 514, 712, 756, 1088];
       const bp = this.ctx.createBiquadFilter();
       bp.type = "bandpass";
@@ -1110,8 +1348,8 @@
       g.gain.exponentialRampToValueAtTime(0.0008, time + 0.068);
       bp.connect(hp);
       hp.connect(g);
-      g.connect(this.dspBus);
-      if (this.roomSend) g.connect(this.roomSend);
+      g.connect(outDest);
+      if (wetDest) g.connect(wetDest);
       for (const f of partials) {
         const osc = this.ctx.createOscillator();
         osc.type = "square";
@@ -1122,7 +1360,8 @@
       }
     }
 
-    _playStickClick(time, isAccent) {
+    _playStickClick(time, isAccent, dest) {
+      const outDest = dest || this.masterGain;
       const osc = this.ctx.createOscillator();
       const filter = this.ctx.createBiquadFilter();
       const gain = this.ctx.createGain();
@@ -1139,12 +1378,13 @@
 
       osc.connect(filter);
       filter.connect(gain);
-      gain.connect(this.masterGain);
+      gain.connect(outDest);
       osc.start(time);
       osc.stop(time + 0.05);
     }
 
-    _playClick(time, isAccent) {
+    _playClick(time, isAccent, dest) {
+      const outDest = dest || this.masterGain;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.type = "sine";
@@ -1152,7 +1392,7 @@
       gain.gain.setValueAtTime(isAccent ? 0.18 : 0.11, time);
       gain.gain.exponentialRampToValueAtTime(0.001, time + 0.035);
       osc.connect(gain);
-      gain.connect(this.masterGain);
+      gain.connect(outDest);
       osc.start(time);
       osc.stop(time + 0.045);
     }

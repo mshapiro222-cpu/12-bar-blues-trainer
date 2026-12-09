@@ -935,7 +935,7 @@
       rel: (kpc) => `Same notes as ${MAJOR_KEY_NAMES[(kpc + 1) % 12]} Major`,
     },
     harmonic_minor: {
-      name: "Harmonic Minor", family: "minor", vampSuffix: "m7", vampQuality: "m7", preferFlats: true,
+      name: "Harmonic Minor", family: "minor", vampSuffix: "m", vampQuality: "min", preferFlats: true,
       intervals: [[0, "R"], [2, "2"], [3, "b3"], [5, "4"], [7, "5"], [8, "b6"], [11, "7"]], added: [2, 8, 11],
       desc: (n) => `Natural Minor with a dramatic raised Major 7th (${n(11)}) creating a strong pull back to the root.`,
       rel: (kpc) => `Natural Minor (${MAJOR_KEY_NAMES[kpc]}m) with raised 7th`,
@@ -1101,22 +1101,22 @@
     let bassWalk = "dom";
     if (quality === "maj7") {
       voicing = [r + 4, r + 7, r + 11, r + 12];
-      bassWalk = "dom";
+      bassWalk = "maj";
     } else if (quality === "maj") {
       voicing = [r, r + 4, r + 7, r + 12];
-      bassWalk = "dom";
+      bassWalk = "maj";
     } else if (quality === "maj9") {
       voicing = [r + 4, r + 7, r + 11, r + 14];
-      bassWalk = "dom";
+      bassWalk = "maj";
     } else if (quality === "sus4") {
       voicing = [r, r + 5, r + 7, r + 12];
-      bassWalk = "dom";
+      bassWalk = "sus4";
     } else if (quality === "aug") {
       voicing = [r, r + 4, r + 8, r + 12];
-      bassWalk = "dom";
+      bassWalk = "aug";
     } else if (quality === "min") {
       voicing = [r, r + 3, r + 7, r + 12];
-      bassWalk = "min";
+      bassWalk = "min_triad";
     } else if (quality === "m7") {
       voicing = [r + 3, r + 7, r + 10, r + 12];
       bassWalk = "min";
@@ -1128,10 +1128,10 @@
       bassWalk = "halfdim";
     } else if (quality === "dim") {
       voicing = [r, r + 3, r + 6, r + 12];
-      bassWalk = "halfdim";
+      bassWalk = "dim";
     } else if (quality === "dim7") {
       voicing = [r + 3, r + 6, r + 9, r + 12];
-      bassWalk = "halfdim";
+      bassWalk = "dim";
     } else if (quality === "9") {
       voicing = [r + 4, r + 7, r + 10, r + 14];
       bassWalk = "dom";
@@ -1210,6 +1210,29 @@
     Eb: { midi: 51, stringIndex: 5, fret: 11, name: "Eb" },
   };
 
+  // Tab 2.5 Chord-Tone Ear Quiz (degree heard over sustained I7 or i7 chord)
+  const CT_DEGREES = {
+    0:  { semi: 0,  sym: "R",   name: "Root",         resDom: [0],         resMin: [0] },
+    2:  { semi: 2,  sym: "9",   name: "9th / 2nd",    resDom: [2, 0],      resMin: [2, 0] },
+    3:  { semi: 3,  sym: "b3",  name: "Minor 3rd",    resDom: [3, 4, 0],   resMin: [3, 0] },
+    4:  { semi: 4,  sym: "3",   name: "Major 3rd",    resDom: [4, 2, 0],   resMin: [4, 3, 0] },
+    5:  { semi: 5,  sym: "4",   name: "Perfect 4th",  resDom: [5, 4, 0],   resMin: [5, 3, 0] },
+    6:  { semi: 6,  sym: "b5",  name: "Blue Note b5", resDom: [6, 7, 0],   resMin: [6, 5, 3, 0] },
+    7:  { semi: 7,  sym: "5",   name: "Perfect 5th",  resDom: [7, 0],      resMin: [7, 0] },
+    9:  { semi: 9,  sym: "6",   name: "6th / 13th",   resDom: [9, 7, 0],   resMin: [9, 7, 0] },
+    10: { semi: 10, sym: "b7",  name: "Minor 7th",    resDom: [10, 0],     resMin: [10, 0] },
+  };
+  const CT_POOLS = {
+    dom7: {
+      core:  [0, 4, 7, 10],
+      blues: [0, 2, 3, 4, 5, 7, 9, 10],
+    },
+    min7: {
+      core:  [0, 3, 7, 10],
+      blues: [0, 2, 3, 5, 6, 7, 9, 10],
+    },
+  };
+
   GCT.Theory = {
     STRINGS,
     BASS_STRINGS,
@@ -1233,6 +1256,8 @@
     EQ_LEVELS,
     QUIZ_ROOTS,
     QUIZ_ROOTS_LOW,
+    CT_DEGREES,
+    CT_POOLS,
     getProgression,
     getMinorPentatonicSet,
     pcToName,

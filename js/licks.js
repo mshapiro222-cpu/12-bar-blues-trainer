@@ -40,7 +40,7 @@
     };
   }
 
-  // 23 curated blues phrasing cells, Bar 11–12 turnarounds, and Hendrix/SRV/Page clichés
+  // 33 curated blues phrasing cells, Bar 11–12 turnarounds, and Hendrix/SRV/Page clichés
   const RAW_LICKS = [
     // ===== 1. I7 OPENINGS & b3 CURLS =====
     {
@@ -948,6 +948,27 @@
     };
   }
 
+  // Maps swung offbeats (.67) <-> straight offbeats (.5) when user toggles feel,
+  // while preserving true triplets (.33 + .67) and 16th-note subdivisions (.25).
+  function getEffectiveEventBeat(evObj, allEvents, feel) {
+    const base = Math.floor(evObj.beat + 0.0001);
+    const frac = evObj.beat - base;
+    const hasInnerSubdiv = allEvents.some(
+      (other) =>
+        other.bar === evObj.bar &&
+        other.beat > base + 0.18 &&
+        other.beat < base + 0.44
+    );
+    if (hasInnerSubdiv) return evObj.beat;
+    if (feel === "straight" && Math.abs(frac - 0.67) < 0.04) {
+      return base + 0.5;
+    }
+    if (feel === "shuffle" && Math.abs(frac - 0.5) < 0.03) {
+      return base + 2 / 3;
+    }
+    return evObj.beat;
+  }
+
   function getLicksByCategory(categoryId) {
     return RAW_LICKS.filter((l) => l.category === categoryId);
   }
@@ -958,5 +979,6 @@
     RAW_LICKS,
     getLicksByCategory,
     buildLickForKey,
+    getEffectiveEventBeat,
   };
 })();

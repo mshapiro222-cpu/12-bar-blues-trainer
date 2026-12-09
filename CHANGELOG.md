@@ -1,7 +1,7 @@
 # 12-Bar Blues Chord-Tone Trainer — Master Version Log
 
 **Workspace:** `c:\Users\Michael\OneDrive\Documents\Gemini Antigravity\Qwen4-35B-A3B Config\GuitarChordTrainer`  
-**Current Live Version:** **v11** (universal single self-contained `12BarBluesTrainer.html` at workspace root)  
+**Current Live Version:** **v12** (universal single self-contained `12BarBluesTrainer.html` at workspace root)  
 **Architecture Standard:** 100% offline universal single-file HTML (`12BarBluesTrainer.html`, built from modular source files via `build.ps1` with zero server and zero external CDN dependencies; works natively on Windows PC, Android Chrome/Samsung Internet, and macOS Safari), right-handed TAB fretboard orientation (`e → B → G → D → A → E`, nut on left `0 → 17`), sample-accurate Web Audio lookahead scheduler (`25ms` tick, `140ms` lookahead).
 
 ---
@@ -22,11 +22,40 @@ Every release is snapshotted into its own standalone folder before the next vers
 | **v8** | Dec 8, 2026 | `v8-backup/12BarBluesTrainer.html` | **Universal single self-contained offline HTML** (`build.ps1` + `src/template.html`) for Windows PC, Android (Galaxy Tablet / S25 Ultra), and macOS Safari with zero desktop regression: **Screen Wake Lock** while playing/drilling, touch-friendly 2-tap **`Loop Range`** bar picker, **`touch-action: manipulation`** + **`@media (pointer: coarse)`** thumb targets, landscape full-neck mobile framing (`min-width: 760px`), **auto-centered fret-zone scroll** on narrow screens, and a portrait-only collapsible **`Controls ▴`** bar. |
 | **v9** | Dec 8, 2026 | `v9-backup/12BarBluesTrainer.html` | Personalized title (**`Mike's 12-Bar Blues Chord-Tone Trainer`**), Tab 2 renamed to **`Interval & Note Drill`** with a natural full-width **`0–12` fret** neck (Tabs 1 & 3 stay `0–17`), and an **automatic phone-landscape playing layout** (`@media (max-height: 540px) and (pointer: coarse)`) that auto-collapses controls and fits **all 12 chords (2×6 grid) + the full `0–17` fretboard simultaneously** on Android/iPhone sideways screens with zero effect on Windows PC or Galaxy Tablet. |
 | **v10** | Dec 8, 2026 | `v10-backup/12BarBluesTrainer.html` | **Major feature release:** Touch-to-play disabled on Guitar & Bass fretboards, `♪ Hear Chord` +20% volume, global `⌨ Shortcuts` popover, overhauled **Tab 2 (`Drills`)** with 4 focused drills (`One Note (All 6)`, `Interval Shapes`, `Find by Ear`, mobile-portrait `Interval Ear Quiz`), and **Tab 4 (`Scales & Arpeggios`)** with 12 keys, 12 scales/modes, 14 arpeggios (incl. Minor-Pentatonic-anchored `Dom 7 Blues`), Box 1–5 with adjacent `+ Prev`/`+ Next`, 3-string sets, and `Ghost Scale`. |
-| **v11** *(current)* | Dec 8, 2026 | `12BarBluesTrainer.html` | **Pure-Code Studio DSP Audio Upgrade:** Upgraded Web Audio backing band & guitar tone with zero external sample bloat (~+4 KB): **2-Op FM Rhodes** (bell tine + warm body + gentle tremolo + subtle chord roll), **Smooth Vintage Bass** (soft `20ms` attack, warm `480 Hz → 200 Hz` lowpass), **Upgraded DSP Drums** (6-oscillator metallic bronze hi-hat, dual-shell + shaped wire snare, beater-click kick), **Subtle Wood-Room Reverb** (`0.38s` procedural ConvolverNode) routed through a loudness-matched `0.75×` groove bus, and **Karplus-Strong Physical-Modeled Clean Guitar** for fretboard clicks, Drills, `Interval Ear Quiz`, `Find by Ear`, and `♪ Play Scale / ♪ Play Arp` (Tab 3 singing bend/vibrato lead voices preserved). |
+| **v11** | Dec 8, 2026 | `v11-backup/12BarBluesTrainer.html` | **Pure-Code Studio DSP Audio Upgrade:** Upgraded Web Audio backing band & guitar tone with zero external sample bloat (~+4 KB): **2-Op FM Rhodes** (bell tine + warm body + gentle tremolo + subtle chord roll), **Smooth Vintage Bass** (soft `20ms` attack, warm `480 Hz → 200 Hz` lowpass), **Upgraded DSP Drums** (6-oscillator metallic bronze hi-hat, dual-shell + shaped wire snare, beater-click kick), **Subtle Wood-Room Reverb** (`0.38s` procedural ConvolverNode) routed through a loudness-matched `0.75×` groove bus, and **Karplus-Strong Physical-Modeled Clean Guitar** for fretboard clicks, Drills, `Interval Ear Quiz`, `Find by Ear`, and `♪ Play Scale / ♪ Play Arp` (Tab 3 singing bend/vibrato lead voices preserved). |
+| **v12** *(current)* | Dec 9, 2026 | `12BarBluesTrainer.html` | **Audio Hardening, Desktop/Mobile Fixes, Tab 3 `Echo` Mode & `Chord-Tone Ear Quiz`:** Added Web Audio scheduler stall/resync guard + `visibilitychange` AudioContext resume, replaceable transport buses for instant clean `Stop`, transparent master safety limiter (`DynamicsCompressorNode`), output-latency visual compensation, sample-accurate Web Audio clock for `One Note` metronome & `Play Scale / Play Arp` sweeps, `Straight ↔ Shuffle` offbeat remapping in Tab 3, smooth `updateDroneRoot` glide, Tab 3/4 backing independence from Tab 1 mix mutes, clash-free Vamp bass/chord intervals (`Sus4`, `Aug`, `Dim/Dim7`, `Maj/Maj7/Maj9`, `Harmonic Minor`), desktop hotkey focus fix (Space/hotkeys work after sliders/checkboxes/selects), phone-landscape Bass Fretboard CSS fix, **Tab 3 `Echo` (Call & Response) audio mode**, and **Tab 2 `Chord-Tone Ear Quiz`** (degree identification over sustained `I7` / `i7` harmony). |
 
 ---
 
-## v11 — December 8, 2026 *(Current)*
+## v12 — December 9, 2026 *(Current)*
+
+### Added
+- **Tab 3 `Echo` (Call & Response) Audio Mode (`src/template.html`, `styles.css`, `js/audio.js`, `js/app.js`):**
+  - Added `Echo` between `Lick + Band` and `Band Only` (also included in the `M` hotkey cycle).
+  - Alternates `LISTEN (CALL)` (Lick + Band) → `YOUR TURN (ECHO)` (Band Only with emerald status pill & TAB border highlight); runs 1 Call + 1 Response when Loop is off, or alternates continuously when Loop is on.
+- **Tab 2 `Chord-Tone Ear Quiz` (`src/template.html`, `styles.css`, `js/theory.js`, `js/audio.js`, `js/app.js`):**
+  - New 5th drill pill (`Chord-Tone Quiz`) that plays a sustained **FM Rhodes + Bass `I7` or `i7` chord** followed by a single clean guitar tone above it and asks you to identify its harmonic degree (`Core 4` chord tones or `Blues Palette (8)`).
+  - Includes all 12 fixed keys + `Random Key`, `♪ Hear Chord`, automatic over-the-chord melodic **Resolution**, post-answer **A/B Compare**, live `0–12` fretboard shape reveal, and session score.
+
+### Fixed & Hardened
+- **Web Audio Engine Hardening (`js/audio.js`, `js/app.js`):**
+  - Added a scheduler stall/resync guard in `_scheduler()` plus `AudioContext.resume()` on `visibilitychange` so Android timer throttling or background tabs never trigger a burst of past-timestamped beats or silent playback.
+  - Added replaceable transport buses with an `18ms` fade-out on `Stop` so already-scheduled groove or lick notes stop cleanly without cutting off standalone audition notes.
+  - Added a transparent master `DynamicsCompressorNode` safety limiter before `ctx.destination` to prevent digital clipping on hot lick double-stops or overlapping chords.
+  - Added `outputLatency`/`baseLatency` visual timing offset to `_scheduleUiTimeout()` so beat dots, chord switches, and TAB playheads stay synced with heard audio.
+  - Moved Tab 2 `One Note (All 6)` metronome and Tab 4 `♪ Play Scale / ♪ Play Arp` sweeps onto the sample-accurate Web Audio clock (eliminating `setInterval`/`setTimeout` audio jitter).
+  - Fixed `updateDroneRoot()` frequency glide by anchoring with `cancelScheduledValues` + `setValueAtTime` before `exponentialRampToValueAtTime`.
+  - Remapped swung `.67` lick offbeats ↔ straight `.5` offbeats in both audio (`js/audio.js`) and SVG TAB (`js/app.js`) when toggling `Shuffle | Straight` in Tab 3 (while preserving true triplets and 16ths).
+  - Decoupled Tab 3 Lick Band and Tab 4 Vamp from Tab 1's backing mix mute checkboxes so muting Keys/Bass/Drums in Tab 1 never silently mutes other tabs.
+- **Theory, Desktop & Mobile Polish (`js/theory.js`, `js/licks.js`, `js/app.js`, `styles.css`):**
+  - Fixed desktop hotkey focus bug so `Space` and single-key shortcuts continue working right after adjusting range sliders, clicking checkboxes, or choosing from `<select>` dropdowns.
+  - Fixed phone-landscape horizontal overflow when the Bass Fretboard is enabled (`#bassFretboardHost svg { min-width: 0 }`).
+  - Fixed Vamp bass/chord interval clashes for `Sus4`, `Aug`, `Dim`/`Dim7`, `Maj`/`Maj7`/`Maj9`, and `Harmonic Minor` (now vamps a pure minor triad with clash-free bass walk).
+  - Updated stale `"23 curated"` comment in `js/licks.js` to `33`.
+
+---
+
+## v11 — December 8, 2026 *(Archived in `v11-backup/`)*
 
 ### Changed & Upgraded
 - **2-Op FM Rhodes Backing Keys (`js/audio.js`):** Replaced basic triangle e-piano with a warm 2-operator FM Rhodes featuring bell-tine transient (`7×`), subtle 7ms chord roll, gentle `4.5 Hz` tremolo, and subtle room reverb send.

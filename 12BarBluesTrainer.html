@@ -1315,7 +1315,8 @@ input[type="range"] {
     padding: 2px 4px;
     border-radius: 7px;
   }
-  #fretboardHost svg {
+  #fretboardHost svg,
+  #bassFretboardHost svg {
     min-width: 0;
     width: 100%;
     max-height: 184px;
@@ -1899,6 +1900,9 @@ input[type="range"] {
     font-size: 0.78rem;
     text-align: center;
   }
+  .drill-pill:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
   .pill-tag {
     display: none;
   }
@@ -1970,6 +1974,29 @@ input[type="range"] {
   }
 }
 
+/* v12: Tab 3 Echo Call & Response status badge + subtle response highlight */
+.echo-tag {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  white-space: nowrap;
+}
+.echo-tag.is-response {
+  border-color: rgba(16, 185, 129, 0.7);
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+}
+.tab-wrap.echo-response-active {
+  border-color: rgba(16, 185, 129, 0.65);
+  box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.25);
+}
+
   </style>
 </head>
 <body>
@@ -1977,7 +2004,7 @@ input[type="range"] {
     <header class="topbar">
       <div class="brand">
         <div class="brand-title">Mike's 12-Bar Blues Chord-Tone Trainer</div>
-        <div class="brand-sub">v11 · 0–17 Frets · Universal Offline Single-File · TAB Layout (e → E)</div>
+        <div class="brand-sub">v12 · 0–17 Frets · Universal Offline Single-File · TAB Layout (e → E)</div>
       </div>
 
       <!-- TOUCH DEVICES ONLY: Collapse/expand controls + quick Play/Stop (hidden on mouse desktop) -->
@@ -2155,7 +2182,7 @@ input[type="range"] {
       </div>
     </section>
 
-    <!-- TAB 2: DRILLS — ALWAYS-VISIBLE 4-WAY MODE SWITCHER (Outside Collapsible Settings) -->
+    <!-- TAB 2: DRILLS — ALWAYS-VISIBLE 5-WAY MODE SWITCHER (Outside Collapsible Settings) -->
     <section id="drillNavSection" class="panel drill-nav-panel hidden">
       <div id="drillSwitcher" class="drill-switcher" role="tablist" aria-label="Drill types">
         <button type="button" class="drill-pill" data-drill="onenote">
@@ -2169,6 +2196,9 @@ input[type="range"] {
         </button>
         <button type="button" class="drill-pill active" data-drill="earquiz">
           Interval Ear Quiz <span class="pill-tag">Quiz</span>
+        </button>
+        <button type="button" class="drill-pill" data-drill="chordtone">
+          Chord-Tone Quiz <span class="pill-tag">Harmony</span>
         </button>
       </div>
     </section>
@@ -2320,6 +2350,46 @@ input[type="range"] {
           <label class="toggle-chip" title="Play melodic resolution back to the root after answering"><input id="eqResolve" type="checkbox" checked /><span>Resolve</span></label>
         </div>
       </div>
+
+      <!-- 5. Chord-Tone Ear Quiz Settings (Degree heard over sustained I7 / i7 chord) -->
+      <div id="cfg-chordtone" class="control-row eq-settings-row hidden">
+        <div class="control-group">
+          <span class="label">Chord</span>
+          <div id="ctChordSeg" class="segmented">
+            <button type="button" class="seg-btn active" data-val="dom7">Dom 7 (I7)</button>
+            <button type="button" class="seg-btn" data-val="min7">Min 7 (i7)</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <span class="label">Degree Pool</span>
+          <div id="ctPoolSeg" class="segmented">
+            <button type="button" class="seg-btn" data-val="core">Core 4 (Chord Tones)</button>
+            <button type="button" class="seg-btn active" data-val="blues">Blues Palette (8)</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label class="label" for="ctKeySelect">Key Context</label>
+          <select id="ctKeySelect" class="root-select" aria-label="Chord-tone quiz key">
+            <option value="A" selected>Fixed Key: A</option>
+            <option value="Bb">Fixed Key: Bb</option>
+            <option value="B">Fixed Key: B</option>
+            <option value="C">Fixed Key: C</option>
+            <option value="Db">Fixed Key: Db</option>
+            <option value="D">Fixed Key: D</option>
+            <option value="Eb">Fixed Key: Eb</option>
+            <option value="E">Fixed Key: E</option>
+            <option value="F">Fixed Key: F</option>
+            <option value="Gb">Fixed Key: Gb</option>
+            <option value="G">Fixed Key: G</option>
+            <option value="Ab">Fixed Key: Ab</option>
+            <option value="random">Random Key</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <span class="label">Aid</span>
+          <label class="toggle-chip" title="Play melodic resolution back to the Root over the chord after answering"><input id="ctResolve" type="checkbox" checked /><span>Resolve</span></label>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 2: ALWAYS-VISIBLE ACTIVE DRILL / QUIZ STAGE (Outside Collapsible Settings) -->
@@ -2403,6 +2473,29 @@ input[type="range"] {
         </div>
 
         <div id="eqButtonsGrid" class="quiz-grid"></div>
+      </div>
+
+      <!-- STAGE 5: Chord-Tone Ear Quiz (Hear a degree over I7 / i7 harmony) -->
+      <div id="stage-chordtone" class="drill-stage-inner hidden">
+        <div class="quiz-header-row">
+          <div class="score-box">
+            <span>Score:</span>
+            <span id="ctScore" class="score-val">0 / 0</span>
+            <button id="ctResetScore" type="button" class="btn-link">Reset</button>
+          </div>
+          <div class="stage-actions">
+            <button id="ctPlayBtn" type="button" class="btn btn-accent">♪ Play Chord + Note</button>
+            <button id="ctChordBtn" type="button" class="btn btn-ghost">♪ Hear A7</button>
+            <button id="ctNextBtn" type="button" class="btn btn-primary">Next →</button>
+          </div>
+        </div>
+
+        <div id="ctFeedback" class="quiz-feedback">
+          <span>Tap <strong>♪ Play Chord + Note</strong> (or <strong>Next →</strong>) to hear a degree over the chord</span>
+          <span class="quiz-subhint">A7 · Blues Palette (8)</span>
+        </div>
+
+        <div id="ctButtonsGrid" class="quiz-grid"></div>
       </div>
     </section>
 
@@ -2640,6 +2733,7 @@ input[type="range"] {
           <div id="lickAudioGroup" class="segmented">
             <button type="button" class="seg-btn" data-laudio="lick">Lick Only</button>
             <button type="button" class="seg-btn active" data-laudio="both">Lick + Band</button>
+            <button type="button" class="seg-btn" data-laudio="echo" title="Call &amp; Response: 1 pass Lick + Band (listen), then 1 pass Band Only (your turn)">Echo</button>
             <button type="button" class="seg-btn" data-laudio="band">Band Only</button>
           </div>
         </div>
@@ -2694,6 +2788,7 @@ input[type="range"] {
           <span id="lickWhy" class="lick-why"></span>
         </div>
         <div class="beat-wrap">
+          <span id="lickEchoTag" class="echo-tag hidden">LISTEN</span>
           <span id="lickCountInTag" class="countin-tag hidden">COUNT-IN</span>
           <div class="beat-dots" id="lickBeatDots" aria-label="Lick beat indicator">
             <span class="beat-dot" data-beat="0">1</span>
@@ -3778,7 +3873,7 @@ input[type="range"] {
       rel: (kpc) => `Same notes as ${MAJOR_KEY_NAMES[(kpc + 1) % 12]} Major`,
     },
     harmonic_minor: {
-      name: "Harmonic Minor", family: "minor", vampSuffix: "m7", vampQuality: "m7", preferFlats: true,
+      name: "Harmonic Minor", family: "minor", vampSuffix: "m", vampQuality: "min", preferFlats: true,
       intervals: [[0, "R"], [2, "2"], [3, "b3"], [5, "4"], [7, "5"], [8, "b6"], [11, "7"]], added: [2, 8, 11],
       desc: (n) => `Natural Minor with a dramatic raised Major 7th (${n(11)}) creating a strong pull back to the root.`,
       rel: (kpc) => `Natural Minor (${MAJOR_KEY_NAMES[kpc]}m) with raised 7th`,
@@ -3944,22 +4039,22 @@ input[type="range"] {
     let bassWalk = "dom";
     if (quality === "maj7") {
       voicing = [r + 4, r + 7, r + 11, r + 12];
-      bassWalk = "dom";
+      bassWalk = "maj";
     } else if (quality === "maj") {
       voicing = [r, r + 4, r + 7, r + 12];
-      bassWalk = "dom";
+      bassWalk = "maj";
     } else if (quality === "maj9") {
       voicing = [r + 4, r + 7, r + 11, r + 14];
-      bassWalk = "dom";
+      bassWalk = "maj";
     } else if (quality === "sus4") {
       voicing = [r, r + 5, r + 7, r + 12];
-      bassWalk = "dom";
+      bassWalk = "sus4";
     } else if (quality === "aug") {
       voicing = [r, r + 4, r + 8, r + 12];
-      bassWalk = "dom";
+      bassWalk = "aug";
     } else if (quality === "min") {
       voicing = [r, r + 3, r + 7, r + 12];
-      bassWalk = "min";
+      bassWalk = "min_triad";
     } else if (quality === "m7") {
       voicing = [r + 3, r + 7, r + 10, r + 12];
       bassWalk = "min";
@@ -3971,10 +4066,10 @@ input[type="range"] {
       bassWalk = "halfdim";
     } else if (quality === "dim") {
       voicing = [r, r + 3, r + 6, r + 12];
-      bassWalk = "halfdim";
+      bassWalk = "dim";
     } else if (quality === "dim7") {
       voicing = [r + 3, r + 6, r + 9, r + 12];
-      bassWalk = "halfdim";
+      bassWalk = "dim";
     } else if (quality === "9") {
       voicing = [r + 4, r + 7, r + 10, r + 14];
       bassWalk = "dom";
@@ -4053,6 +4148,29 @@ input[type="range"] {
     Eb: { midi: 51, stringIndex: 5, fret: 11, name: "Eb" },
   };
 
+  // Tab 2.5 Chord-Tone Ear Quiz (degree heard over sustained I7 or i7 chord)
+  const CT_DEGREES = {
+    0:  { semi: 0,  sym: "R",   name: "Root",         resDom: [0],         resMin: [0] },
+    2:  { semi: 2,  sym: "9",   name: "9th / 2nd",    resDom: [2, 0],      resMin: [2, 0] },
+    3:  { semi: 3,  sym: "b3",  name: "Minor 3rd",    resDom: [3, 4, 0],   resMin: [3, 0] },
+    4:  { semi: 4,  sym: "3",   name: "Major 3rd",    resDom: [4, 2, 0],   resMin: [4, 3, 0] },
+    5:  { semi: 5,  sym: "4",   name: "Perfect 4th",  resDom: [5, 4, 0],   resMin: [5, 3, 0] },
+    6:  { semi: 6,  sym: "b5",  name: "Blue Note b5", resDom: [6, 7, 0],   resMin: [6, 5, 3, 0] },
+    7:  { semi: 7,  sym: "5",   name: "Perfect 5th",  resDom: [7, 0],      resMin: [7, 0] },
+    9:  { semi: 9,  sym: "6",   name: "6th / 13th",   resDom: [9, 7, 0],   resMin: [9, 7, 0] },
+    10: { semi: 10, sym: "b7",  name: "Minor 7th",    resDom: [10, 0],     resMin: [10, 0] },
+  };
+  const CT_POOLS = {
+    dom7: {
+      core:  [0, 4, 7, 10],
+      blues: [0, 2, 3, 4, 5, 7, 9, 10],
+    },
+    min7: {
+      core:  [0, 3, 7, 10],
+      blues: [0, 2, 3, 5, 6, 7, 9, 10],
+    },
+  };
+
   GCT.Theory = {
     STRINGS,
     BASS_STRINGS,
@@ -4076,6 +4194,8 @@ input[type="range"] {
     EQ_LEVELS,
     QUIZ_ROOTS,
     QUIZ_ROOTS_LOW,
+    CT_DEGREES,
+    CT_POOLS,
     getProgression,
     getMinorPentatonicSet,
     pcToName,
@@ -4135,7 +4255,7 @@ input[type="range"] {
     };
   }
 
-  // 23 curated blues phrasing cells, Bar 11–12 turnarounds, and Hendrix/SRV/Page clichés
+  // 33 curated blues phrasing cells, Bar 11–12 turnarounds, and Hendrix/SRV/Page clichés
   const RAW_LICKS = [
     // ===== 1. I7 OPENINGS & b3 CURLS =====
     {
@@ -5043,6 +5163,27 @@ input[type="range"] {
     };
   }
 
+  // Maps swung offbeats (.67) <-> straight offbeats (.5) when user toggles feel,
+  // while preserving true triplets (.33 + .67) and 16th-note subdivisions (.25).
+  function getEffectiveEventBeat(evObj, allEvents, feel) {
+    const base = Math.floor(evObj.beat + 0.0001);
+    const frac = evObj.beat - base;
+    const hasInnerSubdiv = allEvents.some(
+      (other) =>
+        other.bar === evObj.bar &&
+        other.beat > base + 0.18 &&
+        other.beat < base + 0.44
+    );
+    if (hasInnerSubdiv) return evObj.beat;
+    if (feel === "straight" && Math.abs(frac - 0.67) < 0.04) {
+      return base + 0.5;
+    }
+    if (feel === "shuffle" && Math.abs(frac - 0.5) < 0.03) {
+      return base + 2 / 3;
+    }
+    return evObj.beat;
+  }
+
   function getLicksByCategory(categoryId) {
     return RAW_LICKS.filter((l) => l.category === categoryId);
   }
@@ -5053,6 +5194,7 @@ input[type="range"] {
     RAW_LICKS,
     getLicksByCategory,
     buildLickForKey,
+    getEffectiveEventBeat,
   };
 })();
 
@@ -5066,14 +5208,18 @@ input[type="range"] {
     constructor() {
       this.ctx = null;
       this.masterGain = null;
+      this.limiter = null;
       this.dspBus = null;
       this.roomSend = null;
       this.roomWet = null;
+      this.transportBus = null;
+      this.transportRoomSend = null;
+      this.transportLeadBus = null;
       this.noiseBuffer = null;
       this.tubeCurve = null;
 
       this.isPlaying = false;
-      this.playbackKind = "jam"; // "jam" | "lick"
+      this.playbackKind = "jam"; // "jam" | "lick" | "vamp" | "drone" | "metronome"
       this.timerId = null;
       this.pendingTimers = [];
 
@@ -5103,8 +5249,10 @@ input[type="range"] {
 
       this.lickConfig = null;
       this.vampBarObj = null;
+      this.metronomeConfig = null;
       this.droneNodes = null;
       this.activeDrillVoices = [];
+      this.activeQuizChordBuses = [];
       this.onBeatVisual = null;
       this.onBassNoteVisual = null; // callback({ barObj, nextBarObj, feel, stepIndex })
     }
@@ -5115,7 +5263,16 @@ input[type="range"] {
         this.ctx = new AudioCtx();
         this.masterGain = this.ctx.createGain();
         this.masterGain.gain.value = 0.78;
-        this.masterGain.connect(this.ctx.destination);
+
+        // v12: Transparent safety limiter preventing digital clipping on hot lick/chord peaks
+        this.limiter = this.ctx.createDynamicsCompressor();
+        this.limiter.threshold.value = -2.5;
+        this.limiter.knee.value = 6;
+        this.limiter.ratio.value = 12;
+        this.limiter.attack.value = 0.003;
+        this.limiter.release.value = 0.08;
+        this.masterGain.connect(this.limiter);
+        this.limiter.connect(this.ctx.destination);
 
         // v11: Calibrated groove bus (-2.5 dB trim) matching v10 perceived baseline loudness
         this.dspBus = this.ctx.createGain();
@@ -5148,8 +5305,57 @@ input[type="range"] {
         this.roomWet.connect(this.dspBus);
       }
       if (this.ctx.state === "suspended") {
-        this.ctx.resume();
+        this.ctx.resume().catch(() => {});
       }
+    }
+
+    _initTransportBuses() {
+      this._fadeOutTransportBuses();
+      if (!this.ctx) return;
+      this.transportBus = this.ctx.createGain();
+      this.transportBus.gain.value = 1.0;
+      this.transportBus.connect(this.dspBus);
+
+      this.transportRoomSend = this.ctx.createGain();
+      this.transportRoomSend.gain.value = 1.0;
+      this.transportRoomSend.connect(this.roomSend);
+
+      this.transportLeadBus = this.ctx.createGain();
+      this.transportLeadBus.gain.value = 1.0;
+      this.transportLeadBus.connect(this.masterGain);
+    }
+
+    _fadeOutTransportBuses() {
+      if (!this.ctx) return;
+      const oldBuses = [this.transportBus, this.transportRoomSend, this.transportLeadBus].filter(Boolean);
+      this.transportBus = null;
+      this.transportRoomSend = null;
+      this.transportLeadBus = null;
+      if (!oldBuses.length) return;
+      const now = this.ctx.currentTime;
+      for (const bus of oldBuses) {
+        try {
+          bus.gain.cancelScheduledValues(now);
+          bus.gain.setValueAtTime(Math.max(0.0001, bus.gain.value), now);
+          bus.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+        } catch (_) {}
+      }
+      window.setTimeout(() => {
+        for (const bus of oldBuses) {
+          try { bus.disconnect(); } catch (_) {}
+        }
+      }, 45);
+    }
+
+    _outputLatencyMs() {
+      if (!this.ctx) return 0;
+      const lat =
+        typeof this.ctx.outputLatency === "number" && this.ctx.outputLatency > 0
+          ? this.ctx.outputLatency
+          : typeof this.ctx.baseLatency === "number" && this.ctx.baseLatency > 0
+            ? this.ctx.baseLatency
+            : 0;
+      return Math.min(350, lat * 1000);
     }
 
     _createNoiseBuffer(durationSec) {
@@ -5174,11 +5380,18 @@ input[type="range"] {
     }
 
     _scheduleUiTimeout(fn, delayMs) {
+      const totalMs = Math.max(0, delayMs + this._outputLatencyMs());
       const id = window.setTimeout(() => {
         this.pendingTimers = this.pendingTimers.filter((t) => t !== id);
         if (this.isPlaying) fn();
-      }, Math.max(0, delayMs));
+      }, totalMs);
       this.pendingTimers.push(id);
+    }
+
+    scheduleUiAt(audioTime, fn) {
+      if (!this.ctx) return;
+      const delayMs = (audioTime - this.ctx.currentTime) * 1000;
+      this._scheduleUiTimeout(fn, delayMs);
     }
 
     _clearPendingTimers() {
@@ -5209,8 +5422,10 @@ input[type="range"] {
     start() {
       this.ensureContext();
       if (this.isPlaying) this.stop();
+      this._initTransportBuses();
       this.playbackKind = "jam";
       this.lickConfig = null;
+      this.metronomeConfig = null;
       this.isPlaying = true;
       if (this.currentBar < this.loopStartBar || this.currentBar > this.loopEndBar) {
         this.currentBar = this.loopStartBar;
@@ -5224,14 +5439,17 @@ input[type="range"] {
     startLick({ lick, audioMode, loop, feel, bpm, countIn, onBeatVisual, onEventVisual, onStop }) {
       this.ensureContext();
       if (this.isPlaying) this.stop();
+      this._initTransportBuses();
 
       this.playbackKind = "lick";
       this.bpm = bpm || lick.defaultBpm || 90;
       this.feel = feel || lick.feel || "shuffle";
       this.countInEnabled = Boolean(countIn);
+      this.metronomeConfig = null;
       this.lickConfig = {
         lick,
         audioMode: audioMode || "both",
+        echoPhase: "call", // "call" | "response" (used when audioMode === "echo")
         loop: Boolean(loop),
         onBeatVisual: onBeatVisual || null,
         onEventVisual: onEventVisual || null,
@@ -5250,8 +5468,10 @@ input[type="range"] {
     startVamp({ barObj, feel, bpm }) {
       this.ensureContext();
       if (this.isPlaying) this.stop();
+      this._initTransportBuses();
       this.playbackKind = "vamp";
       this.vampBarObj = barObj;
+      this.metronomeConfig = null;
       this.bpm = bpm || 92;
       this.feel = feel || "shuffle";
       this.countInRemaining = 0;
@@ -5259,6 +5479,21 @@ input[type="range"] {
       this.currentBar = 0;
       this.currentBeat = 0;
       this.nextBeatTime = this.ctx.currentTime + 0.05;
+      this.timerId = window.setInterval(() => this._scheduler(), 25);
+    }
+
+    // v12: Sample-accurate Web Audio lookahead metronome for Tab 2 One Note drill
+    startMetronome({ bpm, onScheduleBeat }) {
+      this.ensureContext();
+      if (this.isPlaying) this.stop();
+      this._initTransportBuses();
+      this.playbackKind = "metronome";
+      this.bpm = bpm || 50;
+      this.countInRemaining = 0;
+      this.metronomeConfig = { onScheduleBeat };
+      this.isPlaying = true;
+      this.nextBeatTime = this.ctx.currentTime + 0.04;
+      this._scheduler();
       this.timerId = window.setInterval(() => this._scheduler(), 25);
     }
 
@@ -5311,6 +5546,8 @@ input[type="range"] {
         GCT.Theory.midiToFreq(rootMidi + 12),
       ];
       this.droneNodes.oscs.forEach((osc, i) => {
+        osc.frequency.cancelScheduledValues(now);
+        osc.frequency.setValueAtTime(osc.frequency.value, now);
         osc.frequency.exponentialRampToValueAtTime(freqs[i], now + 0.08);
       });
     }
@@ -5331,8 +5568,9 @@ input[type="range"] {
     }
 
     stopDrillAudio() {
-      if (!this.ctx || !this.activeDrillVoices.length) {
+      if (!this.ctx) {
         this.activeDrillVoices = [];
+        this.activeQuizChordBuses = [];
         return;
       }
       const now = this.ctx.currentTime;
@@ -5351,12 +5589,30 @@ input[type="range"] {
           }
         } catch (_) {}
       }
+      const chordBuses = this.activeQuizChordBuses;
+      this.activeQuizChordBuses = [];
+      for (const b of chordBuses) {
+        try {
+          b.gain.cancelScheduledValues(now);
+          b.gain.setValueAtTime(Math.max(0.0001, b.gain.value), now);
+          b.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+        } catch (_) {}
+      }
+      if (chordBuses.length) {
+        window.setTimeout(() => {
+          for (const b of chordBuses) {
+            try { b.disconnect(); } catch (_) {}
+          }
+        }, 45);
+      }
     }
 
     stop() {
       this.isPlaying = false;
       this.countInRemaining = 0;
       this.lickConfig = null;
+      this.metronomeConfig = null;
+      this._fadeOutTransportBuses();
       this._stopDroneNodes();
       this.stopDrillAudio();
       this._clearPendingTimers();
@@ -5376,6 +5632,14 @@ input[type="range"] {
 
     _scheduler() {
       if (!this.isPlaying || !this.ctx) return;
+      if (this.ctx.state === "suspended") {
+        this.ctx.resume().catch(() => {});
+        return;
+      }
+      // v12: Stall/throttle resync guard (prevents past-beat catch-up bursts on Android/background tabs)
+      if (this.nextBeatTime < this.ctx.currentTime - 0.15) {
+        this.nextBeatTime = this.ctx.currentTime + 0.05;
+      }
       const scheduleAhead = 0.14;
       while (this.nextBeatTime < this.ctx.currentTime + scheduleAhead) {
         if (this.countInRemaining > 0) {
@@ -5383,12 +5647,18 @@ input[type="range"] {
           this._scheduleCountInBeat(countBeatIdx, this.nextBeatTime);
           this.countInRemaining--;
           this.nextBeatTime += 60.0 / this.bpm;
+        } else if (this.playbackKind === "metronome" && this.metronomeConfig) {
+          const beatTime = this.nextBeatTime;
+          this.nextBeatTime += 60.0 / this.bpm;
+          if (this.metronomeConfig.onScheduleBeat) {
+            this.metronomeConfig.onScheduleBeat(beatTime);
+          }
         } else if (this.playbackKind === "lick" && this.lickConfig) {
           if (this.lickConfig.finishedScheduling) break;
           this._scheduleLickBeat(this.currentBar, this.currentBeat, this.nextBeatTime);
           this._advanceLickBeat();
         } else if (this.playbackKind === "vamp" && this.vampBarObj) {
-          this._scheduleGrooveParts(this.vampBarObj, this.vampBarObj, this.currentBeat, this.nextBeatTime, false, 0.88);
+          this._scheduleGrooveParts(this.vampBarObj, this.vampBarObj, this.currentBeat, this.nextBeatTime, false, 0.88, false);
           this.nextBeatTime += 60.0 / this.bpm;
           this.currentBeat = (this.currentBeat + 1) % 4;
         } else {
@@ -5417,7 +5687,23 @@ input[type="range"] {
         this.currentBeat = 0;
         this.currentBar++;
         if (this.currentBar >= cfg.lick.totalBars) {
-          if (cfg.loop) {
+          if (cfg.audioMode === "echo") {
+            if (cfg.echoPhase === "call") {
+              cfg.echoPhase = "response";
+              this.currentBar = 0;
+            } else if (cfg.loop) {
+              cfg.echoPhase = "call";
+              this.currentBar = 0;
+            } else {
+              cfg.finishedScheduling = true;
+              const stopDelayMs = Math.max(80, (this.nextBeatTime - this.ctx.currentTime) * 1000);
+              const onStop = cfg.onStop;
+              this._scheduleUiTimeout(() => {
+                this.stop();
+                if (onStop) onStop();
+              }, stopDelayMs);
+            }
+          } else if (cfg.loop) {
             this.currentBar = 0;
           } else {
             cfg.finishedScheduling = true;
@@ -5433,13 +5719,14 @@ input[type="range"] {
     }
 
     _scheduleCountInBeat(countBeatIdx, time) {
-      this._playStickClick(time, countBeatIdx === 0);
+      this._playStickClick(time, countBeatIdx === 0, this.transportLeadBus || this.masterGain);
       const delayMs = (time - this.ctx.currentTime) * 1000;
 
       if (this.playbackKind === "lick" && this.lickConfig && this.lickConfig.onBeatVisual) {
         const cb = this.lickConfig.onBeatVisual;
+        const echoPhase = this.lickConfig.audioMode === "echo" ? this.lickConfig.echoPhase : null;
         this._scheduleUiTimeout(() => {
-          cb({ barIndex: 0, beatIndex: countBeatIdx, isCountIn: true });
+          cb({ barIndex: 0, beatIndex: countBeatIdx, isCountIn: true, echoPhase });
         }, delayMs);
       } else if (this.onBeatVisual) {
         const startBar = this.currentBar;
@@ -5455,34 +5742,58 @@ input[type="range"] {
       }
     }
 
-    _scheduleGrooveParts(barObj, nextBarObj, beatIdx, time, includeClick, bandGainScale) {
+    _scheduleGrooveParts(barObj, nextBarObj, beatIdx, time, includeClick, bandGainScale, useMix) {
       const secPerBeat = 60.0 / this.bpm;
       const isShuffle = this.feel === "shuffle";
       const offRatio = isShuffle ? 2 / 3 : 0.5;
       const offTime = time + secPerBeat * offRatio;
       const scale = bandGainScale !== undefined ? bandGainScale : 1.0;
+      const respectMix = useMix !== false;
+
+      const playChords = respectMix ? this.mix.chords : true;
+      const playBass = respectMix ? this.mix.bass : true;
+      const playDrums = respectMix ? this.mix.drums : true;
+      const dest = this.transportBus || this.dspBus;
+      const roomDest = this.transportRoomSend || this.roomSend;
 
       const root = barObj.chord.bassRoot;
       const walkType = barObj.chord.bassWalk || "dom";
       const nextRoot = nextBarObj ? nextBarObj.chord.bassRoot : root;
-      const thirdStep = walkType === "dom" ? 4 : 3;
-      const fifthStep = walkType === "halfdim" ? 6 : 7;
-      const steadyFourthStep = walkType === "dom" ? 9 : 10;
+
+      let thirdStep = 4;
+      let fifthStep = 7;
+      let steadyFourthStep = 9;
+      let straightBeat4Step = 10;
+      if (walkType === "maj") {
+        thirdStep = 4; fifthStep = 7; steadyFourthStep = 9; straightBeat4Step = 9;
+      } else if (walkType === "sus4") {
+        thirdStep = 5; fifthStep = 7; steadyFourthStep = 5; straightBeat4Step = 5;
+      } else if (walkType === "aug") {
+        thirdStep = 4; fifthStep = 8; steadyFourthStep = 12; straightBeat4Step = 4;
+      } else if (walkType === "min") {
+        thirdStep = 3; fifthStep = 7; steadyFourthStep = 10; straightBeat4Step = 3;
+      } else if (walkType === "min_triad") {
+        thirdStep = 3; fifthStep = 7; steadyFourthStep = 12; straightBeat4Step = 3;
+      } else if (walkType === "halfdim") {
+        thirdStep = 3; fifthStep = 6; steadyFourthStep = 10; straightBeat4Step = 3;
+      } else if (walkType === "dim") {
+        thirdStep = 3; fifthStep = 6; steadyFourthStep = 9; straightBeat4Step = 9;
+      }
 
       if (isShuffle) {
-        if (this.mix.chords) {
+        if (playChords) {
           if (beatIdx === 0) {
-            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 1.45, 0.24 * scale);
+            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 1.45, 0.24 * scale, dest, roomDest);
           } else if (beatIdx === 1) {
-            this._playEpianoChord(barObj.chord.voicing, offTime, secPerBeat * 0.65, 0.14 * scale);
+            this._playEpianoChord(barObj.chord.voicing, offTime, secPerBeat * 0.65, 0.14 * scale, dest, roomDest);
           } else if (beatIdx === 2) {
-            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 0.75, 0.16 * scale);
+            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 0.75, 0.16 * scale, dest, roomDest);
           } else if (beatIdx === 3) {
-            this._playEpianoChord(barObj.chord.voicing, offTime, secPerBeat * 0.45, 0.13 * scale);
+            this._playEpianoChord(barObj.chord.voicing, offTime, secPerBeat * 0.45, 0.13 * scale, dest, roomDest);
           }
         }
 
-        if (this.mix.bass) {
+        if (playBass) {
           let bassMidi = root;
           if (beatIdx === 0) bassMidi = root;
           else if (beatIdx === 1) bassMidi = root + thirdStep;
@@ -5494,7 +5805,7 @@ input[type="range"] {
               bassMidi = root + steadyFourthStep;
             }
           }
-          this._playBass(bassMidi, time, secPerBeat * 0.88, (beatIdx === 0 ? 0.34 : 0.28) * scale);
+          this._playBass(bassMidi, time, secPerBeat * 0.88, (beatIdx === 0 ? 0.34 : 0.28) * scale, dest);
         }
         // Emit live bass step sync even if bass track is muted (great for playing along on real bass!)
         if (this.onBassNoteVisual) {
@@ -5505,47 +5816,47 @@ input[type="range"] {
           }, delayMs);
         }
 
-        if (this.mix.drums) {
+        if (playDrums) {
           if (beatIdx === 0 || beatIdx === 2) {
-            this._playKick(time, (beatIdx === 0 ? 0.46 : 0.36) * scale);
+            this._playKick(time, (beatIdx === 0 ? 0.46 : 0.36) * scale, dest);
           }
           if (beatIdx === 1 || beatIdx === 3) {
-            this._playSnare(time, 0.2 * scale);
+            this._playSnare(time, 0.2 * scale, dest, roomDest);
           }
-          this._playHat(time, (beatIdx === 0 ? 0.11 : 0.08) * scale);
+          this._playHat(time, (beatIdx === 0 ? 0.11 : 0.08) * scale, dest, roomDest);
           if (beatIdx === 1 || beatIdx === 3) {
-            this._playHat(offTime, 0.065 * scale);
+            this._playHat(offTime, 0.065 * scale, dest, roomDest);
           }
         }
       } else {
-        if (this.mix.chords) {
+        if (playChords) {
           if (beatIdx === 0) {
-            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 1.55, 0.25 * scale);
+            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 1.55, 0.25 * scale, dest, roomDest);
           } else if (beatIdx === 1) {
-            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 0.55, 0.11 * scale);
+            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 0.55, 0.11 * scale, dest, roomDest);
           } else if (beatIdx === 2) {
-            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 1.15, 0.18 * scale);
+            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 1.15, 0.18 * scale, dest, roomDest);
           } else if (beatIdx === 3) {
-            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 0.55, 0.12 * scale);
+            this._playEpianoChord(barObj.chord.voicing, time, secPerBeat * 0.55, 0.12 * scale, dest, roomDest);
           }
         }
 
-        if (this.mix.bass) {
+        if (playBass) {
           const eighthDur = secPerBeat * 0.46;
           if (beatIdx === 0) {
-            this._playBass(root, time, secPerBeat * 1.35, 0.35 * scale);
+            this._playBass(root, time, secPerBeat * 1.35, 0.35 * scale, dest);
           } else if (beatIdx === 1) {
-            this._playBass(root, offTime, eighthDur, 0.25 * scale);
+            this._playBass(root, offTime, eighthDur, 0.25 * scale, dest);
           } else if (beatIdx === 2) {
-            this._playBass(root + fifthStep, time, eighthDur, 0.3 * scale);
-            this._playBass(root, offTime, eighthDur, 0.27 * scale);
+            this._playBass(root + fifthStep, time, eighthDur, 0.3 * scale, dest);
+            this._playBass(root, offTime, eighthDur, 0.27 * scale, dest);
           } else if (beatIdx === 3) {
-            this._playBass(root + (walkType === "dom" ? 10 : thirdStep), time, eighthDur, 0.27 * scale);
+            this._playBass(root + straightBeat4Step, time, eighthDur, 0.27 * scale, dest);
             if (nextRoot !== root) {
               const approach = nextRoot > root ? nextRoot - 1 : nextRoot + 1;
-              this._playBass(approach, offTime, eighthDur, 0.25 * scale);
+              this._playBass(approach, offTime, eighthDur, 0.25 * scale, dest);
             } else {
-              this._playBass(root + fifthStep, offTime, eighthDur, 0.22 * scale);
+              this._playBass(root + fifthStep, offTime, eighthDur, 0.22 * scale, dest);
             }
           }
         }
@@ -5567,23 +5878,23 @@ input[type="range"] {
           }
         }
 
-        if (this.mix.drums) {
+        if (playDrums) {
           if (beatIdx === 0) {
-            this._playKick(time, 0.48 * scale);
+            this._playKick(time, 0.48 * scale, dest);
           } else if (beatIdx === 2) {
-            this._playKick(time, 0.38 * scale);
-            this._playKick(offTime, 0.32 * scale);
+            this._playKick(time, 0.38 * scale, dest);
+            this._playKick(offTime, 0.32 * scale, dest);
           }
           if (beatIdx === 1 || beatIdx === 3) {
-            this._playSnare(time, 0.23 * scale);
+            this._playSnare(time, 0.23 * scale, dest, roomDest);
           }
-          this._playHat(time, (beatIdx === 0 ? 0.11 : 0.085) * scale);
-          this._playHat(offTime, 0.055 * scale);
+          this._playHat(time, (beatIdx === 0 ? 0.11 : 0.085) * scale, dest, roomDest);
+          this._playHat(offTime, 0.055 * scale, dest, roomDest);
         }
       }
 
       if (includeClick && this.mix.click) {
-        this._playClick(time, beatIdx === 0);
+        this._playClick(time, beatIdx === 0, this.transportLeadBus || this.masterGain);
       }
     }
 
@@ -5605,7 +5916,7 @@ input[type="range"] {
         }, delayMs);
       }
 
-      this._scheduleGrooveParts(barObj, nextBarObj, beatIdx, time, true, 1.0);
+      this._scheduleGrooveParts(barObj, nextBarObj, beatIdx, time, true, 1.0, true);
     }
 
     _scheduleLickBeat(barIdx, beatIdx, time) {
@@ -5616,24 +5927,34 @@ input[type="range"] {
       if (!barObj) return;
       const nextBarObj = lick.bars[(barIdx + 1) % lick.totalBars];
       const secPerBeat = 60.0 / this.bpm;
+      const isEcho = cfg.audioMode === "echo";
+      const echoPhase = isEcho ? cfg.echoPhase : null;
 
       const beatDelayMs = (time - this.ctx.currentTime) * 1000;
       if (cfg.onBeatVisual) {
         const cb = cfg.onBeatVisual;
         this._scheduleUiTimeout(() => {
-          cb({ barIndex: barIdx, beatIndex: beatIdx, isCountIn: false });
+          cb({ barIndex: barIdx, beatIndex: beatIdx, isCountIn: false, echoPhase });
         }, beatDelayMs);
       }
 
-      if (cfg.audioMode === "both" || cfg.audioMode === "band") {
-        const bandScale = cfg.audioMode === "both" ? 0.78 : 1.0;
-        this._scheduleGrooveParts(barObj, nextBarObj, beatIdx, time, false, bandScale);
+      const playBand = cfg.audioMode === "both" || cfg.audioMode === "band" || isEcho;
+      const playLeadAudio =
+        cfg.audioMode === "lick" || cfg.audioMode === "both" || (isEcho && echoPhase === "call");
+
+      if (playBand) {
+        const bandScale = playLeadAudio ? 0.78 : 1.0;
+        this._scheduleGrooveParts(barObj, nextBarObj, beatIdx, time, false, bandScale, false);
       }
 
-      const playLeadAudio = cfg.audioMode === "lick" || cfg.audioMode === "both";
+      const leadDest = this.transportLeadBus || this.masterGain;
       for (const ev of lick.events) {
-        if (ev.bar === barIdx && ev.beat >= beatIdx - 0.001 && ev.beat < beatIdx + 0.999) {
-          const offsetBeats = Math.max(0, ev.beat - beatIdx);
+        const effBeat =
+          GCT.Licks && GCT.Licks.getEffectiveEventBeat
+            ? GCT.Licks.getEffectiveEventBeat(ev, lick.events, this.feel)
+            : ev.beat;
+        if (ev.bar === barIdx && effBeat >= beatIdx - 0.001 && effBeat < beatIdx + 0.999) {
+          const offsetBeats = Math.max(0, effBeat - beatIdx);
           const evTime = time + offsetBeats * secPerBeat;
           // Fuller singing guitar legato ring duration (prevents staccato clipping)
           const durSec = Math.max(0.24, ev.dur * secPerBeat * 1.12);
@@ -5649,6 +5970,7 @@ input[type="range"] {
                 legato: nt.legato,
                 vibrato: nt.vibrato,
                 gainScale: perVoiceGain,
+                dest: leadDest,
               });
             }
           }
@@ -5708,17 +6030,22 @@ input[type="range"] {
       this._playBass(chord.bassRoot, now, 3.4, 0.44);
     }
 
-    // Metronome click for Tab 2 One Note (All 6 Strings) warmup
+    // Metronome click for Tab 2 One Note (All 6 Strings) warmup (immediate or sample-accurate at time)
     playMetronomeClick(accent) {
       this.ensureContext();
-      this._playStickClick(this.ctx.currentTime + 0.008, Boolean(accent));
+      this._playStickClick(this.ctx.currentTime + 0.008, Boolean(accent), this.masterGain);
     }
 
-    // v11: Karplus-Strong physical-modeled clean plucked guitar (Drills, Ear Quiz, Fret clicks, Scale/Arp sweeps)
-    playDrillNote(midi, delaySec, durationSec, gainScale) {
+    playStickClickAt(time, accent) {
+      if (!this.ctx) return;
+      this._playStickClick(time, Boolean(accent), this.transportLeadBus || this.masterGain);
+    }
+
+    // v11/v12: Karplus-Strong physical-modeled clean plucked guitar (sample-accurate start time)
+    playDrillNoteAt(midi, startTime, durationSec, gainScale) {
       this.ensureContext();
       const sr = this.ctx.sampleRate;
-      const t = this.ctx.currentTime + 0.01 + (delaySec || 0);
+      const t = Math.max(this.ctx.currentTime + 0.004, startTime);
       const dur = Math.max(0.24, durationSec || 0.95);
       const scale = gainScale !== undefined ? gainScale : 1.0;
       const fr = GCT.Theory.midiToFreq(midi);
@@ -5788,6 +6115,51 @@ input[type="range"] {
         const idx = this.activeDrillVoices.indexOf(entry);
         if (idx !== -1) this.activeDrillVoices.splice(idx, 1);
       };
+    }
+
+    playDrillNote(midi, delaySec, durationSec, gainScale) {
+      this.ensureContext();
+      this.playDrillNoteAt(midi, this.ctx.currentTime + 0.01 + (delaySec || 0), durationSec, gainScale);
+    }
+
+    // v12: Chord-Tone Ear Quiz — plays sustained I7/i7 chord + target note cleanly above it
+    _playTrackedQuizChord(chordObj, startTime, durationSec, chordVol, bassVol) {
+      const qBus = this.ctx.createGain();
+      qBus.gain.setValueAtTime(1.0, startTime);
+      qBus.connect(this.dspBus);
+      this.activeQuizChordBuses.push(qBus);
+      this._playEpianoChord(chordObj.voicing, startTime, durationSec, chordVol, qBus, null);
+      this._playBass(chordObj.bassRoot, startTime, Math.max(0.8, durationSec - 0.35), bassVol, qBus);
+      window.setTimeout(() => {
+        const idx = this.activeQuizChordBuses.indexOf(qBus);
+        if (idx !== -1) this.activeQuizChordBuses.splice(idx, 1);
+      }, (durationSec + 0.4) * 1000);
+    }
+
+    playChordToneQuiz(chordObj, targetMidi, chordOnly) {
+      if (!chordObj) return;
+      this.ensureContext();
+      this.stopDrillAudio();
+      const now = this.ctx.currentTime + 0.015;
+      if (chordOnly) {
+        this._playTrackedQuizChord(chordObj, now, 2.3, 0.50, 0.38);
+      } else {
+        this._playTrackedQuizChord(chordObj, now, 2.6, 0.44, 0.34);
+        this.playDrillNoteAt(targetMidi, now + 0.72, 1.45, 1.04);
+      }
+    }
+
+    playChordToneResolution(chordObj, rootMidi, resSteps) {
+      if (!chordObj || !resSteps || !resSteps.length) return;
+      this.ensureContext();
+      this.stopDrillAudio();
+      const now = this.ctx.currentTime + 0.015;
+      const totalDur = Math.max(1.8, 0.3 + resSteps.length * 0.34 + 0.85);
+      this._playTrackedQuizChord(chordObj, now, totalDur, 0.36, 0.28);
+      resSteps.forEach((semi, idx) => {
+        const isLast = idx === resSteps.length - 1;
+        this.playDrillNoteAt(rootMidi + semi, now + 0.16 + idx * 0.33, isLast ? 0.95 : 0.42, 0.94);
+      });
     }
 
     // Interval Ear Quiz playback: cancels any prior ringing/scheduled quiz audio so notes never collide
@@ -5964,7 +6336,7 @@ input[type="range"] {
         epLp.connect(envGain);
       }
 
-      envGain.connect(this.masterGain);
+      envGain.connect(o.dest || this.masterGain);
       osc1.start(now);
       osc2.start(now);
       osc1.stop(releaseEnd + 0.03);
@@ -5972,7 +6344,9 @@ input[type="range"] {
     }
 
     // v11: Upgraded 2-Op FM Rhodes Electric Piano (bell tine + warm body + gentle tremolo + room)
-    _playEpianoChord(midiNotes, time, duration, volume) {
+    _playEpianoChord(midiNotes, time, duration, volume, dest, roomDest) {
+      const outDest = dest || this.dspBus;
+      const wetDest = roomDest === undefined ? this.roomSend : roomDest;
       const bus = this.ctx.createGain();
       const lp = this.ctx.createBiquadFilter();
       lp.type = "lowpass";
@@ -5999,8 +6373,8 @@ input[type="range"] {
 
       lp.connect(trem);
       trem.connect(bus);
-      bus.connect(this.dspBus);
-      if (this.roomSend) bus.connect(this.roomSend);
+      bus.connect(outDest);
+      if (wetDest) bus.connect(wetDest);
 
       midiNotes.forEach((midi, idx) => {
         const nt = time + idx * 0.007; // subtle natural chord roll
@@ -6039,7 +6413,8 @@ input[type="range"] {
     }
 
     // v11: Smooth, round vintage blues bass (soft 20ms attack, warm 480Hz->200Hz filter, zero slap punch)
-    _playBass(midi, time, duration, volume) {
+    _playBass(midi, time, duration, volume, dest) {
+      const outDest = dest || this.dspBus;
       const fr = GCT.Theory.midiToFreq(midi);
       const o1 = this.ctx.createOscillator();
       const o2 = this.ctx.createOscillator();
@@ -6068,7 +6443,7 @@ input[type="range"] {
       o2.connect(g2);
       g2.connect(lp);
       lp.connect(gain);
-      gain.connect(this.dspBus);
+      gain.connect(outDest);
 
       o1.start(time);
       o2.start(time);
@@ -6077,7 +6452,8 @@ input[type="range"] {
     }
 
     // v11: Upgraded punchy acoustic-envelope kick with beater click transient
-    _playKick(time, volume) {
+    _playKick(time, volume, dest) {
+      const outDest = dest || this.dspBus;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.type = "sine";
@@ -6089,7 +6465,7 @@ input[type="range"] {
       gain.gain.exponentialRampToValueAtTime(0.001, time + 0.22);
 
       osc.connect(gain);
-      gain.connect(this.dspBus);
+      gain.connect(outDest);
       osc.start(time);
       osc.stop(time + 0.24);
 
@@ -6104,13 +6480,15 @@ input[type="range"] {
       cg.gain.exponentialRampToValueAtTime(0.001, time + 0.015);
       click.connect(cf);
       cf.connect(cg);
-      cg.connect(this.dspBus);
+      cg.connect(outDest);
       click.start(time);
       click.stop(time + 0.022);
     }
 
     // v11: Dual-shell + shaped snare-wire acoustic-style snare with subtle room send
-    _playSnare(time, volume) {
+    _playSnare(time, volume, dest, roomDest) {
+      const outDest = dest || this.dspBus;
+      const wetDest = roomDest === undefined ? this.roomSend : roomDest;
       const sh1 = this.ctx.createOscillator();
       const sh2 = this.ctx.createOscillator();
       const shG = this.ctx.createGain();
@@ -6124,8 +6502,8 @@ input[type="range"] {
       shG.gain.exponentialRampToValueAtTime(0.001, time + 0.11);
       sh1.connect(shG);
       sh2.connect(shG);
-      shG.connect(this.dspBus);
-      if (this.roomSend) shG.connect(this.roomSend);
+      shG.connect(outDest);
+      if (wetDest) shG.connect(wetDest);
       sh1.start(time);
       sh2.start(time);
       sh1.stop(time + 0.12);
@@ -6147,14 +6525,16 @@ input[type="range"] {
       src.connect(hp);
       hp.connect(pk);
       pk.connect(wg);
-      wg.connect(this.dspBus);
-      if (this.roomSend) wg.connect(this.roomSend);
+      wg.connect(outDest);
+      if (wetDest) wg.connect(wetDest);
       src.start(time);
       src.stop(time + 0.18);
     }
 
     // v11: 6-oscillator metallic FM hi-hat (inharmonic bronze partials + subtle room)
-    _playHat(time, volume) {
+    _playHat(time, volume, dest, roomDest) {
+      const outDest = dest || this.dspBus;
+      const wetDest = roomDest === undefined ? this.roomSend : roomDest;
       const partials = [296, 421, 514, 712, 756, 1088];
       const bp = this.ctx.createBiquadFilter();
       bp.type = "bandpass";
@@ -6169,8 +6549,8 @@ input[type="range"] {
       g.gain.exponentialRampToValueAtTime(0.0008, time + 0.068);
       bp.connect(hp);
       hp.connect(g);
-      g.connect(this.dspBus);
-      if (this.roomSend) g.connect(this.roomSend);
+      g.connect(outDest);
+      if (wetDest) g.connect(wetDest);
       for (const f of partials) {
         const osc = this.ctx.createOscillator();
         osc.type = "square";
@@ -6181,7 +6561,8 @@ input[type="range"] {
       }
     }
 
-    _playStickClick(time, isAccent) {
+    _playStickClick(time, isAccent, dest) {
+      const outDest = dest || this.masterGain;
       const osc = this.ctx.createOscillator();
       const filter = this.ctx.createBiquadFilter();
       const gain = this.ctx.createGain();
@@ -6198,12 +6579,13 @@ input[type="range"] {
 
       osc.connect(filter);
       filter.connect(gain);
-      gain.connect(this.masterGain);
+      gain.connect(outDest);
       osc.start(time);
       osc.stop(time + 0.05);
     }
 
-    _playClick(time, isAccent) {
+    _playClick(time, isAccent, dest) {
+      const outDest = dest || this.masterGain;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.type = "sine";
@@ -6211,7 +6593,7 @@ input[type="range"] {
       gain.gain.setValueAtTime(isAccent ? 0.18 : 0.11, time);
       gain.gain.exponentialRampToValueAtTime(0.001, time + 0.035);
       osc.connect(gain);
-      gain.connect(this.masterGain);
+      gain.connect(outDest);
       osc.start(time);
       osc.stop(time + 0.045);
     }
@@ -7507,8 +7889,8 @@ input[type="range"] {
     loopPickStartIdx: -1,
     mobileControlsCollapsed: false,
 
-    // Tab 2: Overhauled Drills state (4 focused drills)
-    activeDrill: "earquiz", // "onenote" | "shapes" | "findear" | "earquiz"
+    // Tab 2: Overhauled Drills state (5 focused drills)
+    activeDrill: "earquiz", // "onenote" | "shapes" | "findear" | "earquiz" | "chordtone"
     drillRunning: false,
     // 2.1 One Note (All 6 Strings)
     onOrder: "circle4", // "circle4" | "random" | "single"
@@ -7519,11 +7901,14 @@ input[type="range"] {
     onBpm: 50,
     onRefNote: true,
     onRunning: false,
-    onTimerId: null,
     onDeck: [],
     onDeckIdx: 0,
     onSeqPos: -1,
     onBreather: 0,
+    onVisualNote: null,
+    onVisualNextNote: null,
+    onVisualStrIdx: -1,
+    onVisualBreather: 0,
     // 2.2 Interval Shapes
     shPool: "blues", // "blues" | "all"
     shStr: "ea", // "ea" | "eadg"
@@ -7556,13 +7941,25 @@ input[type="range"] {
     eqAnswered: false,
     eqPickedSemi: null,
     eqCompareSemi: null,
+    // 2.5 Chord-Tone Ear Quiz (degree heard over I7 / i7 harmony)
+    ctChordType: "dom7", // "dom7" | "min7"
+    ctPool: "blues", // "core" | "blues"
+    ctKeyChoice: "A", // "A".."Ab" or "random"
+    ctResolve: true,
+    ctScoreOk: 0,
+    ctScoreTot: 0,
+    ctCur: null,
+    ctAnswered: false,
+    ctPickedSemi: null,
+    ctCompareSemi: null,
 
     // Tab 3: Blues Phrasing & Turnarounds state
     lickKey: "A",
     lickCategory: "turnarounds",
     lickId: "turn_chromatic_pedal",
     lickData: null,
-    lickAudioMode: "both", // "lick" | "both" | "band"
+    lickAudioMode: "both", // "lick" | "both" | "echo" | "band"
+    lickEchoPhase: null, // null | "call" | "response"
     lickTone: "amp", // "amp" | "clean" | "rhodes"
     lickVolume: 1.0, // 0.0 .. 1.5
     lickFeel: "shuffle",
@@ -7791,7 +8188,7 @@ input[type="range"] {
     } else if (state.mode === "drill") {
       title = "Drills Shortcuts";
       rows = [
-        ["Start / Stop / Play Interval", "Space"],
+        ["Start / Stop / Play Quiz", "Space"],
         ["Click Fret (PC)", "Hear Pitch"],
         ["Toggle This Card", "?"],
       ];
@@ -7801,7 +8198,7 @@ input[type="range"] {
         ["Play / Stop Lick", "Space"],
         ["Step Previous / Next Note", "← / →"],
         ["Previous / Next Lick", "[ / ]"],
-        ["Cycle Audio Mode", "M"],
+        ["Cycle Audio Mode (incl. Echo)", "M"],
         ["Click Fret / TAB Note", "Hear Note"],
         ["Toggle This Card", "?"],
       ];
@@ -8292,6 +8689,27 @@ input[type="range"] {
 
   function syncLickBeatDots() {
     $("lickCountInTag").classList.toggle("hidden", !state.lickIsCountIn);
+    const echoTag = $("lickEchoTag");
+    const tabWrap = $("lickTabSection") ? $("lickTabSection").querySelector(".tab-wrap") : null;
+    const showEcho = Boolean(
+      audio.isPlaying &&
+        state.lickAudioMode === "echo" &&
+        !state.lickIsCountIn &&
+        state.lickEchoPhase
+    );
+    if (echoTag) {
+      echoTag.classList.toggle("hidden", !showEcho);
+      if (showEcho) {
+        const isResp = state.lickEchoPhase === "response";
+        echoTag.textContent = isResp ? "YOUR TURN (ECHO)" : "LISTEN (CALL)";
+        echoTag.classList.toggle("is-response", isResp);
+      } else {
+        echoTag.classList.remove("is-response");
+      }
+    }
+    if (tabWrap) {
+      tabWrap.classList.toggle("echo-response-active", Boolean(showEcho && state.lickEchoPhase === "response"));
+    }
     $("lickBeatDots")
       .querySelectorAll(".beat-dot")
       .forEach((dot) => {
@@ -8457,7 +8875,10 @@ input[type="range"] {
     // 4. Clickable TAB note events
     state.lickEventXs = [];
     lick.events.forEach((ev) => {
-      const x = xForBarBeat(ev.bar, ev.beat);
+      const effBeat = Licks.getEffectiveEventBeat
+        ? Licks.getEffectiveEventBeat(ev, lick.events, lick.feel)
+        : ev.beat;
+      const x = xForBarBeat(ev.bar, effBeat);
       state.lickEventXs[ev.index] = x;
 
       const g = svgEl("g", {
@@ -8611,6 +9032,7 @@ input[type="range"] {
     releaseWakeLock();
     state.lickCurrentBeat = -1;
     state.lickIsCountIn = false;
+    state.lickEchoPhase = null;
     state.bassActiveStepIndex = -1;
     state.bassLiveBarObj = null;
     state.bassLiveNextBarObj = null;
@@ -8628,6 +9050,7 @@ input[type="range"] {
       return;
     }
     state.lickActiveEventIdx = -1;
+    state.lickEchoPhase = state.lickAudioMode === "echo" ? "call" : null;
     syncTabActiveHighlight();
     $("lickPlayBtn").textContent = "■ Stop";
     $("lickPlayBtn").classList.add("playing");
@@ -8640,10 +9063,11 @@ input[type="range"] {
       feel: state.lickFeel,
       bpm: state.lickBpm,
       countIn: state.lickCountIn,
-      onBeatVisual: ({ barIndex, beatIndex, isCountIn }) => {
+      onBeatVisual: ({ barIndex, beatIndex, isCountIn, echoPhase }) => {
         state.lickCurrentBar = barIndex;
         state.lickCurrentBeat = beatIndex;
         state.lickIsCountIn = Boolean(isCountIn);
+        state.lickEchoPhase = echoPhase || null;
         syncLickBarsStripClasses();
         syncLickBeatDots();
       },
@@ -8656,6 +9080,7 @@ input[type="range"] {
         releaseWakeLock();
         state.lickCurrentBeat = -1;
         state.lickIsCountIn = false;
+        state.lickEchoPhase = null;
         state.bassActiveStepIndex = -1;
         state.bassLiveBarObj = null;
         state.bassLiveNextBarObj = null;
@@ -8666,6 +9091,7 @@ input[type="range"] {
         renderBassView();
       },
     });
+    syncLickBeatDots();
     syncMobileControlsBar();
   }
 
@@ -8729,21 +9155,20 @@ input[type="range"] {
   }
 
   function renderOneNoteStage() {
-    const note = currentOneNote();
+    const note = state.onRunning && state.onVisualNote ? state.onVisualNote : currentOneNote();
+    const nextNote = state.onRunning && state.onVisualNextNote ? state.onVisualNextNote : nextOneNoteName();
     const pc = Theory.DRILL_NOTE_PC[note];
-    const seq = getOneNoteStringSeq();
-    const activeStrIdx =
-      state.onRunning && state.onBreather === 0 && state.onSeqPos >= 0 ? seq[state.onSeqPos] : -1;
+    const activeStrIdx = state.onRunning && state.onVisualBreather === 0 ? state.onVisualStrIdx : -1;
 
     const badge = $("onBadge");
-    if (state.onBreather > 0) {
+    if (state.onRunning && state.onVisualBreather > 0) {
       badge.textContent = "Next";
       badge.classList.add("breather");
     } else {
       badge.textContent = note;
       badge.classList.remove("breather");
     }
-    $("onNextPreview").innerHTML = `Next up: <strong>${nextOneNoteName()}</strong>`;
+    $("onNextPreview").innerHTML = `Next up: <strong>${nextNote}</strong>`;
 
     const strip = $("onStringStrip");
     strip.innerHTML = "";
@@ -8760,15 +9185,27 @@ input[type="range"] {
     renderFretboard();
   }
 
-  function stepOneNoteBeat() {
+  // v12: Sample-accurate Web Audio lookahead beat scheduler for One Note (All 6 Strings)
+  function scheduleOneNoteBeat(beatTime) {
     if (!state.onRunning) return;
     if (state.onBreather > 0) {
-      audio.playMetronomeClick(false);
-      $("onMain").innerHTML = `Get ready for <span class="hl-blue">${currentOneNote()}</span>… (${state.onBreather})`;
+      const breatherCount = state.onBreather;
+      const note = currentOneNote();
+      const nextNote = nextOneNoteName();
       state.onBreather--;
-      renderOneNoteStage();
+      audio.playStickClickAt(beatTime, false);
+      audio.scheduleUiAt(beatTime, () => {
+        if (!state.onRunning) return;
+        state.onVisualNote = note;
+        state.onVisualNextNote = nextNote;
+        state.onVisualStrIdx = -1;
+        state.onVisualBreather = breatherCount;
+        $("onMain").innerHTML = `Get ready for <span class="hl-blue">${note}</span>… (${breatherCount})`;
+        renderOneNoteStage();
+      });
       return;
     }
+
     const seq = getOneNoteStringSeq();
     state.onSeqPos++;
     if (state.onSeqPos >= seq.length) {
@@ -8781,24 +9218,36 @@ input[type="range"] {
         }
       }
       state.onBreather = 2;
-      stepOneNoteBeat();
+      scheduleOneNoteBeat(beatTime);
       return;
     }
+
     const si = seq[state.onSeqPos];
+    const isAccent = state.onSeqPos === 0;
     const s = Theory.STRINGS[si];
     const note = currentOneNote();
+    const nextNote = nextOneNoteName();
     const pc = Theory.DRILL_NOTE_PC[note];
     const fret = fretForNoteOnString(pc, s.openMidi);
     const midi = s.openMidi + fret;
-    audio.playMetronomeClick(state.onSeqPos === 0);
+
+    audio.playStickClickAt(beatTime, isAccent);
     if (state.onRefNote) {
-      audio.playDrillNote(midi, 0.008, Math.min(0.95, (60 / state.onBpm) * 0.85), 0.78);
+      audio.playDrillNoteAt(midi, beatTime + 0.008, Math.min(0.95, (60 / state.onBpm) * 0.85), 0.78);
     }
+
     const sName = si === 5 ? "Low E" : si === 0 ? "High e" : s.label;
-    $("onMain").innerHTML =
-      `Play <span class="hl-amber">${note}</span> on <span class="hl-blue">${sName} string</span>` +
-      (state.onGuide !== "hidden" ? ` (Fret ${fret})` : "");
-    renderOneNoteStage();
+    audio.scheduleUiAt(beatTime, () => {
+      if (!state.onRunning) return;
+      state.onVisualNote = note;
+      state.onVisualNextNote = nextNote;
+      state.onVisualStrIdx = si;
+      state.onVisualBreather = 0;
+      $("onMain").innerHTML =
+        `Play <span class="hl-amber">${note}</span> on <span class="hl-blue">${sName} string</span>` +
+        (state.onGuide !== "hidden" ? ` (Fret ${fret})` : "");
+      renderOneNoteStage();
+    });
   }
 
   function startOneNote() {
@@ -8806,20 +9255,30 @@ input[type="range"] {
     state.onRunning = true;
     state.onSeqPos = -1;
     state.onBreather = 0;
+    state.onVisualNote = currentOneNote();
+    state.onVisualNextNote = nextOneNoteName();
+    state.onVisualStrIdx = -1;
+    state.onVisualBreather = 0;
     $("onStartBtn").textContent = "■ Stop";
     $("onStartBtn").classList.add("playing");
     updateDrillRunningFlag();
-    stepOneNoteBeat();
-    window.clearInterval(state.onTimerId);
-    state.onTimerId = window.setInterval(stepOneNoteBeat, Math.round(60000 / state.onBpm));
+    audio.startMetronome({
+      bpm: state.onBpm,
+      onScheduleBeat: scheduleOneNoteBeat,
+    });
   }
 
   function stopOneNote() {
     state.onRunning = false;
-    window.clearInterval(state.onTimerId);
-    state.onTimerId = null;
+    if (audio.isPlaying && audio.playbackKind === "metronome") {
+      audio.stop();
+    }
     state.onSeqPos = -1;
     state.onBreather = 0;
+    state.onVisualNote = null;
+    state.onVisualNextNote = null;
+    state.onVisualStrIdx = -1;
+    state.onVisualBreather = 0;
     $("onStartBtn").textContent = "▶ Start";
     $("onStartBtn").classList.remove("playing");
     updateDrillRunningFlag();
@@ -9120,16 +9579,140 @@ input[type="range"] {
     }
   }
 
+  // --- 2.5 Chord-Tone Ear Quiz (Hear a degree over sustained I7 or i7 harmony) ---
+  function pickChordToneRoot() {
+    const map = Theory.QUIZ_ROOTS;
+    if (state.ctKeyChoice === "random") {
+      const list = Object.values(map);
+      return list[Math.floor(Math.random() * list.length)];
+    }
+    return map[state.ctKeyChoice] || map.A;
+  }
+
+  function buildChordToneChordObj(rootName, chordType) {
+    const vampKey = rootName === "Gb" ? "F#" : rootName;
+    const quality = chordType === "min7" ? "m7" : "7";
+    const bar = Theory.buildVampBarObj(vampKey, quality);
+    const displayLabel = `${rootName}${chordType === "min7" ? "m7" : "7"}`;
+    return { ...bar.chord, name: displayLabel };
+  }
+
+  function chordToneTargetMidi(rootMidi, semi) {
+    let m = rootMidi + semi;
+    // Keep target guitar note singing clearly above the Rhodes chord bed (MIDI 58..74)
+    if (m < 58) m += 12;
+    return m;
+  }
+
+  function renderChordToneButtons() {
+    const grid = $("ctButtonsGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    const semis =
+      (Theory.CT_POOLS[state.ctChordType] && Theory.CT_POOLS[state.ctChordType][state.ctPool]) ||
+      Theory.CT_POOLS.dom7.blues;
+    semis.forEach((semi) => {
+      const deg = Theory.CT_DEGREES[semi];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "quiz-btn";
+      if (state.ctAnswered && state.ctCur) {
+        if (semi === state.ctCur.semi) btn.classList.add("is-correct");
+        else if (semi === state.ctPickedSemi) btn.classList.add("is-wrong");
+        if (semi === state.ctCompareSemi) btn.classList.add("is-comparing");
+      }
+      btn.innerHTML = `<span class="q-sym">${deg.sym}</span><span class="q-name">${deg.name}</span>`;
+      btn.addEventListener("click", () => onChordToneGuess(semi));
+      grid.appendChild(btn);
+    });
+    const chordLbl = state.ctCur
+      ? state.ctCur.chordObj.name
+      : state.ctKeyChoice === "random"
+        ? (state.ctChordType === "min7" ? "i7" : "I7")
+        : `${state.ctKeyChoice}${state.ctChordType === "min7" ? "m7" : "7"}`;
+    $("ctChordBtn").textContent = `♪ Hear ${chordLbl}`;
+    const pct = state.ctScoreTot ? Math.round((state.ctScoreOk / state.ctScoreTot) * 100) : 0;
+    $("ctScore").textContent = state.ctScoreTot ? `${state.ctScoreOk} / ${state.ctScoreTot} (${pct}%)` : "0 / 0";
+  }
+
+  function startNewChordToneQuestion() {
+    audio.ensureContext();
+    const semis =
+      (Theory.CT_POOLS[state.ctChordType] && Theory.CT_POOLS[state.ctChordType][state.ctPool]) ||
+      Theory.CT_POOLS.dom7.blues;
+    let semi = semis[Math.floor(Math.random() * semis.length)];
+    if (state.ctCur && semis.length > 1 && semi === state.ctCur.semi) {
+      semi = semis[(semis.indexOf(semi) + 1 + Math.floor(Math.random() * (semis.length - 1))) % semis.length];
+    }
+    const root = pickChordToneRoot();
+    const chordObj = buildChordToneChordObj(root.name, state.ctChordType);
+    const targetMidi = chordToneTargetMidi(root.midi, semi);
+    state.ctCur = { root, chordObj, chordType: state.ctChordType, semi, targetMidi };
+    state.ctAnswered = false;
+    state.ctPickedSemi = null;
+    state.ctCompareSemi = null;
+
+    const poolLbl = state.ctPool === "core" ? "Core 4" : "Blues Palette (8)";
+    const fb = $("ctFeedback");
+    fb.className = "quiz-feedback";
+    fb.innerHTML = `<span>Listen to the note over <strong>${chordObj.name}</strong> — tap its chord degree</span><span class="quiz-subhint">${chordObj.name} · ${poolLbl}</span>`;
+    renderChordToneButtons();
+    renderFretboard();
+    audio.playChordToneQuiz(chordObj, targetMidi, false);
+  }
+
+  function onChordToneGuess(semi) {
+    audio.ensureContext();
+    if (!state.ctCur) {
+      startNewChordToneQuestion();
+      return;
+    }
+    const { root, chordObj, chordType, semi: targetSemi, targetMidi } = state.ctCur;
+    if (state.ctAnswered) {
+      state.ctCompareSemi = semi;
+      const deg = Theory.CT_DEGREES[semi];
+      const cmpMidi = chordToneTargetMidi(root.midi, semi);
+      const tNote = quizNoteName(root.name, cmpMidi, semi);
+      $("ctFeedback").innerHTML =
+        `<span>Comparing: <strong>${deg.name} (${deg.sym} · ${tNote})</strong> over ${chordObj.name}</span><span class="quiz-subhint">Tap Next → when ready</span>`;
+      audio.playChordToneQuiz(chordObj, cmpMidi, false);
+      renderChordToneButtons();
+      renderFretboard();
+      return;
+    }
+    state.ctAnswered = true;
+    state.ctPickedSemi = semi;
+    state.ctScoreTot++;
+    const correct = semi === targetSemi;
+    if (correct) state.ctScoreOk++;
+    const ansDeg = Theory.CT_DEGREES[targetSemi];
+    const tNote = quizNoteName(root.name, targetMidi, targetSemi);
+    const fb = $("ctFeedback");
+    fb.className = "quiz-feedback " + (correct ? "correct" : "wrong");
+    if (correct) {
+      fb.innerHTML = `<span>✓ Correct! ${ansDeg.name} (${ansDeg.sym} · ${tNote}) over ${chordObj.name}</span><span class="quiz-subhint">Tap any degree to A/B compare, or Next →</span>`;
+    } else {
+      const pickedDeg = Theory.CT_DEGREES[semi];
+      fb.innerHTML = `<span>✗ You picked ${pickedDeg.sym} — it was <strong>${ansDeg.name} (${ansDeg.sym} · ${tNote})</strong> over ${chordObj.name}</span><span class="quiz-subhint">Tap ${pickedDeg.sym} and ${ansDeg.sym} to compare!</span>`;
+    }
+    renderChordToneButtons();
+    renderFretboard();
+    if (state.ctResolve) {
+      const resSteps = chordType === "min7" ? ansDeg.resMin : ansDeg.resDom;
+      audio.playChordToneResolution(chordObj, targetMidi - targetSemi, resSteps);
+    } else {
+      audio.stopDrillAudio();
+    }
+  }
+
   function buildDrillFretboardPayload() {
     const markers = [];
     let highlightStringIdx = -1;
 
     if (state.activeDrill === "onenote") {
-      const note = currentOneNote();
+      const note = state.onRunning && state.onVisualNote ? state.onVisualNote : currentOneNote();
       const pc = Theory.DRILL_NOTE_PC[note];
-      const seq = getOneNoteStringSeq();
-      highlightStringIdx =
-        state.onRunning && state.onBreather === 0 && state.onSeqPos >= 0 ? seq[state.onSeqPos] : -1;
+      highlightStringIdx = state.onRunning && state.onVisualBreather === 0 ? state.onVisualStrIdx : -1;
       if (state.onGuide === "show") {
         [5, 4, 3, 2, 1, 0].forEach((si) => {
           const fret = fretForNoteOnString(pc, Theory.STRINGS[si].openMidi);
@@ -9218,6 +9801,36 @@ input[type="range"] {
           pulse: true,
         });
       }
+    } else if (state.activeDrill === "chordtone" && state.ctCur && state.ctAnswered) {
+      const { root, semi } = state.ctCur;
+      const showSemi = state.ctCompareSemi !== null ? state.ctCompareSemi : semi;
+      const color = state.ctCompareSemi !== null ? "#38bdf8" : "#10b981";
+      const tMidi = chordToneTargetMidi(root.midi, showSemi);
+      markers.push({
+        stringIndex: root.stringIndex,
+        fret: root.fret,
+        label: "R",
+        color: "#f59e0b",
+        textColor: "#140d00",
+      });
+      let best = null;
+      for (let si = root.stringIndex; si >= 0; si--) {
+        const f = tMidi - Theory.STRINGS[si].openMidi;
+        if (f >= 0 && f <= 12) {
+          const dist = Math.abs(f - root.fret) + (si === root.stringIndex ? 0.5 : 0);
+          if (!best || dist < best.dist) best = { stringIndex: si, fret: f, dist };
+        }
+      }
+      if (best) {
+        markers.push({
+          stringIndex: best.stringIndex,
+          fret: best.fret,
+          label: Theory.CT_DEGREES[showSemi].sym,
+          color,
+          textColor: "#041b29",
+          pulse: true,
+        });
+      }
     }
 
     const sig =
@@ -9231,11 +9844,12 @@ input[type="range"] {
 
   function switchDrillSubmode(id) {
     stopDrill();
+    audio.stopDrillAudio();
     state.activeDrill = id;
     $("drillSwitcher")
       .querySelectorAll(".drill-pill")
       .forEach((b) => b.classList.toggle("active", b.dataset.drill === id));
-    ["onenote", "shapes", "findear", "earquiz"].forEach((k) => {
+    ["onenote", "shapes", "findear", "earquiz", "chordtone"].forEach((k) => {
       $(`cfg-${k}`).classList.toggle("hidden", k !== id);
       $(`stage-${k}`).classList.toggle("hidden", k !== id);
     });
@@ -9247,6 +9861,9 @@ input[type="range"] {
     } else if (id === "earquiz") {
       renderQuizButtons();
       renderFretboard();
+    } else if (id === "chordtone") {
+      renderChordToneButtons();
+      renderFretboard();
     } else {
       renderFretboard();
     }
@@ -9257,6 +9874,7 @@ input[type="range"] {
     state.scalesSweepTimers.forEach((id) => window.clearTimeout(id));
     state.scalesSweepTimers = [];
     state.scalesSweepKey = null;
+    audio.stopDrillAudio();
   }
 
   function getActiveScaleOrArp() {
@@ -9470,23 +10088,29 @@ input[type="range"] {
     if (!asc.length) return;
     const desc = asc.slice(0, -1).reverse();
     const seq = [...asc, ...desc];
-    const stepMs = state.scalesSubmode === "arps" ? 260 : 210;
+    const stepSec = state.scalesSubmode === "arps" ? 0.26 : 0.21;
+    const baseTime = audio.ctx.currentTime + 0.04;
+    const latMs = audio._outputLatencyMs();
 
+    // v12: Schedule audio notes sample-accurately on Web Audio clock; keep timers only for spotlight ring
     seq.forEach((n, idx) => {
+      const noteTime = baseTime + idx * stepSec;
+      audio.playDrillNoteAt(n.midi, noteTime, 0.5, 0.9);
+      const visDelay = Math.max(0, (noteTime - audio.ctx.currentTime) * 1000 + latMs);
       state.scalesSweepTimers.push(
         window.setTimeout(() => {
           if (state.mode !== "scales") return;
           state.scalesSweepKey = n.keyStr;
-          audio.playDrillNote(n.midi, 0, 0.5, 0.9);
           renderFretboard();
-        }, idx * stepMs)
+        }, visDelay)
       );
     });
+    const endDelay = Math.max(0, (baseTime + seq.length * stepSec - audio.ctx.currentTime) * 1000 + latMs + 240);
     state.scalesSweepTimers.push(
       window.setTimeout(() => {
         state.scalesSweepKey = null;
         if (state.mode === "scales") renderFretboard();
-      }, seq.length * stepMs + 260)
+      }, endDelay)
     );
   }
 
@@ -9528,10 +10152,12 @@ input[type="range"] {
     if (audio.isPlaying) {
       if (state.mode === "lick") stopLickPlayback();
       else if (state.mode === "scales") stopScalesBacking();
+      else if (state.mode === "drill") stopDrill();
       else togglePlay();
     }
     stopScalesSweep();
     if (state.drillRunning || state.feRepeatTimerId !== null) stopDrill();
+    audio.stopDrillAudio();
     cancelLoopRangePick();
     $("shortcutsWrap").classList.remove("open");
 
@@ -9873,9 +10499,8 @@ input[type="range"] {
     $("onBpmSlider").addEventListener("input", (ev) => {
       state.onBpm = Number(ev.target.value);
       $("onBpmVal").textContent = String(state.onBpm);
-      if (state.onRunning) {
-        window.clearInterval(state.onTimerId);
-        state.onTimerId = window.setInterval(stepOneNoteBeat, Math.round(60000 / state.onBpm));
+      if (state.onRunning && audio.playbackKind === "metronome") {
+        audio.bpm = state.onBpm;
       }
     });
     $("onRefNote").addEventListener("change", (ev) => {
@@ -9886,6 +10511,10 @@ input[type="range"] {
       if (state.onOrder !== "single") state.onDeckIdx++;
       state.onSeqPos = -1;
       state.onBreather = 0;
+      state.onVisualNote = null;
+      state.onVisualNextNote = null;
+      state.onVisualStrIdx = -1;
+      state.onVisualBreather = 0;
       if (!state.onRunning) {
         $("onMain").innerHTML = `Ready — press <span class="hl-green">Start</span> to find every <span class="hl-amber">${currentOneNote()}</span>`;
       }
@@ -10025,6 +10654,55 @@ input[type="range"] {
       renderQuizButtons();
     });
 
+    // 2.5 Chord-Tone Ear Quiz bindings
+    function resetChordToneIdlePrompt() {
+      state.ctCur = null;
+      state.ctAnswered = false;
+      state.ctPickedSemi = null;
+      state.ctCompareSemi = null;
+      audio.stopDrillAudio();
+      const keyLbl =
+        state.ctKeyChoice === "random"
+          ? `Random Key (${state.ctChordType === "min7" ? "i7" : "I7"})`
+          : `${state.ctKeyChoice}${state.ctChordType === "min7" ? "m7" : "7"}`;
+      const poolLbl = state.ctPool === "core" ? "Core 4" : "Blues Palette (8)";
+      const fb = $("ctFeedback");
+      fb.className = "quiz-feedback";
+      fb.innerHTML = `<span>Tap <strong>♪ Play Chord + Note</strong> (or <strong>Next →</strong>) to hear a degree over the chord</span><span class="quiz-subhint">${keyLbl} · ${poolLbl}</span>`;
+      renderChordToneButtons();
+      renderFretboard();
+    }
+    bindSegVal("ctChordSeg", (v) => {
+      state.ctChordType = v;
+      resetChordToneIdlePrompt();
+    });
+    bindSegVal("ctPoolSeg", (v) => {
+      state.ctPool = v;
+      resetChordToneIdlePrompt();
+    });
+    $("ctKeySelect").addEventListener("change", (ev) => {
+      state.ctKeyChoice = ev.target.value;
+      resetChordToneIdlePrompt();
+    });
+    $("ctResolve").addEventListener("change", (ev) => {
+      state.ctResolve = ev.target.checked;
+    });
+    $("ctPlayBtn").addEventListener("click", () => {
+      if (!state.ctCur) startNewChordToneQuestion();
+      else audio.playChordToneQuiz(state.ctCur.chordObj, state.ctCur.targetMidi, false);
+    });
+    $("ctChordBtn").addEventListener("click", () => {
+      const root = state.ctCur ? state.ctCur.root : pickChordToneRoot();
+      const chordObj = state.ctCur ? state.ctCur.chordObj : buildChordToneChordObj(root.name, state.ctChordType);
+      audio.playChordToneQuiz(chordObj, root.midi, true);
+    });
+    $("ctNextBtn").addEventListener("click", startNewChordToneQuestion);
+    $("ctResetScore").addEventListener("click", () => {
+      state.ctScoreOk = 0;
+      state.ctScoreTot = 0;
+      renderChordToneButtons();
+    });
+
     // --- Tab 4: Scales & Arpeggios Controls ---
     $("scalesSubmodeGroup").addEventListener("click", (ev) => {
       const b = ev.target.closest(".seg-btn");
@@ -10159,6 +10837,13 @@ input[type="range"] {
       setSegmentedActive("lickAudioGroup", "laudio", state.lickAudioMode);
       if (audio.isPlaying && audio.lickConfig) {
         audio.lickConfig.audioMode = state.lickAudioMode;
+        if (state.lickAudioMode === "echo") {
+          audio.lickConfig.echoPhase = "call";
+          state.lickEchoPhase = "call";
+        } else {
+          state.lickEchoPhase = null;
+        }
+        syncLickBeatDots();
       }
     });
 
@@ -10222,9 +10907,27 @@ input[type="range"] {
 
     $("lickPlayBtn").addEventListener("click", toggleLickPlay);
 
+    // v12: Blur <select> after picking an option so Space/hotkeys immediately work again on desktop
+    document.addEventListener("change", (ev) => {
+      if (ev.target && ev.target.tagName === "SELECT") {
+        ev.target.blur();
+      }
+    });
+
     // --- Keyboard Shortcuts ---
     window.addEventListener("keydown", (ev) => {
-      if (ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "SELECT")) {
+      const tgt = ev.target;
+      const tag = tgt ? tgt.tagName : "";
+      const inputType = tag === "INPUT" ? (tgt.type || "text").toLowerCase() : "";
+      const isTextEntry =
+        tag === "TEXTAREA" ||
+        (tgt && tgt.isContentEditable) ||
+        (tag === "INPUT" && ["text", "search", "email", "number", "password", "url"].includes(inputType));
+      if (isTextEntry) return;
+      if (tag === "INPUT" && inputType === "range" && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) {
+        return;
+      }
+      if (tag === "SELECT" && ["ArrowUp", "ArrowDown", "Enter", "Escape"].includes(ev.key)) {
         return;
       }
       if (ev.key === "?") {
@@ -10244,6 +10947,7 @@ input[type="range"] {
           if (state.activeDrill === "onenote") state.onRunning ? stopOneNote() : startOneNote();
           else if (state.activeDrill === "shapes") $("shStartBtn").click();
           else if (state.activeDrill === "findear") $("feStartBtn").click();
+          else if (state.activeDrill === "chordtone") $("ctPlayBtn").click();
           else $("eqPlayBtn").click();
         }
       } else if (state.mode === "jam") {
@@ -10276,11 +10980,18 @@ input[type="range"] {
         } else if (ev.key === "[") {
           cycleLickInCategory(-1);
         } else if (ev.key === "m" || ev.key === "M") {
-          const order = ["lick", "both", "band"];
+          const order = ["lick", "both", "echo", "band"];
           state.lickAudioMode = order[(order.indexOf(state.lickAudioMode) + 1) % order.length];
           setSegmentedActive("lickAudioGroup", "laudio", state.lickAudioMode);
           if (audio.isPlaying && audio.lickConfig) {
             audio.lickConfig.audioMode = state.lickAudioMode;
+            if (state.lickAudioMode === "echo") {
+              audio.lickConfig.echoPhase = "call";
+              state.lickEchoPhase = "call";
+            } else {
+              state.lickEchoPhase = null;
+            }
+            syncLickBeatDots();
           }
         }
       } else if (state.mode === "scales") {
@@ -10313,9 +11024,10 @@ input[type="range"] {
         renderBassView();
       }
     };
-    // Re-acquire Wake Lock if user returns to tab while playback/drill is still running
+    // Re-acquire Wake Lock and resume AudioContext if user returns to tab while playback/drill is running
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && (audio.isPlaying || state.drillRunning)) {
+        audio.ensureContext();
         requestWakeLock();
       }
     });
@@ -10343,6 +11055,7 @@ input[type="range"] {
     bindEvents();
     rebuildProgression();
     renderQuizButtons();
+    renderChordToneButtons();
     syncLoopRangeUi();
     applyAutoCollapseForViewport();
     syncMobileControlsBar();

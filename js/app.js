@@ -55,8 +55,8 @@
     loopPickStartIdx: -1,
     mobileControlsCollapsed: false,
 
-    // Tab 2: Overhauled Drills state (4 focused drills)
-    activeDrill: "earquiz", // "onenote" | "shapes" | "findear" | "earquiz"
+    // Tab 2: Overhauled Drills state (5 focused drills)
+    activeDrill: "earquiz", // "onenote" | "shapes" | "findear" | "earquiz" | "chordtone"
     drillRunning: false,
     // 2.1 One Note (All 6 Strings)
     onOrder: "circle4", // "circle4" | "random" | "single"
@@ -67,11 +67,14 @@
     onBpm: 50,
     onRefNote: true,
     onRunning: false,
-    onTimerId: null,
     onDeck: [],
     onDeckIdx: 0,
     onSeqPos: -1,
     onBreather: 0,
+    onVisualNote: null,
+    onVisualNextNote: null,
+    onVisualStrIdx: -1,
+    onVisualBreather: 0,
     // 2.2 Interval Shapes
     shPool: "blues", // "blues" | "all"
     shStr: "ea", // "ea" | "eadg"
@@ -104,13 +107,25 @@
     eqAnswered: false,
     eqPickedSemi: null,
     eqCompareSemi: null,
+    // 2.5 Chord-Tone Ear Quiz (degree heard over I7 / i7 harmony)
+    ctChordType: "dom7", // "dom7" | "min7"
+    ctPool: "blues", // "core" | "blues"
+    ctKeyChoice: "A", // "A".."Ab" or "random"
+    ctResolve: true,
+    ctScoreOk: 0,
+    ctScoreTot: 0,
+    ctCur: null,
+    ctAnswered: false,
+    ctPickedSemi: null,
+    ctCompareSemi: null,
 
     // Tab 3: Blues Phrasing & Turnarounds state
     lickKey: "A",
     lickCategory: "turnarounds",
     lickId: "turn_chromatic_pedal",
     lickData: null,
-    lickAudioMode: "both", // "lick" | "both" | "band"
+    lickAudioMode: "both", // "lick" | "both" | "echo" | "band"
+    lickEchoPhase: null, // null | "call" | "response"
     lickTone: "amp", // "amp" | "clean" | "rhodes"
     lickVolume: 1.0, // 0.0 .. 1.5
     lickFeel: "shuffle",
@@ -339,7 +354,7 @@
     } else if (state.mode === "drill") {
       title = "Drills Shortcuts";
       rows = [
-        ["Start / Stop / Play Interval", "Space"],
+        ["Start / Stop / Play Quiz", "Space"],
         ["Click Fret (PC)", "Hear Pitch"],
         ["Toggle This Card", "?"],
       ];
@@ -349,7 +364,7 @@
         ["Play / Stop Lick", "Space"],
         ["Step Previous / Next Note", "← / →"],
         ["Previous / Next Lick", "[ / ]"],
-        ["Cycle Audio Mode", "M"],
+        ["Cycle Audio Mode (incl. Echo)", "M"],
         ["Click Fret / TAB Note", "Hear Note"],
         ["Toggle This Card", "?"],
       ];
@@ -840,6 +855,27 @@
 
   function syncLickBeatDots() {
     $("lickCountInTag").classList.toggle("hidden", !state.lickIsCountIn);
+    const echoTag = $("lickEchoTag");
+    const tabWrap = $("lickTabSection") ? $("lickTabSection").querySelector(".tab-wrap") : null;
+    const showEcho = Boolean(
+      audio.isPlaying &&
+        state.lickAudioMode === "echo" &&
+        !state.lickIsCountIn &&
+        state.lickEchoPhase
+    );
+    if (echoTag) {
+      echoTag.classList.toggle("hidden", !showEcho);
+      if (showEcho) {
+        const isResp = state.lickEchoPhase === "response";
+        echoTag.textContent = isResp ? "YOUR TURN (ECHO)" : "LISTEN (CALL)";
+        echoTag.classList.toggle("is-response", isResp);
+      } else {
+        echoTag.classList.remove("is-response");
+      }
+    }
+    if (tabWrap) {
+      tabWrap.classList.toggle("echo-response-active", Boolean(showEcho && state.lickEchoPhase === "response"));
+    }
     $("lickBeatDots")
       .querySelectorAll(".beat-dot")
       .forEach((dot) => {
@@ -1005,7 +1041,10 @@
     // 4. Clickable TAB note events
     state.lickEventXs = [];
     lick.events.forEach((ev) => {
-      const x = xForBarBeat(ev.bar, ev.beat);
+      const effBeat = Licks.getEffectiveEventBeat
+        ? Licks.getEffectiveEventBeat(ev, lick.events, lick.feel)
+        : ev.beat;
+      const x = xForBarBeat(ev.bar, effBeat);
       state.lickEventXs[ev.index] = x;
 
       const g = svgEl("g", {
@@ -1159,6 +1198,7 @@
     releaseWakeLock();
     state.lickCurrentBeat = -1;
     state.lickIsCountIn = false;
+    state.lickEchoPhase = null;
     state.bassActiveStepIndex = -1;
     state.bassLiveBarObj = null;
     state.bassLiveNextBarObj = null;
@@ -1176,6 +1216,7 @@
       return;
     }
     state.lickActiveEventIdx = -1;
+    state.lickEchoPhase = state.lickAudioMode === "echo" ? "call" : null;
     syncTabActiveHighlight();
     $("lickPlayBtn").textContent = "■ Stop";
     $("lickPlayBtn").classList.add("playing");
@@ -1188,10 +1229,11 @@
       feel: state.lickFeel,
       bpm: state.lickBpm,
       countIn: state.lickCountIn,
-      onBeatVisual: ({ barIndex, beatIndex, isCountIn }) => {
+      onBeatVisual: ({ barIndex, beatIndex, isCountIn, echoPhase }) => {
         state.lickCurrentBar = barIndex;
         state.lickCurrentBeat = beatIndex;
         state.lickIsCountIn = Boolean(isCountIn);
+        state.lickEchoPhase = echoPhase || null;
         syncLickBarsStripClasses();
         syncLickBeatDots();
       },
@@ -1204,6 +1246,7 @@
         releaseWakeLock();
         state.lickCurrentBeat = -1;
         state.lickIsCountIn = false;
+        state.lickEchoPhase = null;
         state.bassActiveStepIndex = -1;
         state.bassLiveBarObj = null;
         state.bassLiveNextBarObj = null;
@@ -1214,6 +1257,7 @@
         renderBassView();
       },
     });
+    syncLickBeatDots();
     syncMobileControlsBar();
   }
 
@@ -1277,21 +1321,20 @@
   }
 
   function renderOneNoteStage() {
-    const note = currentOneNote();
+    const note = state.onRunning && state.onVisualNote ? state.onVisualNote : currentOneNote();
+    const nextNote = state.onRunning && state.onVisualNextNote ? state.onVisualNextNote : nextOneNoteName();
     const pc = Theory.DRILL_NOTE_PC[note];
-    const seq = getOneNoteStringSeq();
-    const activeStrIdx =
-      state.onRunning && state.onBreather === 0 && state.onSeqPos >= 0 ? seq[state.onSeqPos] : -1;
+    const activeStrIdx = state.onRunning && state.onVisualBreather === 0 ? state.onVisualStrIdx : -1;
 
     const badge = $("onBadge");
-    if (state.onBreather > 0) {
+    if (state.onRunning && state.onVisualBreather > 0) {
       badge.textContent = "Next";
       badge.classList.add("breather");
     } else {
       badge.textContent = note;
       badge.classList.remove("breather");
     }
-    $("onNextPreview").innerHTML = `Next up: <strong>${nextOneNoteName()}</strong>`;
+    $("onNextPreview").innerHTML = `Next up: <strong>${nextNote}</strong>`;
 
     const strip = $("onStringStrip");
     strip.innerHTML = "";
@@ -1308,15 +1351,27 @@
     renderFretboard();
   }
 
-  function stepOneNoteBeat() {
+  // v12: Sample-accurate Web Audio lookahead beat scheduler for One Note (All 6 Strings)
+  function scheduleOneNoteBeat(beatTime) {
     if (!state.onRunning) return;
     if (state.onBreather > 0) {
-      audio.playMetronomeClick(false);
-      $("onMain").innerHTML = `Get ready for <span class="hl-blue">${currentOneNote()}</span>… (${state.onBreather})`;
+      const breatherCount = state.onBreather;
+      const note = currentOneNote();
+      const nextNote = nextOneNoteName();
       state.onBreather--;
-      renderOneNoteStage();
+      audio.playStickClickAt(beatTime, false);
+      audio.scheduleUiAt(beatTime, () => {
+        if (!state.onRunning) return;
+        state.onVisualNote = note;
+        state.onVisualNextNote = nextNote;
+        state.onVisualStrIdx = -1;
+        state.onVisualBreather = breatherCount;
+        $("onMain").innerHTML = `Get ready for <span class="hl-blue">${note}</span>… (${breatherCount})`;
+        renderOneNoteStage();
+      });
       return;
     }
+
     const seq = getOneNoteStringSeq();
     state.onSeqPos++;
     if (state.onSeqPos >= seq.length) {
@@ -1329,24 +1384,36 @@
         }
       }
       state.onBreather = 2;
-      stepOneNoteBeat();
+      scheduleOneNoteBeat(beatTime);
       return;
     }
+
     const si = seq[state.onSeqPos];
+    const isAccent = state.onSeqPos === 0;
     const s = Theory.STRINGS[si];
     const note = currentOneNote();
+    const nextNote = nextOneNoteName();
     const pc = Theory.DRILL_NOTE_PC[note];
     const fret = fretForNoteOnString(pc, s.openMidi);
     const midi = s.openMidi + fret;
-    audio.playMetronomeClick(state.onSeqPos === 0);
+
+    audio.playStickClickAt(beatTime, isAccent);
     if (state.onRefNote) {
-      audio.playDrillNote(midi, 0.008, Math.min(0.95, (60 / state.onBpm) * 0.85), 0.78);
+      audio.playDrillNoteAt(midi, beatTime + 0.008, Math.min(0.95, (60 / state.onBpm) * 0.85), 0.78);
     }
+
     const sName = si === 5 ? "Low E" : si === 0 ? "High e" : s.label;
-    $("onMain").innerHTML =
-      `Play <span class="hl-amber">${note}</span> on <span class="hl-blue">${sName} string</span>` +
-      (state.onGuide !== "hidden" ? ` (Fret ${fret})` : "");
-    renderOneNoteStage();
+    audio.scheduleUiAt(beatTime, () => {
+      if (!state.onRunning) return;
+      state.onVisualNote = note;
+      state.onVisualNextNote = nextNote;
+      state.onVisualStrIdx = si;
+      state.onVisualBreather = 0;
+      $("onMain").innerHTML =
+        `Play <span class="hl-amber">${note}</span> on <span class="hl-blue">${sName} string</span>` +
+        (state.onGuide !== "hidden" ? ` (Fret ${fret})` : "");
+      renderOneNoteStage();
+    });
   }
 
   function startOneNote() {
@@ -1354,20 +1421,30 @@
     state.onRunning = true;
     state.onSeqPos = -1;
     state.onBreather = 0;
+    state.onVisualNote = currentOneNote();
+    state.onVisualNextNote = nextOneNoteName();
+    state.onVisualStrIdx = -1;
+    state.onVisualBreather = 0;
     $("onStartBtn").textContent = "■ Stop";
     $("onStartBtn").classList.add("playing");
     updateDrillRunningFlag();
-    stepOneNoteBeat();
-    window.clearInterval(state.onTimerId);
-    state.onTimerId = window.setInterval(stepOneNoteBeat, Math.round(60000 / state.onBpm));
+    audio.startMetronome({
+      bpm: state.onBpm,
+      onScheduleBeat: scheduleOneNoteBeat,
+    });
   }
 
   function stopOneNote() {
     state.onRunning = false;
-    window.clearInterval(state.onTimerId);
-    state.onTimerId = null;
+    if (audio.isPlaying && audio.playbackKind === "metronome") {
+      audio.stop();
+    }
     state.onSeqPos = -1;
     state.onBreather = 0;
+    state.onVisualNote = null;
+    state.onVisualNextNote = null;
+    state.onVisualStrIdx = -1;
+    state.onVisualBreather = 0;
     $("onStartBtn").textContent = "▶ Start";
     $("onStartBtn").classList.remove("playing");
     updateDrillRunningFlag();
@@ -1668,16 +1745,140 @@
     }
   }
 
+  // --- 2.5 Chord-Tone Ear Quiz (Hear a degree over sustained I7 or i7 harmony) ---
+  function pickChordToneRoot() {
+    const map = Theory.QUIZ_ROOTS;
+    if (state.ctKeyChoice === "random") {
+      const list = Object.values(map);
+      return list[Math.floor(Math.random() * list.length)];
+    }
+    return map[state.ctKeyChoice] || map.A;
+  }
+
+  function buildChordToneChordObj(rootName, chordType) {
+    const vampKey = rootName === "Gb" ? "F#" : rootName;
+    const quality = chordType === "min7" ? "m7" : "7";
+    const bar = Theory.buildVampBarObj(vampKey, quality);
+    const displayLabel = `${rootName}${chordType === "min7" ? "m7" : "7"}`;
+    return { ...bar.chord, name: displayLabel };
+  }
+
+  function chordToneTargetMidi(rootMidi, semi) {
+    let m = rootMidi + semi;
+    // Keep target guitar note singing clearly above the Rhodes chord bed (MIDI 58..74)
+    if (m < 58) m += 12;
+    return m;
+  }
+
+  function renderChordToneButtons() {
+    const grid = $("ctButtonsGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    const semis =
+      (Theory.CT_POOLS[state.ctChordType] && Theory.CT_POOLS[state.ctChordType][state.ctPool]) ||
+      Theory.CT_POOLS.dom7.blues;
+    semis.forEach((semi) => {
+      const deg = Theory.CT_DEGREES[semi];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "quiz-btn";
+      if (state.ctAnswered && state.ctCur) {
+        if (semi === state.ctCur.semi) btn.classList.add("is-correct");
+        else if (semi === state.ctPickedSemi) btn.classList.add("is-wrong");
+        if (semi === state.ctCompareSemi) btn.classList.add("is-comparing");
+      }
+      btn.innerHTML = `<span class="q-sym">${deg.sym}</span><span class="q-name">${deg.name}</span>`;
+      btn.addEventListener("click", () => onChordToneGuess(semi));
+      grid.appendChild(btn);
+    });
+    const chordLbl = state.ctCur
+      ? state.ctCur.chordObj.name
+      : state.ctKeyChoice === "random"
+        ? (state.ctChordType === "min7" ? "i7" : "I7")
+        : `${state.ctKeyChoice}${state.ctChordType === "min7" ? "m7" : "7"}`;
+    $("ctChordBtn").textContent = `♪ Hear ${chordLbl}`;
+    const pct = state.ctScoreTot ? Math.round((state.ctScoreOk / state.ctScoreTot) * 100) : 0;
+    $("ctScore").textContent = state.ctScoreTot ? `${state.ctScoreOk} / ${state.ctScoreTot} (${pct}%)` : "0 / 0";
+  }
+
+  function startNewChordToneQuestion() {
+    audio.ensureContext();
+    const semis =
+      (Theory.CT_POOLS[state.ctChordType] && Theory.CT_POOLS[state.ctChordType][state.ctPool]) ||
+      Theory.CT_POOLS.dom7.blues;
+    let semi = semis[Math.floor(Math.random() * semis.length)];
+    if (state.ctCur && semis.length > 1 && semi === state.ctCur.semi) {
+      semi = semis[(semis.indexOf(semi) + 1 + Math.floor(Math.random() * (semis.length - 1))) % semis.length];
+    }
+    const root = pickChordToneRoot();
+    const chordObj = buildChordToneChordObj(root.name, state.ctChordType);
+    const targetMidi = chordToneTargetMidi(root.midi, semi);
+    state.ctCur = { root, chordObj, chordType: state.ctChordType, semi, targetMidi };
+    state.ctAnswered = false;
+    state.ctPickedSemi = null;
+    state.ctCompareSemi = null;
+
+    const poolLbl = state.ctPool === "core" ? "Core 4" : "Blues Palette (8)";
+    const fb = $("ctFeedback");
+    fb.className = "quiz-feedback";
+    fb.innerHTML = `<span>Listen to the note over <strong>${chordObj.name}</strong> — tap its chord degree</span><span class="quiz-subhint">${chordObj.name} · ${poolLbl}</span>`;
+    renderChordToneButtons();
+    renderFretboard();
+    audio.playChordToneQuiz(chordObj, targetMidi, false);
+  }
+
+  function onChordToneGuess(semi) {
+    audio.ensureContext();
+    if (!state.ctCur) {
+      startNewChordToneQuestion();
+      return;
+    }
+    const { root, chordObj, chordType, semi: targetSemi, targetMidi } = state.ctCur;
+    if (state.ctAnswered) {
+      state.ctCompareSemi = semi;
+      const deg = Theory.CT_DEGREES[semi];
+      const cmpMidi = chordToneTargetMidi(root.midi, semi);
+      const tNote = quizNoteName(root.name, cmpMidi, semi);
+      $("ctFeedback").innerHTML =
+        `<span>Comparing: <strong>${deg.name} (${deg.sym} · ${tNote})</strong> over ${chordObj.name}</span><span class="quiz-subhint">Tap Next → when ready</span>`;
+      audio.playChordToneQuiz(chordObj, cmpMidi, false);
+      renderChordToneButtons();
+      renderFretboard();
+      return;
+    }
+    state.ctAnswered = true;
+    state.ctPickedSemi = semi;
+    state.ctScoreTot++;
+    const correct = semi === targetSemi;
+    if (correct) state.ctScoreOk++;
+    const ansDeg = Theory.CT_DEGREES[targetSemi];
+    const tNote = quizNoteName(root.name, targetMidi, targetSemi);
+    const fb = $("ctFeedback");
+    fb.className = "quiz-feedback " + (correct ? "correct" : "wrong");
+    if (correct) {
+      fb.innerHTML = `<span>✓ Correct! ${ansDeg.name} (${ansDeg.sym} · ${tNote}) over ${chordObj.name}</span><span class="quiz-subhint">Tap any degree to A/B compare, or Next →</span>`;
+    } else {
+      const pickedDeg = Theory.CT_DEGREES[semi];
+      fb.innerHTML = `<span>✗ You picked ${pickedDeg.sym} — it was <strong>${ansDeg.name} (${ansDeg.sym} · ${tNote})</strong> over ${chordObj.name}</span><span class="quiz-subhint">Tap ${pickedDeg.sym} and ${ansDeg.sym} to compare!</span>`;
+    }
+    renderChordToneButtons();
+    renderFretboard();
+    if (state.ctResolve) {
+      const resSteps = chordType === "min7" ? ansDeg.resMin : ansDeg.resDom;
+      audio.playChordToneResolution(chordObj, targetMidi - targetSemi, resSteps);
+    } else {
+      audio.stopDrillAudio();
+    }
+  }
+
   function buildDrillFretboardPayload() {
     const markers = [];
     let highlightStringIdx = -1;
 
     if (state.activeDrill === "onenote") {
-      const note = currentOneNote();
+      const note = state.onRunning && state.onVisualNote ? state.onVisualNote : currentOneNote();
       const pc = Theory.DRILL_NOTE_PC[note];
-      const seq = getOneNoteStringSeq();
-      highlightStringIdx =
-        state.onRunning && state.onBreather === 0 && state.onSeqPos >= 0 ? seq[state.onSeqPos] : -1;
+      highlightStringIdx = state.onRunning && state.onVisualBreather === 0 ? state.onVisualStrIdx : -1;
       if (state.onGuide === "show") {
         [5, 4, 3, 2, 1, 0].forEach((si) => {
           const fret = fretForNoteOnString(pc, Theory.STRINGS[si].openMidi);
@@ -1766,6 +1967,36 @@
           pulse: true,
         });
       }
+    } else if (state.activeDrill === "chordtone" && state.ctCur && state.ctAnswered) {
+      const { root, semi } = state.ctCur;
+      const showSemi = state.ctCompareSemi !== null ? state.ctCompareSemi : semi;
+      const color = state.ctCompareSemi !== null ? "#38bdf8" : "#10b981";
+      const tMidi = chordToneTargetMidi(root.midi, showSemi);
+      markers.push({
+        stringIndex: root.stringIndex,
+        fret: root.fret,
+        label: "R",
+        color: "#f59e0b",
+        textColor: "#140d00",
+      });
+      let best = null;
+      for (let si = root.stringIndex; si >= 0; si--) {
+        const f = tMidi - Theory.STRINGS[si].openMidi;
+        if (f >= 0 && f <= 12) {
+          const dist = Math.abs(f - root.fret) + (si === root.stringIndex ? 0.5 : 0);
+          if (!best || dist < best.dist) best = { stringIndex: si, fret: f, dist };
+        }
+      }
+      if (best) {
+        markers.push({
+          stringIndex: best.stringIndex,
+          fret: best.fret,
+          label: Theory.CT_DEGREES[showSemi].sym,
+          color,
+          textColor: "#041b29",
+          pulse: true,
+        });
+      }
     }
 
     const sig =
@@ -1779,11 +2010,12 @@
 
   function switchDrillSubmode(id) {
     stopDrill();
+    audio.stopDrillAudio();
     state.activeDrill = id;
     $("drillSwitcher")
       .querySelectorAll(".drill-pill")
       .forEach((b) => b.classList.toggle("active", b.dataset.drill === id));
-    ["onenote", "shapes", "findear", "earquiz"].forEach((k) => {
+    ["onenote", "shapes", "findear", "earquiz", "chordtone"].forEach((k) => {
       $(`cfg-${k}`).classList.toggle("hidden", k !== id);
       $(`stage-${k}`).classList.toggle("hidden", k !== id);
     });
@@ -1795,6 +2027,9 @@
     } else if (id === "earquiz") {
       renderQuizButtons();
       renderFretboard();
+    } else if (id === "chordtone") {
+      renderChordToneButtons();
+      renderFretboard();
     } else {
       renderFretboard();
     }
@@ -1805,6 +2040,7 @@
     state.scalesSweepTimers.forEach((id) => window.clearTimeout(id));
     state.scalesSweepTimers = [];
     state.scalesSweepKey = null;
+    audio.stopDrillAudio();
   }
 
   function getActiveScaleOrArp() {
@@ -2018,23 +2254,29 @@
     if (!asc.length) return;
     const desc = asc.slice(0, -1).reverse();
     const seq = [...asc, ...desc];
-    const stepMs = state.scalesSubmode === "arps" ? 260 : 210;
+    const stepSec = state.scalesSubmode === "arps" ? 0.26 : 0.21;
+    const baseTime = audio.ctx.currentTime + 0.04;
+    const latMs = audio._outputLatencyMs();
 
+    // v12: Schedule audio notes sample-accurately on Web Audio clock; keep timers only for spotlight ring
     seq.forEach((n, idx) => {
+      const noteTime = baseTime + idx * stepSec;
+      audio.playDrillNoteAt(n.midi, noteTime, 0.5, 0.9);
+      const visDelay = Math.max(0, (noteTime - audio.ctx.currentTime) * 1000 + latMs);
       state.scalesSweepTimers.push(
         window.setTimeout(() => {
           if (state.mode !== "scales") return;
           state.scalesSweepKey = n.keyStr;
-          audio.playDrillNote(n.midi, 0, 0.5, 0.9);
           renderFretboard();
-        }, idx * stepMs)
+        }, visDelay)
       );
     });
+    const endDelay = Math.max(0, (baseTime + seq.length * stepSec - audio.ctx.currentTime) * 1000 + latMs + 240);
     state.scalesSweepTimers.push(
       window.setTimeout(() => {
         state.scalesSweepKey = null;
         if (state.mode === "scales") renderFretboard();
-      }, seq.length * stepMs + 260)
+      }, endDelay)
     );
   }
 
@@ -2076,10 +2318,12 @@
     if (audio.isPlaying) {
       if (state.mode === "lick") stopLickPlayback();
       else if (state.mode === "scales") stopScalesBacking();
+      else if (state.mode === "drill") stopDrill();
       else togglePlay();
     }
     stopScalesSweep();
     if (state.drillRunning || state.feRepeatTimerId !== null) stopDrill();
+    audio.stopDrillAudio();
     cancelLoopRangePick();
     $("shortcutsWrap").classList.remove("open");
 
@@ -2421,9 +2665,8 @@
     $("onBpmSlider").addEventListener("input", (ev) => {
       state.onBpm = Number(ev.target.value);
       $("onBpmVal").textContent = String(state.onBpm);
-      if (state.onRunning) {
-        window.clearInterval(state.onTimerId);
-        state.onTimerId = window.setInterval(stepOneNoteBeat, Math.round(60000 / state.onBpm));
+      if (state.onRunning && audio.playbackKind === "metronome") {
+        audio.bpm = state.onBpm;
       }
     });
     $("onRefNote").addEventListener("change", (ev) => {
@@ -2434,6 +2677,10 @@
       if (state.onOrder !== "single") state.onDeckIdx++;
       state.onSeqPos = -1;
       state.onBreather = 0;
+      state.onVisualNote = null;
+      state.onVisualNextNote = null;
+      state.onVisualStrIdx = -1;
+      state.onVisualBreather = 0;
       if (!state.onRunning) {
         $("onMain").innerHTML = `Ready — press <span class="hl-green">Start</span> to find every <span class="hl-amber">${currentOneNote()}</span>`;
       }
@@ -2573,6 +2820,55 @@
       renderQuizButtons();
     });
 
+    // 2.5 Chord-Tone Ear Quiz bindings
+    function resetChordToneIdlePrompt() {
+      state.ctCur = null;
+      state.ctAnswered = false;
+      state.ctPickedSemi = null;
+      state.ctCompareSemi = null;
+      audio.stopDrillAudio();
+      const keyLbl =
+        state.ctKeyChoice === "random"
+          ? `Random Key (${state.ctChordType === "min7" ? "i7" : "I7"})`
+          : `${state.ctKeyChoice}${state.ctChordType === "min7" ? "m7" : "7"}`;
+      const poolLbl = state.ctPool === "core" ? "Core 4" : "Blues Palette (8)";
+      const fb = $("ctFeedback");
+      fb.className = "quiz-feedback";
+      fb.innerHTML = `<span>Tap <strong>♪ Play Chord + Note</strong> (or <strong>Next →</strong>) to hear a degree over the chord</span><span class="quiz-subhint">${keyLbl} · ${poolLbl}</span>`;
+      renderChordToneButtons();
+      renderFretboard();
+    }
+    bindSegVal("ctChordSeg", (v) => {
+      state.ctChordType = v;
+      resetChordToneIdlePrompt();
+    });
+    bindSegVal("ctPoolSeg", (v) => {
+      state.ctPool = v;
+      resetChordToneIdlePrompt();
+    });
+    $("ctKeySelect").addEventListener("change", (ev) => {
+      state.ctKeyChoice = ev.target.value;
+      resetChordToneIdlePrompt();
+    });
+    $("ctResolve").addEventListener("change", (ev) => {
+      state.ctResolve = ev.target.checked;
+    });
+    $("ctPlayBtn").addEventListener("click", () => {
+      if (!state.ctCur) startNewChordToneQuestion();
+      else audio.playChordToneQuiz(state.ctCur.chordObj, state.ctCur.targetMidi, false);
+    });
+    $("ctChordBtn").addEventListener("click", () => {
+      const root = state.ctCur ? state.ctCur.root : pickChordToneRoot();
+      const chordObj = state.ctCur ? state.ctCur.chordObj : buildChordToneChordObj(root.name, state.ctChordType);
+      audio.playChordToneQuiz(chordObj, root.midi, true);
+    });
+    $("ctNextBtn").addEventListener("click", startNewChordToneQuestion);
+    $("ctResetScore").addEventListener("click", () => {
+      state.ctScoreOk = 0;
+      state.ctScoreTot = 0;
+      renderChordToneButtons();
+    });
+
     // --- Tab 4: Scales & Arpeggios Controls ---
     $("scalesSubmodeGroup").addEventListener("click", (ev) => {
       const b = ev.target.closest(".seg-btn");
@@ -2707,6 +3003,13 @@
       setSegmentedActive("lickAudioGroup", "laudio", state.lickAudioMode);
       if (audio.isPlaying && audio.lickConfig) {
         audio.lickConfig.audioMode = state.lickAudioMode;
+        if (state.lickAudioMode === "echo") {
+          audio.lickConfig.echoPhase = "call";
+          state.lickEchoPhase = "call";
+        } else {
+          state.lickEchoPhase = null;
+        }
+        syncLickBeatDots();
       }
     });
 
@@ -2770,9 +3073,27 @@
 
     $("lickPlayBtn").addEventListener("click", toggleLickPlay);
 
+    // v12: Blur <select> after picking an option so Space/hotkeys immediately work again on desktop
+    document.addEventListener("change", (ev) => {
+      if (ev.target && ev.target.tagName === "SELECT") {
+        ev.target.blur();
+      }
+    });
+
     // --- Keyboard Shortcuts ---
     window.addEventListener("keydown", (ev) => {
-      if (ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "SELECT")) {
+      const tgt = ev.target;
+      const tag = tgt ? tgt.tagName : "";
+      const inputType = tag === "INPUT" ? (tgt.type || "text").toLowerCase() : "";
+      const isTextEntry =
+        tag === "TEXTAREA" ||
+        (tgt && tgt.isContentEditable) ||
+        (tag === "INPUT" && ["text", "search", "email", "number", "password", "url"].includes(inputType));
+      if (isTextEntry) return;
+      if (tag === "INPUT" && inputType === "range" && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) {
+        return;
+      }
+      if (tag === "SELECT" && ["ArrowUp", "ArrowDown", "Enter", "Escape"].includes(ev.key)) {
         return;
       }
       if (ev.key === "?") {
@@ -2792,6 +3113,7 @@
           if (state.activeDrill === "onenote") state.onRunning ? stopOneNote() : startOneNote();
           else if (state.activeDrill === "shapes") $("shStartBtn").click();
           else if (state.activeDrill === "findear") $("feStartBtn").click();
+          else if (state.activeDrill === "chordtone") $("ctPlayBtn").click();
           else $("eqPlayBtn").click();
         }
       } else if (state.mode === "jam") {
@@ -2824,11 +3146,18 @@
         } else if (ev.key === "[") {
           cycleLickInCategory(-1);
         } else if (ev.key === "m" || ev.key === "M") {
-          const order = ["lick", "both", "band"];
+          const order = ["lick", "both", "echo", "band"];
           state.lickAudioMode = order[(order.indexOf(state.lickAudioMode) + 1) % order.length];
           setSegmentedActive("lickAudioGroup", "laudio", state.lickAudioMode);
           if (audio.isPlaying && audio.lickConfig) {
             audio.lickConfig.audioMode = state.lickAudioMode;
+            if (state.lickAudioMode === "echo") {
+              audio.lickConfig.echoPhase = "call";
+              state.lickEchoPhase = "call";
+            } else {
+              state.lickEchoPhase = null;
+            }
+            syncLickBeatDots();
           }
         }
       } else if (state.mode === "scales") {
@@ -2861,9 +3190,10 @@
         renderBassView();
       }
     };
-    // Re-acquire Wake Lock if user returns to tab while playback/drill is still running
+    // Re-acquire Wake Lock and resume AudioContext if user returns to tab while playback/drill is running
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && (audio.isPlaying || state.drillRunning)) {
+        audio.ensureContext();
         requestWakeLock();
       }
     });
@@ -2891,6 +3221,7 @@
     bindEvents();
     rebuildProgression();
     renderQuizButtons();
+    renderChordToneButtons();
     syncLoopRangeUi();
     applyAutoCollapseForViewport();
     syncMobileControlsBar();
