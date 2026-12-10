@@ -68,11 +68,11 @@
     onPool: "naturals", // "naturals" | "all12"
     onSingle: "E",
     onStrSet: "all6", // "all6" | "dgb"
-    onDir: "up", // "up" | "updown"
+    onDir: "updown", // "up" | "updown" (default Up & Back)
     onGuide: "show", // "show" | "flash" | "hidden"
-    onSpeedSec: 5, // 7 (Very Slow) | 5 (Slow) | 3 (Fast) | 1 (Very Fast)
+    onSpeedSec: 5, // 7 (Very Slow) | 5 (Slow) | 3 (Medium) | 1.5 (Fast) | 1 (Very Fast)
     onMode: "auto", // "auto" | "manual"
-    onPauseSec: 10, // 0 | 3 | 5 | 10 | 15 | 20
+    onPauseSec: 10, // 0 | 0.75 | 1.5 | 3 | 5 | 10 | 15 | 20
     onRefNote: true,
     onRunning: false,
     onFinishedManualPass: false,
@@ -89,18 +89,18 @@
     shPool: "blues", // "blues" | "all"
     shStr: "ea", // "ea" | "eadg"
     shMode: "auto", // "auto" | "manual"
-    shSec: 10, // 30 | 20 | 15 | 10
+    shSec: 10, // 30 | 20 | 15 | 10 | 7 | 4
     shRunning: false,
     shTimerId: null,
     shEndMs: 0,
     shPhase: "idle",
     shCur: null,
     // 2.3 Find by Ear
-    fePool: "naturals", // "naturals" | "all12"
+    fePool: "all12", // "naturals" | "all12" (default All 12)
     feMode: "auto", // "auto" | "manual"
-    feSec: 10, // 30 | 20 | 15 | 10
+    feSec: 10, // 20 | 15 | 10 | 5
     feAutoRepeat: true,
-    feStringHint: false,
+    feStringHint: true,
     feHintBias: "dgb", // "dgb" | "random"
     feRunning: false,
     feTimerId: null,
@@ -1423,7 +1423,10 @@
 
     const badge = $("onBadge");
     if (state.onRunning && state.onVisualPauseSec > 0) {
-      badge.textContent = `${state.onVisualPauseSec}s`;
+      const disp = Number.isInteger(state.onVisualPauseSec)
+        ? `${state.onVisualPauseSec}s`
+        : `${state.onVisualPauseSec.toFixed(2).replace(/0$/, "")}s`;
+      badge.textContent = disp;
       badge.classList.add("breather");
     } else {
       badge.textContent = note;
@@ -1453,22 +1456,26 @@
 
     if (state.onPauseRemaining > 0) {
       const remSec = state.onPauseRemaining;
+      const stepSec = Math.min(1.0, remSec);
       const note = currentOneNote();
       const nextNote = nextOneNoteName();
-      state.onPauseRemaining--;
+      state.onPauseRemaining = Math.max(0, Math.round((remSec - stepSec) * 1000) / 1000);
       if (remSec <= 2) {
         audio.playStickClickAt(beatTime, false);
       }
+      const disp = Number.isInteger(remSec)
+        ? `${remSec}s`
+        : `${remSec.toFixed(2).replace(/0$/, "")}s`;
       audio.scheduleUiAt(beatTime, () => {
         if (!state.onRunning || state.onEpoch !== epoch) return;
         state.onVisualNote = note;
         state.onVisualNextNote = nextNote;
         state.onVisualStrIdx = -1;
         state.onVisualPauseSec = remSec;
-        $("onMain").innerHTML = `Next up: <span class="hl-blue">${note}</span> in <strong>${remSec}s</strong>…`;
+        $("onMain").innerHTML = `Next up: <span class="hl-blue">${note}</span> in <strong>${disp}</strong>…`;
         renderOneNoteStage();
       });
-      return 1.0;
+      return stepSec;
     }
 
     const seq = getOneNoteStringSeq();
@@ -1992,7 +1999,7 @@
     $("ctScore").textContent = state.ctScoreTot ? `${state.ctScoreOk} / ${state.ctScoreTot} (${pct}%)` : "0 / 0";
   }
 
-  function startNewChordToneQuestion() {
+  function startNewChordToneQuestion(playMode) {
     audio.ensureContext();
     const semis =
       (Theory.CT_POOLS[state.ctChordType] && Theory.CT_POOLS[state.ctChordType][state.ctPool]) ||
@@ -2015,7 +2022,7 @@
     fb.innerHTML = `<span>Listen to the note over <strong>${chordObj.name}</strong> — tap its chord degree</span><span class="quiz-subhint">${chordObj.name} · ${poolLbl}</span>`;
     renderChordToneButtons();
     renderFretboard();
-    audio.playChordToneQuiz(chordObj, targetMidi, false);
+    audio.playChordToneQuiz(chordObj, targetMidi, playMode || "sequential");
   }
 
   function onChordToneGuess(semi) {
@@ -2898,8 +2905,8 @@
       state.onGuide = v;
       renderOneNoteStage();
     });
-    bindSegVal("onSpeedSeg", (v) => {
-      state.onSpeedSec = Number(v);
+    $("onSpeedSelect").addEventListener("change", (ev) => {
+      state.onSpeedSec = Number(ev.target.value);
       if (state.onRunning && audio.playbackKind === "metronome") {
         audio.setMetronomeIntervalSec(state.onSpeedSec);
       }
@@ -2911,6 +2918,15 @@
     });
     $("onPauseSelect").addEventListener("change", (ev) => {
       state.onPauseSec = Number(ev.target.value);
+      // Apply live on the fly even if currently inside a Note Pause countdown
+      if (state.onRunning && state.onPauseRemaining > 0) {
+        state.onPauseRemaining = Math.min(state.onPauseRemaining, state.onPauseSec);
+        if (state.onPauseRemaining <= 0) {
+          audio.pullMetronomeSoon(0.12);
+        } else {
+          audio.pullMetronomeSoon(Math.min(1.0, state.onPauseRemaining));
+        }
+      }
     });
     $("onRefNote").addEventListener("change", (ev) => {
       state.onRefNote = ev.target.checked;
@@ -3133,7 +3149,7 @@
       const poolLbl = state.ctPool === "core" ? "Core 4" : "Blues Palette (8)";
       const fb = $("ctFeedback");
       fb.className = "quiz-feedback";
-      fb.innerHTML = `<span>Tap <strong>♪ Play Chord + Note</strong> (or <strong>Next →</strong>) to hear a degree over the chord</span><span class="quiz-subhint">${keyLbl} · ${poolLbl}</span>`;
+      fb.innerHTML = `<span>Tap <strong>♪ Chord → Note</strong> (or <strong>Next →</strong>) to hear a degree over the chord</span><span class="quiz-subhint">${keyLbl} · ${poolLbl}</span>`;
       renderChordToneButtons();
       renderFretboard();
     }
@@ -3153,15 +3169,23 @@
       state.ctResolve = ev.target.checked;
     });
     $("ctPlayBtn").addEventListener("click", () => {
-      if (!state.ctCur) startNewChordToneQuestion();
-      else audio.playChordToneQuiz(state.ctCur.chordObj, state.ctCur.targetMidi, false);
+      if (!state.ctCur) startNewChordToneQuestion("sequential");
+      else audio.playChordToneQuiz(state.ctCur.chordObj, state.ctCur.targetMidi, "sequential");
+    });
+    $("ctTogetherBtn").addEventListener("click", () => {
+      if (!state.ctCur) startNewChordToneQuestion("together");
+      else audio.playChordToneQuiz(state.ctCur.chordObj, state.ctCur.targetMidi, "together");
+    });
+    $("ctNoteBtn").addEventListener("click", () => {
+      if (!state.ctCur) startNewChordToneQuestion("note");
+      else audio.playChordToneQuiz(state.ctCur.chordObj, state.ctCur.targetMidi, "note");
     });
     $("ctChordBtn").addEventListener("click", () => {
       const root = state.ctCur ? state.ctCur.root : pickChordToneRoot();
       const chordObj = state.ctCur ? state.ctCur.chordObj : buildChordToneChordObj(root.name, state.ctChordType);
-      audio.playChordToneQuiz(chordObj, root.midi, true);
+      audio.playChordToneQuiz(chordObj, root.midi, "chord");
     });
-    $("ctNextBtn").addEventListener("click", startNewChordToneQuestion);
+    $("ctNextBtn").addEventListener("click", () => startNewChordToneQuestion("sequential"));
     $("ctResetScore").addEventListener("click", () => {
       state.ctScoreOk = 0;
       state.ctScoreTot = 0;

@@ -2009,7 +2009,7 @@ input[type="range"] {
     <header class="topbar">
       <div class="brand">
         <div class="brand-title">Mike's 12-Bar Blues Chord-Tone Trainer</div>
-        <div class="brand-sub">v13 · 0–17 Frets · Universal Offline Single-File · TAB Layout (e → E)</div>
+        <div class="brand-sub">v14 · 0–17 Frets · Universal Offline Single-File · TAB Layout (e → E)</div>
       </div>
 
       <!-- TOUCH DEVICES ONLY: Collapse/expand controls + quick Play/Stop (hidden on mouse desktop) -->
@@ -2252,8 +2252,8 @@ input[type="range"] {
         <div class="control-group">
           <span class="label">Direction</span>
           <div id="onDirSeg" class="segmented">
-            <button type="button" class="seg-btn active" data-val="up">Up</button>
-            <button type="button" class="seg-btn" data-val="updown">Up &amp; Back</button>
+            <button type="button" class="seg-btn" data-val="up">Up</button>
+            <button type="button" class="seg-btn active" data-val="updown">Up &amp; Back</button>
           </div>
         </div>
         <div class="control-group">
@@ -2265,13 +2265,14 @@ input[type="range"] {
           </div>
         </div>
         <div class="control-group">
-          <span class="label">Speed</span>
-          <div id="onSpeedSeg" class="segmented">
-            <button type="button" class="seg-btn" data-val="7">Very Slow (7s)</button>
-            <button type="button" class="seg-btn active" data-val="5">Slow (5s)</button>
-            <button type="button" class="seg-btn" data-val="3">Fast (3s)</button>
-            <button type="button" class="seg-btn" data-val="1">Very Fast (1s)</button>
-          </div>
+          <label class="label" for="onSpeedSelect">Speed</label>
+          <select id="onSpeedSelect" class="root-select" aria-label="One Note speed">
+            <option value="7">Very Slow (7s)</option>
+            <option value="5" selected>Slow (5s)</option>
+            <option value="3">Medium (3s)</option>
+            <option value="1.5">Fast (1.5s)</option>
+            <option value="1">Very Fast (1s)</option>
+          </select>
         </div>
         <div class="control-group">
           <span class="label">Mode</span>
@@ -2284,6 +2285,8 @@ input[type="range"] {
           <label class="label" for="onPauseSelect">Note Pause</label>
           <select id="onPauseSelect" class="root-select" aria-label="Pause between notes">
             <option value="0">Off (0s)</option>
+            <option value="0.75">0.75s</option>
+            <option value="1.5">1.5s</option>
             <option value="3">3s</option>
             <option value="5">5s</option>
             <option value="10" selected>10s</option>
@@ -2327,6 +2330,8 @@ input[type="range"] {
             <button type="button" class="seg-btn" data-val="20">20s</button>
             <button type="button" class="seg-btn" data-val="15">15s</button>
             <button type="button" class="seg-btn active" data-val="10">10s</button>
+            <button type="button" class="seg-btn" data-val="7">7s</button>
+            <button type="button" class="seg-btn" data-val="4">4s</button>
           </div>
         </div>
       </div>
@@ -2336,8 +2341,8 @@ input[type="range"] {
         <div class="control-group">
           <span class="label">Note Pool</span>
           <div id="fePoolSeg" class="segmented">
-            <button type="button" class="seg-btn active" data-val="naturals">Naturals (7)</button>
-            <button type="button" class="seg-btn" data-val="all12">All 12</button>
+            <button type="button" class="seg-btn" data-val="naturals">Naturals (7)</button>
+            <button type="button" class="seg-btn active" data-val="all12">All 12</button>
           </div>
         </div>
         <div class="control-group">
@@ -2350,10 +2355,10 @@ input[type="range"] {
         <div id="fePaceWrap" class="control-group">
           <span class="label">Think Time</span>
           <div id="fePaceSeg" class="segmented">
-            <button type="button" class="seg-btn" data-val="30">30s</button>
             <button type="button" class="seg-btn" data-val="20">20s</button>
             <button type="button" class="seg-btn" data-val="15">15s</button>
             <button type="button" class="seg-btn active" data-val="10">10s</button>
+            <button type="button" class="seg-btn" data-val="5">5s</button>
           </div>
         </div>
         <div class="control-group">
@@ -2364,10 +2369,10 @@ input[type="range"] {
           <span class="label">String Hint</span>
           <div class="pos-inline">
             <label class="toggle-chip" title="Highlight one target string in yellow while hunting (all octave positions still reveal at the end)">
-              <input id="feStringHint" type="checkbox" />
+              <input id="feStringHint" type="checkbox" checked />
               <span>Yellow String</span>
             </label>
-            <div id="feHintBiasSeg" class="segmented chip-disabled">
+            <div id="feHintBiasSeg" class="segmented">
               <button type="button" class="seg-btn active" data-val="dgb">Prefer D–G–B</button>
               <button type="button" class="seg-btn" data-val="random">Pure Random</button>
             </div>
@@ -2568,14 +2573,16 @@ input[type="range"] {
             <button id="ctResetScore" type="button" class="btn-link">Reset</button>
           </div>
           <div class="stage-actions">
-            <button id="ctPlayBtn" type="button" class="btn btn-accent">♪ Play Chord + Note</button>
-            <button id="ctChordBtn" type="button" class="btn btn-ghost">♪ Hear A7</button>
-            <button id="ctNextBtn" type="button" class="btn btn-primary">Next →</button>
+            <button id="ctPlayBtn" type="button" class="btn btn-accent" title="Play chord then target note (Space)">♪ Chord → Note</button>
+            <button id="ctTogetherBtn" type="button" class="btn btn-ghost" title="Play chord and target note simultaneously">♪ Together</button>
+            <button id="ctNoteBtn" type="button" class="btn btn-ghost" title="Hear target note alone">♪ Hear Note</button>
+            <button id="ctChordBtn" type="button" class="btn btn-ghost" title="Hear backing chord alone">♪ Hear A7</button>
+            <button id="ctNextBtn" type="button" class="btn btn-primary" title="Next question (N or Enter)">Next →</button>
           </div>
         </div>
 
         <div id="ctFeedback" class="quiz-feedback">
-          <span>Tap <strong>♪ Play Chord + Note</strong> (or <strong>Next →</strong>) to hear a degree over the chord</span>
+          <span>Tap <strong>♪ Chord → Note</strong> (or <strong>Next →</strong>) to hear a degree over the chord</span>
           <span class="quiz-subhint">A7 · Blues Palette (8)</span>
         </div>
 
@@ -5686,6 +5693,14 @@ input[type="range"] {
       }
     }
 
+    pullMetronomeSoon(maxWaitSec) {
+      if (!this.ctx || !this.isPlaying || this.playbackKind !== "metronome") return;
+      const cap = Math.max(0.05, maxWaitSec || 0.15);
+      if (this.nextBeatTime > this.ctx.currentTime + cap) {
+        this.nextBeatTime = this.ctx.currentTime + cap;
+      }
+    }
+
     updateVampBar(barObj) {
       this.vampBarObj = barObj;
     }
@@ -6350,13 +6365,18 @@ input[type="range"] {
       }, (durationSec + 0.4) * 1000);
     }
 
-    playChordToneQuiz(chordObj, targetMidi, chordOnly) {
+    playChordToneQuiz(chordObj, targetMidi, mode) {
       if (!chordObj) return;
       this.ensureContext();
       this.stopDrillAudio();
       const now = this.ctx.currentTime + 0.015;
-      if (chordOnly) {
+      if (mode === true || mode === "chord") {
         this._playTrackedQuizChord(chordObj, now, 2.3, 0.50, 0.38);
+      } else if (mode === "note") {
+        this.playDrillNoteAt(targetMidi, now, 1.45, 1.04);
+      } else if (mode === "together") {
+        this._playTrackedQuizChord(chordObj, now, 2.35, 0.44, 0.34);
+        this.playDrillNoteAt(targetMidi, now, 1.85, 1.04);
       } else {
         this._playTrackedQuizChord(chordObj, now, 2.6, 0.44, 0.34);
         this.playDrillNoteAt(targetMidi, now + 0.72, 1.45, 1.04);
@@ -8131,11 +8151,11 @@ input[type="range"] {
     onPool: "naturals", // "naturals" | "all12"
     onSingle: "E",
     onStrSet: "all6", // "all6" | "dgb"
-    onDir: "up", // "up" | "updown"
+    onDir: "updown", // "up" | "updown" (default Up & Back)
     onGuide: "show", // "show" | "flash" | "hidden"
-    onSpeedSec: 5, // 7 (Very Slow) | 5 (Slow) | 3 (Fast) | 1 (Very Fast)
+    onSpeedSec: 5, // 7 (Very Slow) | 5 (Slow) | 3 (Medium) | 1.5 (Fast) | 1 (Very Fast)
     onMode: "auto", // "auto" | "manual"
-    onPauseSec: 10, // 0 | 3 | 5 | 10 | 15 | 20
+    onPauseSec: 10, // 0 | 0.75 | 1.5 | 3 | 5 | 10 | 15 | 20
     onRefNote: true,
     onRunning: false,
     onFinishedManualPass: false,
@@ -8152,18 +8172,18 @@ input[type="range"] {
     shPool: "blues", // "blues" | "all"
     shStr: "ea", // "ea" | "eadg"
     shMode: "auto", // "auto" | "manual"
-    shSec: 10, // 30 | 20 | 15 | 10
+    shSec: 10, // 30 | 20 | 15 | 10 | 7 | 4
     shRunning: false,
     shTimerId: null,
     shEndMs: 0,
     shPhase: "idle",
     shCur: null,
     // 2.3 Find by Ear
-    fePool: "naturals", // "naturals" | "all12"
+    fePool: "all12", // "naturals" | "all12" (default All 12)
     feMode: "auto", // "auto" | "manual"
-    feSec: 10, // 30 | 20 | 15 | 10
+    feSec: 10, // 20 | 15 | 10 | 5
     feAutoRepeat: true,
-    feStringHint: false,
+    feStringHint: true,
     feHintBias: "dgb", // "dgb" | "random"
     feRunning: false,
     feTimerId: null,
@@ -9486,7 +9506,10 @@ input[type="range"] {
 
     const badge = $("onBadge");
     if (state.onRunning && state.onVisualPauseSec > 0) {
-      badge.textContent = `${state.onVisualPauseSec}s`;
+      const disp = Number.isInteger(state.onVisualPauseSec)
+        ? `${state.onVisualPauseSec}s`
+        : `${state.onVisualPauseSec.toFixed(2).replace(/0$/, "")}s`;
+      badge.textContent = disp;
       badge.classList.add("breather");
     } else {
       badge.textContent = note;
@@ -9516,22 +9539,26 @@ input[type="range"] {
 
     if (state.onPauseRemaining > 0) {
       const remSec = state.onPauseRemaining;
+      const stepSec = Math.min(1.0, remSec);
       const note = currentOneNote();
       const nextNote = nextOneNoteName();
-      state.onPauseRemaining--;
+      state.onPauseRemaining = Math.max(0, Math.round((remSec - stepSec) * 1000) / 1000);
       if (remSec <= 2) {
         audio.playStickClickAt(beatTime, false);
       }
+      const disp = Number.isInteger(remSec)
+        ? `${remSec}s`
+        : `${remSec.toFixed(2).replace(/0$/, "")}s`;
       audio.scheduleUiAt(beatTime, () => {
         if (!state.onRunning || state.onEpoch !== epoch) return;
         state.onVisualNote = note;
         state.onVisualNextNote = nextNote;
         state.onVisualStrIdx = -1;
         state.onVisualPauseSec = remSec;
-        $("onMain").innerHTML = `Next up: <span class="hl-blue">${note}</span> in <strong>${remSec}s</strong>…`;
+        $("onMain").innerHTML = `Next up: <span class="hl-blue">${note}</span> in <strong>${disp}</strong>…`;
         renderOneNoteStage();
       });
-      return 1.0;
+      return stepSec;
     }
 
     const seq = getOneNoteStringSeq();
@@ -10055,7 +10082,7 @@ input[type="range"] {
     $("ctScore").textContent = state.ctScoreTot ? `${state.ctScoreOk} / ${state.ctScoreTot} (${pct}%)` : "0 / 0";
   }
 
-  function startNewChordToneQuestion() {
+  function startNewChordToneQuestion(playMode) {
     audio.ensureContext();
     const semis =
       (Theory.CT_POOLS[state.ctChordType] && Theory.CT_POOLS[state.ctChordType][state.ctPool]) ||
@@ -10078,7 +10105,7 @@ input[type="range"] {
     fb.innerHTML = `<span>Listen to the note over <strong>${chordObj.name}</strong> — tap its chord degree</span><span class="quiz-subhint">${chordObj.name} · ${poolLbl}</span>`;
     renderChordToneButtons();
     renderFretboard();
-    audio.playChordToneQuiz(chordObj, targetMidi, false);
+    audio.playChordToneQuiz(chordObj, targetMidi, playMode || "sequential");
   }
 
   function onChordToneGuess(semi) {
@@ -10961,8 +10988,8 @@ input[type="range"] {
       state.onGuide = v;
       renderOneNoteStage();
     });
-    bindSegVal("onSpeedSeg", (v) => {
-      state.onSpeedSec = Number(v);
+    $("onSpeedSelect").addEventListener("change", (ev) => {
+      state.onSpeedSec = Number(ev.target.value);
       if (state.onRunning && audio.playbackKind === "metronome") {
         audio.setMetronomeIntervalSec(state.onSpeedSec);
       }
@@ -10974,6 +11001,15 @@ input[type="range"] {
     });
     $("onPauseSelect").addEventListener("change", (ev) => {
       state.onPauseSec = Number(ev.target.value);
+      // Apply live on the fly even if currently inside a Note Pause countdown
+      if (state.onRunning && state.onPauseRemaining > 0) {
+        state.onPauseRemaining = Math.min(state.onPauseRemaining, state.onPauseSec);
+        if (state.onPauseRemaining <= 0) {
+          audio.pullMetronomeSoon(0.12);
+        } else {
+          audio.pullMetronomeSoon(Math.min(1.0, state.onPauseRemaining));
+        }
+      }
     });
     $("onRefNote").addEventListener("change", (ev) => {
       state.onRefNote = ev.target.checked;
@@ -11196,7 +11232,7 @@ input[type="range"] {
       const poolLbl = state.ctPool === "core" ? "Core 4" : "Blues Palette (8)";
       const fb = $("ctFeedback");
       fb.className = "quiz-feedback";
-      fb.innerHTML = `<span>Tap <strong>♪ Play Chord + Note</strong> (or <strong>Next →</strong>) to hear a degree over the chord</span><span class="quiz-subhint">${keyLbl} · ${poolLbl}</span>`;
+      fb.innerHTML = `<span>Tap <strong>♪ Chord → Note</strong> (or <strong>Next →</strong>) to hear a degree over the chord</span><span class="quiz-subhint">${keyLbl} · ${poolLbl}</span>`;
       renderChordToneButtons();
       renderFretboard();
     }
@@ -11216,15 +11252,23 @@ input[type="range"] {
       state.ctResolve = ev.target.checked;
     });
     $("ctPlayBtn").addEventListener("click", () => {
-      if (!state.ctCur) startNewChordToneQuestion();
-      else audio.playChordToneQuiz(state.ctCur.chordObj, state.ctCur.targetMidi, false);
+      if (!state.ctCur) startNewChordToneQuestion("sequential");
+      else audio.playChordToneQuiz(state.ctCur.chordObj, state.ctCur.targetMidi, "sequential");
+    });
+    $("ctTogetherBtn").addEventListener("click", () => {
+      if (!state.ctCur) startNewChordToneQuestion("together");
+      else audio.playChordToneQuiz(state.ctCur.chordObj, state.ctCur.targetMidi, "together");
+    });
+    $("ctNoteBtn").addEventListener("click", () => {
+      if (!state.ctCur) startNewChordToneQuestion("note");
+      else audio.playChordToneQuiz(state.ctCur.chordObj, state.ctCur.targetMidi, "note");
     });
     $("ctChordBtn").addEventListener("click", () => {
       const root = state.ctCur ? state.ctCur.root : pickChordToneRoot();
       const chordObj = state.ctCur ? state.ctCur.chordObj : buildChordToneChordObj(root.name, state.ctChordType);
-      audio.playChordToneQuiz(chordObj, root.midi, true);
+      audio.playChordToneQuiz(chordObj, root.midi, "chord");
     });
-    $("ctNextBtn").addEventListener("click", startNewChordToneQuestion);
+    $("ctNextBtn").addEventListener("click", () => startNewChordToneQuestion("sequential"));
     $("ctResetScore").addEventListener("click", () => {
       state.ctScoreOk = 0;
       state.ctScoreTot = 0;

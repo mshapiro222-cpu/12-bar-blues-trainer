@@ -1,7 +1,7 @@
 # 12-Bar Blues Chord-Tone Trainer — Master Version Log
 
 **Workspace:** `c:\Users\Michael\OneDrive\Documents\Gemini Antigravity\Qwen4-35B-A3B Config\GuitarChordTrainer`  
-**Current Live Version:** **v13** (universal single self-contained `12BarBluesTrainer.html` at workspace root)  
+**Current Live Version:** **v14** (universal single self-contained `12BarBluesTrainer.html` at workspace root)  
 **Architecture Standard:** 100% offline universal single-file HTML (`12BarBluesTrainer.html`, built from modular source files via `build.ps1` with zero server and zero external CDN dependencies; works natively on Windows PC, Android Chrome/Samsung Internet, and macOS Safari), right-handed TAB fretboard orientation (`e → B → G → D → A → E`, nut on left `0 → 17`), sample-accurate Web Audio lookahead scheduler (`25ms` tick, `140ms` lookahead).
 
 ---
@@ -24,11 +24,29 @@ Every release is snapshotted into its own standalone folder before the next vers
 | **v10** | Dec 8, 2026 | `v10-backup/12BarBluesTrainer.html` | **Major feature release:** Touch-to-play disabled on Guitar & Bass fretboards, `♪ Hear Chord` +20% volume, global `⌨ Shortcuts` popover, overhauled **Tab 2 (`Drills`)** with 4 focused drills (`One Note (All 6)`, `Interval Shapes`, `Find by Ear`, mobile-portrait `Interval Ear Quiz`), and **Tab 4 (`Scales & Arpeggios`)** with 12 keys, 12 scales/modes, 14 arpeggios (incl. Minor-Pentatonic-anchored `Dom 7 Blues`), Box 1–5 with adjacent `+ Prev`/`+ Next`, 3-string sets, and `Ghost Scale`. |
 | **v11** | Dec 8, 2026 | `v11-backup/12BarBluesTrainer.html` | **Pure-Code Studio DSP Audio Upgrade:** Upgraded Web Audio backing band & guitar tone with zero external sample bloat (~+4 KB): **2-Op FM Rhodes** (bell tine + warm body + gentle tremolo + subtle chord roll), **Smooth Vintage Bass** (soft `20ms` attack, warm `480 Hz → 200 Hz` lowpass), **Upgraded DSP Drums** (6-oscillator metallic bronze hi-hat, dual-shell + shaped wire snare, beater-click kick), **Subtle Wood-Room Reverb** (`0.38s` procedural ConvolverNode) routed through a loudness-matched `0.75×` groove bus, and **Karplus-Strong Physical-Modeled Clean Guitar** for fretboard clicks, Drills, `Interval Ear Quiz`, `Find by Ear`, and `♪ Play Scale / ♪ Play Arp` (Tab 3 singing bend/vibrato lead voices preserved). |
 | **v12** | Dec 9, 2026 | `v12-backup/12BarBluesTrainer.html` | **Audio Hardening, Desktop/Mobile Fixes, Tab 3 `Echo` Mode & `Chord-Tone Ear Quiz`:** Added Web Audio scheduler stall/resync guard + `visibilitychange` AudioContext resume, replaceable transport buses for instant clean `Stop`, transparent master safety limiter (`DynamicsCompressorNode`), output-latency visual compensation, sample-accurate Web Audio clock for `One Note` metronome & `Play Scale / Play Arp` sweeps, `Straight ↔ Shuffle` offbeat remapping in Tab 3, smooth `updateDroneRoot` glide, Tab 3/4 backing independence from Tab 1 mix mutes, clash-free Vamp bass/chord intervals (`Sus4`, `Aug`, `Dim/Dim7`, `Maj/Maj7/Maj9`, `Harmonic Minor`), desktop hotkey focus fix (Space/hotkeys work after sliders/checkboxes/selects), phone-landscape Bass Fretboard CSS fix, **Tab 3 `Echo` (Call & Response) audio mode**, and **Tab 2 `Chord-Tone Ear Quiz`** (degree identification over sustained `I7` / `i7` harmony). |
-| **v13** *(current)* | Dec 9, 2026 | `12BarBluesTrainer.html` | **Drills Pacing & Manual Modes, Register-Balanced Chord-Tone Quiz, 3-Foot Ergonomics & Audit Bug Fixes:** Replaced `One Note` BPM slider with 4 plain-English speeds (`Very Slow 7s`, `Slow 5s`, `Fast 3s`, `Very Fast 1s`), `All 6 \| D–G–B` string focus, `Auto \| Manual` mode, and `Note Pause` dropdown (`Off / 3s / 5s / 10s / 15s / 20s`); upgraded `Interval Shapes` & `Find by Ear` with `Auto \| Manual` mode + `30s / 20s / 15s / 10s` presets + optional yellow **String Hint** (`Prefer D–G–B \| Pure Random`) in `Find by Ear`; normalized **Chord-Tone Ear Quiz** bass (`D2–Db3`), Rhodes (`Eb3–D4`), and target guitar (`E4–Eb5`, strictly ≥ 2 semitones above chord top) across all 12 keys and made it the Tab 2 default; added Desktop **Focus View (`F`)**, larger 12-bar grid/beat dots/fretboard labels, full Tab 2 keyboard shortcuts (`Space` replay, `R` reveal, `N`/`Enter` next, `1–9` quiz answers), Karplus-Strong PCM buffer cache, and fixed all verified v12 bugs (16th-note feel guard, Tab 4 sharp/flat spelling, Extensions auto-enable, Tab 3 key-change feel sync, dual-osc vibrato, Tab 3 extension coloring, Straight-8th bass approach/walk sync, skip race & replay timer). |
+| **v13** | Dec 9, 2026 | `v13-backup/12BarBluesTrainer.html` | **Drills Pacing & Manual Modes, Register-Balanced Chord-Tone Quiz, 3-Foot Ergonomics & Audit Bug Fixes:** Replaced `One Note` BPM slider with 4 plain-English speeds (`Very Slow 7s`, `Slow 5s`, `Fast 3s`, `Very Fast 1s`), `All 6 \| D–G–B` string focus, `Auto \| Manual` mode, and `Note Pause` dropdown (`Off / 3s / 5s / 10s / 15s / 20s`); upgraded `Interval Shapes` & `Find by Ear` with `Auto \| Manual` mode + `30s / 20s / 15s / 10s` presets + optional yellow **String Hint** (`Prefer D–G–B \| Pure Random`) in `Find by Ear`; normalized **Chord-Tone Ear Quiz** bass (`D2–Db3`), Rhodes (`Eb3–D4`), and target guitar (`E4–Eb5`, strictly ≥ 2 semitones above chord top) across all 12 keys and made it the Tab 2 default; added Desktop **Focus View (`F`)**, larger 12-bar grid/beat dots/fretboard labels, full Tab 2 keyboard shortcuts (`Space` replay, `R` reveal, `N`/`Enter` next, `1–9` quiz answers), Karplus-Strong PCM buffer cache, and fixed all verified v12 bugs (16th-note feel guard, Tab 4 sharp/flat spelling, Extensions auto-enable, Tab 3 key-change feel sync, dual-osc vibrato, Tab 3 extension coloring, Straight-8th bass approach/walk sync, skip race & replay timer). |
+| **v14** *(current)* | Dec 9, 2026 | `12BarBluesTrainer.html` | **Drills Audio & Pacing Refinements:** Added **`♪ Together`** (simultaneous chord + note) and **`♪ Hear Note`** (solo target note) buttons to `Chord-Tone Ear Quiz`; upgraded `One Note` with compact 5-option `Speed` dropdown (+ `Fast 1.5s`), **`Up & Back`** default direction, and fractional `Note Pause` options (`0.75s`, `1.5s`) with live mid-pause adjustment; added `7s` and `4s` think times to `Interval Shapes`; defaulted `Find by Ear` to **`All 12`** notes + **`Yellow String` hint checked** with `20s / 15s / 10s / 5s` think times. |
 
 ---
 
-## v13 — December 9, 2026 *(Current)*
+## v14 — December 9, 2026 *(Current)*
+
+### Changed & Added
+- **`Chord-Tone Ear Quiz` Audio Buttons (`src/template.html`, `js/audio.js`, `js/app.js`):**
+  - Added **`♪ Together`** (plays backing chord and target guitar note simultaneously) and **`♪ Hear Note`** (plays target guitar note alone) alongside **`♪ Chord → Note`** (sequential) and **`♪ Hear [Chord]`**.
+- **`One Note` Speed Dropdown, Default Direction & Live Fractional `Note Pause` (`src/template.html`, `js/audio.js`, `js/app.js`):**
+  - Converted `Speed` to a compact 5-option dropdown: `Very Slow (7s)`, `Slow (5s)` *(default)*, `Medium (3s)`, **`Fast (1.5s)`**, `Very Fast (1s)`.
+  - Made **`Up & Back`** the default direction.
+  - Added **`0.75s`** and **`1.5s`** options to `Note Pause` with fractional-second Web Audio clock steps, and added `pullMetronomeSoon()` so changing `Note Pause` live mid-run (even during an active pause) applies immediately without pressing Stop.
+- **`Interval Shapes` Think Times (`src/template.html`, `js/app.js`):**
+  - Added **`7s`** and **`4s`** presets (`30s · 20s · 15s · 10s default · 7s · 4s`).
+- **`Find by Ear` Defaults & Think Times (`src/template.html`, `js/app.js`):**
+  - Defaulted **Note Pool** to **`All 12`** and **`Yellow String` (`String Hint`)** to **checked** (with `Prefer D–G–B` enabled).
+  - Updated Think Time presets: removed `30s` and added **`5s`** (`20s · 15s · 10s default · 5s`).
+
+---
+
+## v13 — December 9, 2026 *(Archived in `v13-backup/`)*
 
 ### Drill Overhauls & Register Normalization
 - **`One Note` Pacing, String Focus, Manual Mode & Note Pause (`src/template.html`, `js/audio.js`, `js/app.js`):**

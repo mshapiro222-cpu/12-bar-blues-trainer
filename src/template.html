@@ -13,7 +13,7 @@
     <header class="topbar">
       <div class="brand">
         <div class="brand-title">Mike's 12-Bar Blues Chord-Tone Trainer</div>
-        <div class="brand-sub">v13 · 0–17 Frets · Universal Offline Single-File · TAB Layout (e → E)</div>
+        <div class="brand-sub">v14 · 0–17 Frets · Universal Offline Single-File · TAB Layout (e → E)</div>
       </div>
 
       <!-- TOUCH DEVICES ONLY: Collapse/expand controls + quick Play/Stop (hidden on mouse desktop) -->
@@ -256,8 +256,8 @@
         <div class="control-group">
           <span class="label">Direction</span>
           <div id="onDirSeg" class="segmented">
-            <button type="button" class="seg-btn active" data-val="up">Up</button>
-            <button type="button" class="seg-btn" data-val="updown">Up &amp; Back</button>
+            <button type="button" class="seg-btn" data-val="up">Up</button>
+            <button type="button" class="seg-btn active" data-val="updown">Up &amp; Back</button>
           </div>
         </div>
         <div class="control-group">
@@ -269,13 +269,14 @@
           </div>
         </div>
         <div class="control-group">
-          <span class="label">Speed</span>
-          <div id="onSpeedSeg" class="segmented">
-            <button type="button" class="seg-btn" data-val="7">Very Slow (7s)</button>
-            <button type="button" class="seg-btn active" data-val="5">Slow (5s)</button>
-            <button type="button" class="seg-btn" data-val="3">Fast (3s)</button>
-            <button type="button" class="seg-btn" data-val="1">Very Fast (1s)</button>
-          </div>
+          <label class="label" for="onSpeedSelect">Speed</label>
+          <select id="onSpeedSelect" class="root-select" aria-label="One Note speed">
+            <option value="7">Very Slow (7s)</option>
+            <option value="5" selected>Slow (5s)</option>
+            <option value="3">Medium (3s)</option>
+            <option value="1.5">Fast (1.5s)</option>
+            <option value="1">Very Fast (1s)</option>
+          </select>
         </div>
         <div class="control-group">
           <span class="label">Mode</span>
@@ -288,6 +289,8 @@
           <label class="label" for="onPauseSelect">Note Pause</label>
           <select id="onPauseSelect" class="root-select" aria-label="Pause between notes">
             <option value="0">Off (0s)</option>
+            <option value="0.75">0.75s</option>
+            <option value="1.5">1.5s</option>
             <option value="3">3s</option>
             <option value="5">5s</option>
             <option value="10" selected>10s</option>
@@ -331,6 +334,8 @@
             <button type="button" class="seg-btn" data-val="20">20s</button>
             <button type="button" class="seg-btn" data-val="15">15s</button>
             <button type="button" class="seg-btn active" data-val="10">10s</button>
+            <button type="button" class="seg-btn" data-val="7">7s</button>
+            <button type="button" class="seg-btn" data-val="4">4s</button>
           </div>
         </div>
       </div>
@@ -340,8 +345,8 @@
         <div class="control-group">
           <span class="label">Note Pool</span>
           <div id="fePoolSeg" class="segmented">
-            <button type="button" class="seg-btn active" data-val="naturals">Naturals (7)</button>
-            <button type="button" class="seg-btn" data-val="all12">All 12</button>
+            <button type="button" class="seg-btn" data-val="naturals">Naturals (7)</button>
+            <button type="button" class="seg-btn active" data-val="all12">All 12</button>
           </div>
         </div>
         <div class="control-group">
@@ -354,10 +359,10 @@
         <div id="fePaceWrap" class="control-group">
           <span class="label">Think Time</span>
           <div id="fePaceSeg" class="segmented">
-            <button type="button" class="seg-btn" data-val="30">30s</button>
             <button type="button" class="seg-btn" data-val="20">20s</button>
             <button type="button" class="seg-btn" data-val="15">15s</button>
             <button type="button" class="seg-btn active" data-val="10">10s</button>
+            <button type="button" class="seg-btn" data-val="5">5s</button>
           </div>
         </div>
         <div class="control-group">
@@ -368,10 +373,10 @@
           <span class="label">String Hint</span>
           <div class="pos-inline">
             <label class="toggle-chip" title="Highlight one target string in yellow while hunting (all octave positions still reveal at the end)">
-              <input id="feStringHint" type="checkbox" />
+              <input id="feStringHint" type="checkbox" checked />
               <span>Yellow String</span>
             </label>
-            <div id="feHintBiasSeg" class="segmented chip-disabled">
+            <div id="feHintBiasSeg" class="segmented">
               <button type="button" class="seg-btn active" data-val="dgb">Prefer D–G–B</button>
               <button type="button" class="seg-btn" data-val="random">Pure Random</button>
             </div>
@@ -572,14 +577,16 @@
             <button id="ctResetScore" type="button" class="btn-link">Reset</button>
           </div>
           <div class="stage-actions">
-            <button id="ctPlayBtn" type="button" class="btn btn-accent">♪ Play Chord + Note</button>
-            <button id="ctChordBtn" type="button" class="btn btn-ghost">♪ Hear A7</button>
-            <button id="ctNextBtn" type="button" class="btn btn-primary">Next →</button>
+            <button id="ctPlayBtn" type="button" class="btn btn-accent" title="Play chord then target note (Space)">♪ Chord → Note</button>
+            <button id="ctTogetherBtn" type="button" class="btn btn-ghost" title="Play chord and target note simultaneously">♪ Together</button>
+            <button id="ctNoteBtn" type="button" class="btn btn-ghost" title="Hear target note alone">♪ Hear Note</button>
+            <button id="ctChordBtn" type="button" class="btn btn-ghost" title="Hear backing chord alone">♪ Hear A7</button>
+            <button id="ctNextBtn" type="button" class="btn btn-primary" title="Next question (N or Enter)">Next →</button>
           </div>
         </div>
 
         <div id="ctFeedback" class="quiz-feedback">
-          <span>Tap <strong>♪ Play Chord + Note</strong> (or <strong>Next →</strong>) to hear a degree over the chord</span>
+          <span>Tap <strong>♪ Chord → Note</strong> (or <strong>Next →</strong>) to hear a degree over the chord</span>
           <span class="quiz-subhint">A7 · Blues Palette (8)</span>
         </div>
 

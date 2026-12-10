@@ -310,6 +310,14 @@
       }
     }
 
+    pullMetronomeSoon(maxWaitSec) {
+      if (!this.ctx || !this.isPlaying || this.playbackKind !== "metronome") return;
+      const cap = Math.max(0.05, maxWaitSec || 0.15);
+      if (this.nextBeatTime > this.ctx.currentTime + cap) {
+        this.nextBeatTime = this.ctx.currentTime + cap;
+      }
+    }
+
     updateVampBar(barObj) {
       this.vampBarObj = barObj;
     }
@@ -974,13 +982,18 @@
       }, (durationSec + 0.4) * 1000);
     }
 
-    playChordToneQuiz(chordObj, targetMidi, chordOnly) {
+    playChordToneQuiz(chordObj, targetMidi, mode) {
       if (!chordObj) return;
       this.ensureContext();
       this.stopDrillAudio();
       const now = this.ctx.currentTime + 0.015;
-      if (chordOnly) {
+      if (mode === true || mode === "chord") {
         this._playTrackedQuizChord(chordObj, now, 2.3, 0.50, 0.38);
+      } else if (mode === "note") {
+        this.playDrillNoteAt(targetMidi, now, 1.45, 1.04);
+      } else if (mode === "together") {
+        this._playTrackedQuizChord(chordObj, now, 2.35, 0.44, 0.34);
+        this.playDrillNoteAt(targetMidi, now, 1.85, 1.04);
       } else {
         this._playTrackedQuizChord(chordObj, now, 2.6, 0.44, 0.34);
         this.playDrillNoteAt(targetMidi, now + 0.72, 1.45, 1.04);

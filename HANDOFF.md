@@ -1,8 +1,8 @@
 # 12-Bar Blues Chord-Tone Trainer — Project Handoff
 
 **Project Folder:** `c:\Users\Michael\OneDrive\Documents\Gemini Antigravity\Qwen4-35B-A3B Config\GuitarChordTrainer`  
-**Status:** v13 Complete & Verified (December 9, 2026)  
-**Version History:** See `CHANGELOG.md` for full version-by-version changelog; previous snapshots live in `v1-backup/` through `v12-backup/`.  
+**Status:** v14 Complete & Verified (December 9, 2026)  
+**Version History:** See `CHANGELOG.md` for full version-by-version changelog; previous snapshots live in `v1-backup/` through `v13-backup/`.  
 **Target Environment:** Universal 100% offline single-file HTML (`12BarBluesTrainer.html`) working directly on Windows 11 desktop (Chrome / Edge), Android devices (Samsung S25 Ultra & Galaxy Tablet via Chrome / Samsung Internet), and macOS Safari — zero server, zero external CDN dependencies.
 
 ---
@@ -34,7 +34,7 @@ This custom local web app is built specifically for a **20-year casual guitarist
 
 ---
 
-## 3. Current v13 File Inventory
+## 3. Current v14 File Inventory
 
 | File / Folder | Responsibility |
 | :--- | :--- |
@@ -47,13 +47,13 @@ This custom local web app is built specifically for a **20-year casual guitarist
 | `js/audio.js` | `GCT.Audio` (`BluesAudioEngine`) — Hardened Pure-Code Studio DSP Web Audio engine: **2-Op FM Rhodes**, **Smooth Vintage Bass**, **6-osc metallic FM hi-hat + dual-shell snare + beater kick**, procedural `0.38s` wood-room reverb, calibrated `0.75×` groove bus, **transparent master limiter**, replaceable transport buses for clean instant `Stop`, scheduler stall/resync guard + latency-compensated visuals, **Karplus-Strong physical-modeled clean guitar**, sample-accurate Web Audio metronome & scale sweeps, `Vamp`/`Drone` backing, +20% `playChordAudition()`, Tab-3 singing lead tones (`Lick`, `Both`, `Echo`, `Band`), and Chord-Tone Ear Quiz harmony playback. |
 | `js/fretboard.js` | `GCT.Fretboard` & `GCT.BassFretboard` — Touch-scroll-safe persistent SVG guitar (`0–17` & `0–12`) and bass (`0–17`) fretboards with Jam, Drill multi-marker, Lick spotlight, and Scales & Arpeggios (Box 1–5, adjacent `+ Prev`/`+ Next`, Ghost Pentatonic, 3-string sets, sweep spotlight) renderers. |
 | `js/app.js` | Full 4-tab controller: 12-Bar Jam, 5-Drill suite (`One Note`, `Interval Shapes`, `Find by Ear`, `Interval Ear Quiz`, `Chord-Tone Ear Quiz`), Blues Phrasing TAB (`Echo` Call & Response + feel-synced offbeats), `Scales & Arpeggios`, global `⌨ Shortcuts` popover, focus-safe desktop hotkeys, Wake Lock, and automatic mobile viewport handling. |
-| `CHANGELOG.md` | Master version history covering v1–v13 and all backup snapshots. |
-| `v1-backup/` … `v12-backup/` | Untouched standalone offline snapshots of v1 through v12. |
+| `CHANGELOG.md` | Master version history covering v1–v14 and all backup snapshots. |
+| `v1-backup/` … `v13-backup/` | Untouched standalone offline snapshots of v1 through v13. |
 | `HANDOFF.md` | This handoff reference document. |
 
 ---
 
-## 4. What v13 Does (Verified Working)
+## 4. What v14 Does (Verified Working)
 
 ### Mode 1: 12-Bar Jam & Target
 - **7 Keys:** `A`, `E`, `G`, `B`, `C`, `D`, `Bb` (each auto-selects an ergonomic default fret clamp).
@@ -74,10 +74,10 @@ This custom local web app is built specifically for a **20-year casual guitarist
 
 ### Mode 2: Drills (0–12 Frets)
 - **5 Focused Drills (opens on `Chord-Tone Quiz` by default):**
-  - **`Chord-Tone Ear Quiz` (Default):** Degree hearing over register-normalized `I7` or `i7` FM Rhodes + Bass harmony across all 12 keys (`D2–Db3` bass floor, `Eb3–D4` mid-register chord bed, target guitar note strictly above chord in `E4–Eb5`), `Core 4` or `Blues Palette (8)`, all 12 keys + Random, over-the-chord Resolution, A/B Compare, and fretboard shape reveal.
-  - **`One Note`:** 4 speed presets without BPM (`Very Slow 7s`, `Slow 5s`, `Fast 3s`, `Very Fast 1s`), `All 6 | D–G–B` string focus, `Auto | Manual` mode, configurable `Note Pause` dropdown (`Off / 3s / 5s / 10s default / 15s / 20s`), and Reference Note ear-check.
-  - **`Interval Shapes`:** `Auto | Manual` mode, 4 think-time presets (`30s / 20s / 15s / 10s`), `♪ Replay Root`, `Space` (replay in Manual), `R` (reveal), `N / Enter` (next).
-  - **`Find by Ear`:** `Auto | Manual` mode, 4 think-time presets (`30s / 20s / 15s / 10s`), optional **Yellow String Hint** (`Prefer D–G–B | Pure Random`, still revealing all exact-octave spots at the end), `Space` (replay in Manual), `R` (reveal), `N / Enter` (next).
+  - **`Chord-Tone Ear Quiz` (Default):** Degree hearing over register-normalized `I7` or `i7` FM Rhodes + Bass harmony across all 12 keys (`D2–Db3` bass floor, `Eb3–D4` mid-register chord bed, target guitar note strictly above chord in `E4–Eb5`), `Core 4` or `Blues Palette (8)`, all 12 keys + Random, **`♪ Chord → Note`**, **`♪ Together`** (simultaneous), **`♪ Hear Note`** (solo note), **`♪ Hear [Chord]`**, over-the-chord Resolution, A/B Compare, and fretboard shape reveal.
+  - **`One Note`:** Compact `Speed` dropdown (`Very Slow 7s`, `Slow 5s` *(default)*, `Medium 3s`, `Fast 1.5s`, `Very Fast 1s`), `All 6 | D–G–B` string focus, **`Up & Back` *(default)* | `Up`**, `Auto | Manual` mode, live-adjustable `Note Pause` dropdown (`Off / 0.75s / 1.5s / 3s / 5s / 10s default / 15s / 20s`), and Reference Note ear-check.
+  - **`Interval Shapes`:** `Auto | Manual` mode, 6 think-time presets (`30s / 20s / 15s / 10s default / 7s / 4s`), `♪ Replay Root`, `Space` (replay in Manual), `R` (reveal), `N / Enter` (next).
+  - **`Find by Ear`:** Defaults to **`All 12`** notes and **`Yellow String` hint checked** (`Prefer D–G–B | Pure Random`, still revealing all exact-octave spots at the end), `Auto | Manual` mode, 4 think-time presets (`20s / 15s / 10s default / 5s`), `Space` (replay in Manual), `R` (reveal), `N / Enter` (next).
   - **`Interval Ear Quiz`:** 4 levels, 12-root dropdown + Random, `Harmonic | Melodic | Both`, `Up | Down | Mixed`, `1 Oct | +1 Oct | Mixed`, Resolution, A/B Compare, and `1–9` / `N` / `Enter` shortcuts.
 
 ### Mode 3: Blues Phrasing & Turnarounds (0–17 Frets)
