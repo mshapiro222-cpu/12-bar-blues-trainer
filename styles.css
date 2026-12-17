@@ -12,6 +12,7 @@
   --c-fifth: #a78bfa;
   --c-next: #fb7185;
   --c-ext: #e879f9;
+  --c-ext-gold: #facc15;
   --c-pent: #94a3b8;
   --c-accent: #3b82f6;
 }
@@ -767,7 +768,8 @@ input[type="range"] {
 .dot-3-hollow { background: rgba(16, 185, 129, 0.12); border: 2px dashed var(--c-third); }
 .dot-7 { background: var(--c-seventh); }
 .dot-5 { background: var(--c-fifth); }
-.dot-ext { background: var(--c-ext); }
+.dot-ext { background: rgba(250, 204, 21, 0.14); border: 2px solid var(--c-ext-gold); }
+.dot-ext-alt { background: var(--c-ext); }
 .dot-pent { background: rgba(148, 163, 184, 0.45); border: 1.5px solid var(--c-pent); }
 .dot-next { background: transparent; border: 2px dashed var(--c-next); }
 

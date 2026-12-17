@@ -23,6 +23,7 @@
   };
 
   const EXT_COLOR = { fill: "#e879f9", text: "#230728" };
+  const EXT_SWEET_COLOR = { fill: "#222119", stroke: "#facc15", text: "#fde047" };
 
   // String filter sets in TAB order (0=e, 1=B, 2=G, 3=D, 4=A, 5=E)
   const STRING_SETS = {
@@ -519,7 +520,7 @@
             const inFocusArea = inClamp && stringActive;
             const tone = GCT.Theory.getChordToneInfo(chord, pc);
             const extTone =
-              showExtensions && !tone
+              focus !== "guide" && showExtensions && !tone
                 ? GCT.Theory.getExtensionToneInfo(chord, pc)
                 : null;
 
@@ -625,33 +626,67 @@
             }
 
             if (showExt) {
-              const extOp = inFocusArea ? 0.95 : 0.12;
               const extText = labelMode === "note" ? extTone.note : extTone.role;
-              frag.appendChild(
-                el("circle", {
-                  cx: x,
-                  cy: y,
-                  r: 11.5,
-                  fill: EXT_COLOR.fill,
-                  opacity: extOp,
-                })
-              );
-              frag.appendChild(
-                el(
-                  "text",
-                  {
-                    x,
-                    y: y + 4.1,
-                    fill: EXT_COLOR.text,
-                    "font-size": extText.length > 2 ? 10.5 : 11.5,
-                    "font-weight": 800,
-                    "font-family": "Segoe UI, system-ui, sans-serif",
-                    "text-anchor": "middle",
+              if (extTone.kind === "sweet") {
+                const isV7Dim = Boolean(
+                  focus === "blues" && barObj && (barObj.roman === "V7" || barObj.roman === "V9")
+                );
+                const extOp = inFocusArea ? (isV7Dim ? 0.42 : 0.95) : (isV7Dim ? 0.06 : 0.12);
+                frag.appendChild(
+                  el("circle", {
+                    cx: x,
+                    cy: y,
+                    r: 12,
+                    fill: EXT_SWEET_COLOR.fill,
+                    stroke: EXT_SWEET_COLOR.stroke,
+                    "stroke-width": 2,
                     opacity: extOp,
-                  },
-                  extText
-                )
-              );
+                  })
+                );
+                frag.appendChild(
+                  el(
+                    "text",
+                    {
+                      x,
+                      y: y + 4.1,
+                      fill: EXT_SWEET_COLOR.text,
+                      "font-size": extText.length > 2 ? 10 : 11.5,
+                      "font-weight": 800,
+                      "font-family": "Segoe UI, system-ui, sans-serif",
+                      "text-anchor": "middle",
+                      opacity: extOp,
+                    },
+                    extText
+                  )
+                );
+              } else {
+                const extOp = inFocusArea ? 0.95 : 0.12;
+                frag.appendChild(
+                  el("circle", {
+                    cx: x,
+                    cy: y,
+                    r: 11,
+                    fill: EXT_COLOR.fill,
+                    opacity: extOp,
+                  })
+                );
+                frag.appendChild(
+                  el(
+                    "text",
+                    {
+                      x,
+                      y: y + 4.1,
+                      fill: EXT_COLOR.text,
+                      "font-size": extText.length > 2 ? 10 : 11.5,
+                      "font-weight": 800,
+                      "font-family": "Segoe UI, system-ui, sans-serif",
+                      "text-anchor": "middle",
+                      opacity: extOp,
+                    },
+                    extText
+                  )
+                );
+              }
             }
 
             if (showNextRing) {

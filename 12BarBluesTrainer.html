@@ -19,6 +19,7 @@
   --c-fifth: #a78bfa;
   --c-next: #fb7185;
   --c-ext: #e879f9;
+  --c-ext-gold: #facc15;
   --c-pent: #94a3b8;
   --c-accent: #3b82f6;
 }
@@ -774,7 +775,8 @@ input[type="range"] {
 .dot-3-hollow { background: rgba(16, 185, 129, 0.12); border: 2px dashed var(--c-third); }
 .dot-7 { background: var(--c-seventh); }
 .dot-5 { background: var(--c-fifth); }
-.dot-ext { background: var(--c-ext); }
+.dot-ext { background: rgba(250, 204, 21, 0.14); border: 2px solid var(--c-ext-gold); }
+.dot-ext-alt { background: var(--c-ext); }
 .dot-pent { background: rgba(148, 163, 184, 0.45); border: 1.5px solid var(--c-pent); }
 .dot-next { background: transparent; border: 2px dashed var(--c-next); }
 
@@ -2009,7 +2011,7 @@ input[type="range"] {
     <header class="topbar">
       <div class="brand">
         <div class="brand-title">Mike's 12-Bar Blues Chord-Tone Trainer</div>
-        <div class="brand-sub">v14 · 0–17 Frets · Universal Offline Single-File · TAB Layout (e → E)</div>
+        <div class="brand-sub">v15 · 0–17 Frets · Universal Offline Single-File · TAB Layout (e → E)</div>
       </div>
 
       <!-- TOUCH DEVICES ONLY: Collapse/expand controls + quick Play/Stop (hidden on mouse desktop) -->
@@ -2137,9 +2139,9 @@ input[type="range"] {
             <input id="chkPentatonic" type="checkbox" checked />
             <span>Ghost Pentatonic</span>
           </label>
-          <label id="extChip" class="toggle-chip chip-disabled" title="Available on Smooth, Gritty, and Minor Modern/Jazz styles">
-            <input id="chkExtensions" type="checkbox" disabled />
-            <span>Extensions (9/13/#9)</span>
+          <label id="extChip" class="toggle-chip" title="Show sweet 9th &amp; 13th color rings (dimmed on V7 in Blues Targets). Gritty #9 / b3 tension is handled by Ghost Pentatonic.">
+            <input id="chkExtensions" type="checkbox" />
+            <span>Extensions (9/13)</span>
           </label>
           <label class="toggle-chip">
             <input id="chkHideFretboard" type="checkbox" />
@@ -2973,7 +2975,8 @@ input[type="range"] {
           <span id="legFive" class="leg-item"><i class="dot dot-5"></i>5th / b5</span>
           <span id="legThree" class="leg-item"><i class="dot dot-3"></i>3rd / b3 (Target)</span>
           <span id="legFlavor3" class="leg-item"><i class="dot dot-3-hollow"></i>3rd (Flavor / Pickup)</span>
-          <span id="legExt" class="leg-item hidden"><i class="dot dot-ext"></i>Extension (9/13/#9/b9)</span>
+          <span id="legExt" class="leg-item hidden"><i class="dot dot-ext"></i>Extensions (9/13)</span>
+          <span id="legExtAlt" class="leg-item hidden"><i class="dot dot-ext-alt"></i>Altered (#9 / b9)</span>
           <span id="legPent" class="leg-item"><i class="dot dot-pent"></i>Minor Pentatonic</span>
           <span id="legNext" class="leg-item leg-dim"><i class="dot dot-next"></i>Next-Chord Lookahead</span>
           <span id="legScaleAdded" class="leg-item hidden"><i class="dot dot-added"></i><span id="legScaleAddedText">Added Color / Blue Note</span></span>
@@ -3764,6 +3767,11 @@ input[type="range"] {
       text: "Play one chorus looking at the neck, then press H (Hide Neck) and try to nail the exact same Beat-1 landings by ear.",
       mode: "both",
     },
+    {
+      tag: "9 & 13 Color",
+      text: "Turn on Extensions (9/13) for sweet gold Mixolydian color rings (dimmed on V7). Gritty #9 / b3 tension lives naturally in Ghost Pentatonic.",
+      mode: "major",
+    },
   ];
 
   // Choice B (Chord-aware) styling for the 3rd/b3 in "Blues Targets" mode
@@ -3804,10 +3812,31 @@ input[type="range"] {
     return chord.tones.find((t) => t.pc === norm) || null;
   }
 
+  // Visual fretboard extensions (strictly visual — does NOT alter chord.voicing audio)
+  // Dominant 7 / 9 / 13 chords get dynamic sweet 9 (+2) & 13 (+9) gold rings across all 7 keys.
+  // Altered 7#9 / 7b9 chords preserve their distinct #9 / b9 altered extension styling.
+  function getVisualExtensions(chord) {
+    if (!chord) return [];
+    if (chord.quality === "7" || chord.quality === "9" || chord.quality === "13") {
+      const useFlats = chord.name.includes("b") || chord.rootPc === 5;
+      const pc9 = normPc(chord.rootPc + 2);
+      const pc13 = normPc(chord.rootPc + 9);
+      return [
+        { pc: pc9, role: "9", note: pcToName(pc9, useFlats), isExtension: true, kind: "sweet" },
+        { pc: pc13, role: "13", note: pcToName(pc13, useFlats), isExtension: true, kind: "sweet" },
+      ];
+    }
+    if ((chord.quality === "7#9" || chord.quality === "7b9") && chord.extensions && chord.extensions.length > 0) {
+      return chord.extensions.map((e) => ({ ...e, kind: "altered" }));
+    }
+    return [];
+  }
+
   function getExtensionToneInfo(chord, pc) {
-    if (!chord || !chord.extensions || chord.extensions.length === 0) return null;
+    const list = getVisualExtensions(chord);
+    if (list.length === 0) return null;
     const norm = normPc(pc);
-    return chord.extensions.find((t) => t.pc === norm) || null;
+    return list.find((t) => t.pc === norm) || null;
   }
 
   function getLandingRoles(barObj, focus) {
@@ -3821,18 +3850,29 @@ input[type="range"] {
     return new Set(["3", "b3", "b7"]);
   }
 
-  function getVoiceLeadingHint(currBar, nextBar, focus) {
+  function getVoiceLeadingHint(currBar, nextBar, focus, showExtensions) {
     if (!currBar || !nextBar) return "";
     const currChord = currBar.chord;
     const nextChord = nextBar.chord;
+    const extOn = Boolean(showExtensions && focus !== "guide");
+    const isV7Sweet = currBar.roman === "V7" || currBar.roman === "V9";
 
     if (currChord.name === nextChord.name) {
       if (focus === "blues") {
+        if (isV7Sweet) {
+          return extOn
+            ? "Stay gritty (R, b7, ghost #9) · dim 9 & 13 are optional color"
+            : "Stay gritty (R, b7, ghost #9) · touch 3 with care";
+        }
         if (currBar.thirdStyle === "hollow") {
-          return "Land on R, b7 & 5 · touch 3 with care";
+          return extOn
+            ? "Land on R, b7 & 5 · touch 3 with care · 9 & 13 add color"
+            : "Land on R, b7 & 5 · touch 3 with care (ghost b3 = #9 grit)";
         }
         if (currBar.thirdStyle === "solid-sm") {
-          return "Land on R & b7 · 3rd (6th of key) adds lift";
+          return extOn
+            ? "Land on R, 3, 5 & b7 · 9 & 13 complete the box"
+            : "Land on R, b7 & 3 · 3rd (6th of key) adds lift";
         }
         return "All 4 chord tones (R, b3, 5, b7) land cleanly";
       }
@@ -3865,10 +3905,11 @@ input[type="range"] {
         if (moves.length >= 2) break;
       }
 
-      if (moves.length > 0) {
-        return moves.slice(0, 2).join("  |  ");
-      }
-      return `Land on ${nextTargets.map((g) => `${g.note}(${g.role})`).join(" or ")}`;
+      const baseHint =
+        moves.length > 0
+          ? moves.slice(0, 2).join("  |  ")
+          : `Land on ${nextTargets.map((g) => `${g.note}(${g.role})`).join(" or ")}`;
+      return extOn && isV7Sweet ? `${baseHint} · 9/13 dimmed on V7` : baseHint;
     }
 
     const currGuides = currChord.tones.filter((t) => t.role === "3" || t.role === "b3" || t.role === "b7");
@@ -4372,6 +4413,7 @@ input[type="range"] {
     pcToName,
     midiToFreq,
     getChordToneInfo,
+    getVisualExtensions,
     getExtensionToneInfo,
     getLandingRoles,
     getVoiceLeadingHint,
@@ -6878,6 +6920,7 @@ input[type="range"] {
   };
 
   const EXT_COLOR = { fill: "#e879f9", text: "#230728" };
+  const EXT_SWEET_COLOR = { fill: "#222119", stroke: "#facc15", text: "#fde047" };
 
   // String filter sets in TAB order (0=e, 1=B, 2=G, 3=D, 4=A, 5=E)
   const STRING_SETS = {
@@ -7374,7 +7417,7 @@ input[type="range"] {
             const inFocusArea = inClamp && stringActive;
             const tone = GCT.Theory.getChordToneInfo(chord, pc);
             const extTone =
-              showExtensions && !tone
+              focus !== "guide" && showExtensions && !tone
                 ? GCT.Theory.getExtensionToneInfo(chord, pc)
                 : null;
 
@@ -7480,33 +7523,67 @@ input[type="range"] {
             }
 
             if (showExt) {
-              const extOp = inFocusArea ? 0.95 : 0.12;
               const extText = labelMode === "note" ? extTone.note : extTone.role;
-              frag.appendChild(
-                el("circle", {
-                  cx: x,
-                  cy: y,
-                  r: 11.5,
-                  fill: EXT_COLOR.fill,
-                  opacity: extOp,
-                })
-              );
-              frag.appendChild(
-                el(
-                  "text",
-                  {
-                    x,
-                    y: y + 4.1,
-                    fill: EXT_COLOR.text,
-                    "font-size": extText.length > 2 ? 10.5 : 11.5,
-                    "font-weight": 800,
-                    "font-family": "Segoe UI, system-ui, sans-serif",
-                    "text-anchor": "middle",
+              if (extTone.kind === "sweet") {
+                const isV7Dim = Boolean(
+                  focus === "blues" && barObj && (barObj.roman === "V7" || barObj.roman === "V9")
+                );
+                const extOp = inFocusArea ? (isV7Dim ? 0.42 : 0.95) : (isV7Dim ? 0.06 : 0.12);
+                frag.appendChild(
+                  el("circle", {
+                    cx: x,
+                    cy: y,
+                    r: 12,
+                    fill: EXT_SWEET_COLOR.fill,
+                    stroke: EXT_SWEET_COLOR.stroke,
+                    "stroke-width": 2,
                     opacity: extOp,
-                  },
-                  extText
-                )
-              );
+                  })
+                );
+                frag.appendChild(
+                  el(
+                    "text",
+                    {
+                      x,
+                      y: y + 4.1,
+                      fill: EXT_SWEET_COLOR.text,
+                      "font-size": extText.length > 2 ? 10 : 11.5,
+                      "font-weight": 800,
+                      "font-family": "Segoe UI, system-ui, sans-serif",
+                      "text-anchor": "middle",
+                      opacity: extOp,
+                    },
+                    extText
+                  )
+                );
+              } else {
+                const extOp = inFocusArea ? 0.95 : 0.12;
+                frag.appendChild(
+                  el("circle", {
+                    cx: x,
+                    cy: y,
+                    r: 11,
+                    fill: EXT_COLOR.fill,
+                    opacity: extOp,
+                  })
+                );
+                frag.appendChild(
+                  el(
+                    "text",
+                    {
+                      x,
+                      y: y + 4.1,
+                      fill: EXT_COLOR.text,
+                      "font-size": extText.length > 2 ? 10 : 11.5,
+                      "font-weight": 800,
+                      "font-family": "Segoe UI, system-ui, sans-serif",
+                      "text-anchor": "middle",
+                      opacity: extOp,
+                    },
+                    extText
+                  )
+                );
+              }
             }
 
             if (showNextRing) {
@@ -8448,13 +8525,22 @@ input[type="range"] {
     $("hideOthersChip").classList.toggle("chip-disabled", isAll);
   }
 
+  function styleSupportsExtensions(style) {
+    return Boolean(style && (!style.isMinor || style.hasExtensions));
+  }
+
+  function isExtensionsActiveNow() {
+    const style = Theory.BLUES_STYLES[state.styleId] || Theory.BLUES_STYLES.classic;
+    return Boolean(styleSupportsExtensions(style) && state.focus !== "guide" && state.showExtensions);
+  }
+
   function syncExtensionToggle() {
     const style = Theory.BLUES_STYLES[state.styleId] || Theory.BLUES_STYLES.classic;
-    const hasExt = Boolean(style.hasExtensions);
+    const canExt = styleSupportsExtensions(style) && state.focus !== "guide";
     const chk = $("chkExtensions");
     const chip = $("extChip");
-    chk.disabled = !hasExt;
-    chip.classList.toggle("chip-disabled", !hasExt);
+    chk.disabled = !canExt;
+    chip.classList.toggle("chip-disabled", !canExt);
     syncLegend();
   }
 
@@ -8542,7 +8628,10 @@ input[type="range"] {
     const isLick = state.mode === "lick";
     const isScales = state.mode === "scales";
     const style = Theory.BLUES_STYLES[state.styleId] || Theory.BLUES_STYLES.classic;
-    const extActive = Boolean(isJam && style.hasExtensions && state.showExtensions);
+    const extActive = Boolean(isJam && isExtensionsActiveNow());
+    const hasAlteredInStyle = Boolean(
+      style && style.bars && style.bars.some((r) => r.includes("#9") || r.includes("b9"))
+    );
 
     $("legRoot").classList.toggle("hidden", false);
     $("legSeven").classList.toggle("hidden", isDrill);
@@ -8550,6 +8639,7 @@ input[type="range"] {
     $("legThree").classList.toggle("hidden", isDrill);
     $("legFlavor3").classList.toggle("hidden", !isJam || state.focus !== "blues");
     $("legExt").classList.toggle("hidden", !extActive);
+    $("legExtAlt").classList.toggle("hidden", !(extActive && hasAlteredInStyle));
     $("legPent").classList.toggle("hidden", !isJam);
     $("legNext").classList.toggle("hidden", !isJam);
     $("legNext").classList.toggle("leg-dim", state.lookaheadMode === "off");
@@ -8751,17 +8841,19 @@ input[type="range"] {
     $("currentChordBadge").textContent = curr.chordName;
     $("currentRoman").textContent = curr.roman;
 
+    const extActiveNow = isExtensionsActiveNow();
     const coreText = curr.chord.tones.map((t) => `${t.role}: ${t.note}`).join(" · ");
+    const visualExts = extActiveNow ? Theory.getVisualExtensions(curr.chord) : [];
     const extText =
-      curr.chord.extensions && curr.chord.extensions.length > 0
-        ? " · +" + curr.chord.extensions.map((e) => `${e.role}: ${e.note}`).join(", ")
+      visualExts.length > 0
+        ? " · " + visualExts.map((e) => `${e.role}: ${e.note}`).join(" · ")
         : "";
     $("currentToneSummary").textContent = coreText + extText;
 
     if (next) {
       $("nextChordBadge").textContent =
         next.chordName === curr.chordName ? `${next.chordName} (same)` : next.chordName;
-      $("voiceLeadHint").textContent = Theory.getVoiceLeadingHint(curr, next, state.focus);
+      $("voiceLeadHint").textContent = Theory.getVoiceLeadingHint(curr, next, state.focus, extActiveNow);
     }
 
     $("countInTag").classList.toggle("hidden", !state.isCountInBeat);
@@ -8788,7 +8880,6 @@ input[type="range"] {
   function renderFretboard() {
     const curr = state.progression[state.currentBarIndex];
     const next = state.progression[state.nextBarIndex];
-    const style = Theory.BLUES_STYLES[state.styleId] || Theory.BLUES_STYLES.classic;
 
     const activeKey =
       state.mode === "jam"
@@ -8814,7 +8905,7 @@ input[type="range"] {
       hideFilteredStrings: state.hideFilteredStrings,
       labelMode: state.labelMode,
       showPentatonic: state.showPentatonic,
-      showExtensions: Boolean(style.hasExtensions && state.showExtensions),
+      showExtensions: isExtensionsActiveNow(),
       lookaheadActive: isLookaheadBeatNow(),
       clampMin: state.clampMin,
       clampMax: state.clampMax,
@@ -10739,7 +10830,11 @@ input[type="range"] {
     $("styleSelect").addEventListener("change", (ev) => {
       state.styleId = ev.target.value;
       const style = Theory.BLUES_STYLES[state.styleId] || Theory.BLUES_STYLES.classic;
-      state.showExtensions = Boolean(style.hasExtensions);
+      if (style.hasExtensions) {
+        state.showExtensions = true;
+      } else if (!styleSupportsExtensions(style)) {
+        state.showExtensions = false;
+      }
       $("chkExtensions").checked = state.showExtensions;
       rebuildProgression();
     });
@@ -10832,7 +10927,7 @@ input[type="range"] {
         state.lastNonGuideFocus = state.focus;
       }
       setSegmentedActive("focusGroup", "focus", state.focus);
-      syncLegend();
+      syncExtensionToggle();
       updateStatusStrip();
       renderFretboard();
     });
@@ -10892,6 +10987,7 @@ input[type="range"] {
     $("chkExtensions").addEventListener("change", (ev) => {
       state.showExtensions = ev.target.checked;
       syncLegend();
+      updateStatusStrip();
       renderFretboard();
     });
 
@@ -11560,7 +11656,7 @@ input[type="range"] {
         } else if (ev.key === "g" || ev.key === "G") {
           state.focus = state.focus === "guide" ? state.lastNonGuideFocus : "guide";
           setSegmentedActive("focusGroup", "focus", state.focus);
-          syncLegend();
+          syncExtensionToggle();
           updateStatusStrip();
           renderFretboard();
         } else if (ev.key === "c" || ev.key === "C") {

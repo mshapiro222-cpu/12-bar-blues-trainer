@@ -735,6 +735,11 @@
       text: "Play one chorus looking at the neck, then press H (Hide Neck) and try to nail the exact same Beat-1 landings by ear.",
       mode: "both",
     },
+    {
+      tag: "9 & 13 Color",
+      text: "Turn on Extensions (9/13) for sweet gold Mixolydian color rings (dimmed on V7). Gritty #9 / b3 tension lives naturally in Ghost Pentatonic.",
+      mode: "major",
+    },
   ];
 
   // Choice B (Chord-aware) styling for the 3rd/b3 in "Blues Targets" mode
@@ -775,10 +780,31 @@
     return chord.tones.find((t) => t.pc === norm) || null;
   }
 
+  // Visual fretboard extensions (strictly visual — does NOT alter chord.voicing audio)
+  // Dominant 7 / 9 / 13 chords get dynamic sweet 9 (+2) & 13 (+9) gold rings across all 7 keys.
+  // Altered 7#9 / 7b9 chords preserve their distinct #9 / b9 altered extension styling.
+  function getVisualExtensions(chord) {
+    if (!chord) return [];
+    if (chord.quality === "7" || chord.quality === "9" || chord.quality === "13") {
+      const useFlats = chord.name.includes("b") || chord.rootPc === 5;
+      const pc9 = normPc(chord.rootPc + 2);
+      const pc13 = normPc(chord.rootPc + 9);
+      return [
+        { pc: pc9, role: "9", note: pcToName(pc9, useFlats), isExtension: true, kind: "sweet" },
+        { pc: pc13, role: "13", note: pcToName(pc13, useFlats), isExtension: true, kind: "sweet" },
+      ];
+    }
+    if ((chord.quality === "7#9" || chord.quality === "7b9") && chord.extensions && chord.extensions.length > 0) {
+      return chord.extensions.map((e) => ({ ...e, kind: "altered" }));
+    }
+    return [];
+  }
+
   function getExtensionToneInfo(chord, pc) {
-    if (!chord || !chord.extensions || chord.extensions.length === 0) return null;
+    const list = getVisualExtensions(chord);
+    if (list.length === 0) return null;
     const norm = normPc(pc);
-    return chord.extensions.find((t) => t.pc === norm) || null;
+    return list.find((t) => t.pc === norm) || null;
   }
 
   function getLandingRoles(barObj, focus) {
@@ -792,18 +818,29 @@
     return new Set(["3", "b3", "b7"]);
   }
 
-  function getVoiceLeadingHint(currBar, nextBar, focus) {
+  function getVoiceLeadingHint(currBar, nextBar, focus, showExtensions) {
     if (!currBar || !nextBar) return "";
     const currChord = currBar.chord;
     const nextChord = nextBar.chord;
+    const extOn = Boolean(showExtensions && focus !== "guide");
+    const isV7Sweet = currBar.roman === "V7" || currBar.roman === "V9";
 
     if (currChord.name === nextChord.name) {
       if (focus === "blues") {
+        if (isV7Sweet) {
+          return extOn
+            ? "Stay gritty (R, b7, ghost #9) · dim 9 & 13 are optional color"
+            : "Stay gritty (R, b7, ghost #9) · touch 3 with care";
+        }
         if (currBar.thirdStyle === "hollow") {
-          return "Land on R, b7 & 5 · touch 3 with care";
+          return extOn
+            ? "Land on R, b7 & 5 · touch 3 with care · 9 & 13 add color"
+            : "Land on R, b7 & 5 · touch 3 with care (ghost b3 = #9 grit)";
         }
         if (currBar.thirdStyle === "solid-sm") {
-          return "Land on R & b7 · 3rd (6th of key) adds lift";
+          return extOn
+            ? "Land on R, 3, 5 & b7 · 9 & 13 complete the box"
+            : "Land on R, b7 & 3 · 3rd (6th of key) adds lift";
         }
         return "All 4 chord tones (R, b3, 5, b7) land cleanly";
       }
@@ -836,10 +873,11 @@
         if (moves.length >= 2) break;
       }
 
-      if (moves.length > 0) {
-        return moves.slice(0, 2).join("  |  ");
-      }
-      return `Land on ${nextTargets.map((g) => `${g.note}(${g.role})`).join(" or ")}`;
+      const baseHint =
+        moves.length > 0
+          ? moves.slice(0, 2).join("  |  ")
+          : `Land on ${nextTargets.map((g) => `${g.note}(${g.role})`).join(" or ")}`;
+      return extOn && isV7Sweet ? `${baseHint} · 9/13 dimmed on V7` : baseHint;
     }
 
     const currGuides = currChord.tones.filter((t) => t.role === "3" || t.role === "b3" || t.role === "b7");
@@ -1343,6 +1381,7 @@
     pcToName,
     midiToFreq,
     getChordToneInfo,
+    getVisualExtensions,
     getExtensionToneInfo,
     getLandingRoles,
     getVoiceLeadingHint,

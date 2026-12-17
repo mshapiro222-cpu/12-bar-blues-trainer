@@ -1,8 +1,8 @@
 # 12-Bar Blues Chord-Tone Trainer — Project Handoff
 
 **Project Folder:** `c:\Users\Michael\OneDrive\Documents\Gemini Antigravity\Qwen4-35B-A3B Config\GuitarChordTrainer`  
-**Status:** v14 Complete & Verified (December 9, 2026)  
-**Version History:** See `CHANGELOG.md` for full version-by-version changelog; previous snapshots live in `v1-backup/` through `v13-backup/`.  
+**Status:** v15 Complete & Verified (December 17, 2026)  
+**Version History:** See `CHANGELOG.md` for full version-by-version changelog; previous snapshots live in `v1-backup/` through `v14-backup/`.  
 **Target Environment:** Universal 100% offline single-file HTML (`12BarBluesTrainer.html`) working directly on Windows 11 desktop (Chrome / Edge), Android devices (Samsung S25 Ultra & Galaxy Tablet via Chrome / Samsung Internet), and macOS Safari — zero server, zero external CDN dependencies.
 
 ---
@@ -34,7 +34,7 @@ This custom local web app is built specifically for a **20-year casual guitarist
 
 ---
 
-## 3. Current v14 File Inventory
+## 3. Current v15 File Inventory
 
 | File / Folder | Responsibility |
 | :--- | :--- |
@@ -47,13 +47,13 @@ This custom local web app is built specifically for a **20-year casual guitarist
 | `js/audio.js` | `GCT.Audio` (`BluesAudioEngine`) — Hardened Pure-Code Studio DSP Web Audio engine: **2-Op FM Rhodes**, **Smooth Vintage Bass**, **6-osc metallic FM hi-hat + dual-shell snare + beater kick**, procedural `0.38s` wood-room reverb, calibrated `0.75×` groove bus, **transparent master limiter**, replaceable transport buses for clean instant `Stop`, scheduler stall/resync guard + latency-compensated visuals, **Karplus-Strong physical-modeled clean guitar**, sample-accurate Web Audio metronome & scale sweeps, `Vamp`/`Drone` backing, +20% `playChordAudition()`, Tab-3 singing lead tones (`Lick`, `Both`, `Echo`, `Band`), and Chord-Tone Ear Quiz harmony playback. |
 | `js/fretboard.js` | `GCT.Fretboard` & `GCT.BassFretboard` — Touch-scroll-safe persistent SVG guitar (`0–17` & `0–12`) and bass (`0–17`) fretboards with Jam, Drill multi-marker, Lick spotlight, and Scales & Arpeggios (Box 1–5, adjacent `+ Prev`/`+ Next`, Ghost Pentatonic, 3-string sets, sweep spotlight) renderers. |
 | `js/app.js` | Full 4-tab controller: 12-Bar Jam, 5-Drill suite (`One Note`, `Interval Shapes`, `Find by Ear`, `Interval Ear Quiz`, `Chord-Tone Ear Quiz`), Blues Phrasing TAB (`Echo` Call & Response + feel-synced offbeats), `Scales & Arpeggios`, global `⌨ Shortcuts` popover, focus-safe desktop hotkeys, Wake Lock, and automatic mobile viewport handling. |
-| `CHANGELOG.md` | Master version history covering v1–v14 and all backup snapshots. |
-| `v1-backup/` … `v13-backup/` | Untouched standalone offline snapshots of v1 through v13. |
+| `CHANGELOG.md` | Master version history covering v1–v15 and all backup snapshots. |
+| `v1-backup/` … `v14-backup/` | Untouched standalone offline snapshots of v1 through v14. |
 | `HANDOFF.md` | This handoff reference document. |
 
 ---
 
-## 4. What v14 Does (Verified Working)
+## 4. What v15 Does (Verified Working)
 
 ### Mode 1: 12-Bar Jam & Target
 - **7 Keys:** `A`, `E`, `G`, `B`, `C`, `D`, `Bb` (each auto-selects an ergonomic default fret clamp).
@@ -67,7 +67,7 @@ This custom local web app is built specifically for a **20-year casual guitarist
   - `Lookahead`: `Off` (default) | `Beat 3` | `Beat 4`.
   - `Position Clamp`: presets (`Full`, `0–4`, `4–8`, `7–11`, `10–14`) + custom Min/Max dropdowns.
   - `Strings`: `All` | `D-G-B` | `D-G-B-e` | `G-B-e`.
-  - Overlays: `Ghost Pentatonic` (clearer slate gray, default On), `Extensions (9/13/#9)` (default Off, auto-enabled on extended styles), `Hide Neck (H)`.
+  - Overlays: `Ghost Pentatonic` (clearer slate gray, default On), `Extensions (9/13)` (unlocked on `Classic 12-Bar` & `Quick-Change` as hollow gold visual rings, dimmed on V7 in `Blues Targets`, disabled in `Guide Tones Only` & `Minor — Modal`; distinct solid magenta `#9`/`b9` preserved on altered styles), `Hide Neck (H)`.
 - **On-Demand `Focus Prompt`:** Hidden by default; opens a slim 1-line blues practice constraint bar with `↻ Next` and `✕`.
 - **Interactive 12-Bar Grid:** Tap/click to jump; tap **`Loop Range`** (Start bar → End bar) or Shift-click to loop any bar slice. Click any fret to hear the guitar pitch.
 - **Mobile & Tablet Friendly:** Screen Wake Lock during playback/drills, `touch-action: manipulation`, touch-only `@media (pointer: coarse)` target sizing, auto-centered clamp scroll on narrow screens, and a portrait-only collapsible `Controls ▴` bar.

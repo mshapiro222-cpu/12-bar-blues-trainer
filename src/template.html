@@ -13,7 +13,7 @@
     <header class="topbar">
       <div class="brand">
         <div class="brand-title">Mike's 12-Bar Blues Chord-Tone Trainer</div>
-        <div class="brand-sub">v14 · 0–17 Frets · Universal Offline Single-File · TAB Layout (e → E)</div>
+        <div class="brand-sub">v15 · 0–17 Frets · Universal Offline Single-File · TAB Layout (e → E)</div>
       </div>
 
       <!-- TOUCH DEVICES ONLY: Collapse/expand controls + quick Play/Stop (hidden on mouse desktop) -->
@@ -141,9 +141,9 @@
             <input id="chkPentatonic" type="checkbox" checked />
             <span>Ghost Pentatonic</span>
           </label>
-          <label id="extChip" class="toggle-chip chip-disabled" title="Available on Smooth, Gritty, and Minor Modern/Jazz styles">
-            <input id="chkExtensions" type="checkbox" disabled />
-            <span>Extensions (9/13/#9)</span>
+          <label id="extChip" class="toggle-chip" title="Show sweet 9th &amp; 13th color rings (dimmed on V7 in Blues Targets). Gritty #9 / b3 tension is handled by Ghost Pentatonic.">
+            <input id="chkExtensions" type="checkbox" />
+            <span>Extensions (9/13)</span>
           </label>
           <label class="toggle-chip">
             <input id="chkHideFretboard" type="checkbox" />
@@ -977,7 +977,8 @@
           <span id="legFive" class="leg-item"><i class="dot dot-5"></i>5th / b5</span>
           <span id="legThree" class="leg-item"><i class="dot dot-3"></i>3rd / b3 (Target)</span>
           <span id="legFlavor3" class="leg-item"><i class="dot dot-3-hollow"></i>3rd (Flavor / Pickup)</span>
-          <span id="legExt" class="leg-item hidden"><i class="dot dot-ext"></i>Extension (9/13/#9/b9)</span>
+          <span id="legExt" class="leg-item hidden"><i class="dot dot-ext"></i>Extensions (9/13)</span>
+          <span id="legExtAlt" class="leg-item hidden"><i class="dot dot-ext-alt"></i>Altered (#9 / b9)</span>
           <span id="legPent" class="leg-item"><i class="dot dot-pent"></i>Minor Pentatonic</span>
           <span id="legNext" class="leg-item leg-dim"><i class="dot dot-next"></i>Next-Chord Lookahead</span>
           <span id="legScaleAdded" class="leg-item hidden"><i class="dot dot-added"></i><span id="legScaleAddedText">Added Color / Blue Note</span></span>

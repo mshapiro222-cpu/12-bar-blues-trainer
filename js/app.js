@@ -365,13 +365,22 @@
     $("hideOthersChip").classList.toggle("chip-disabled", isAll);
   }
 
+  function styleSupportsExtensions(style) {
+    return Boolean(style && (!style.isMinor || style.hasExtensions));
+  }
+
+  function isExtensionsActiveNow() {
+    const style = Theory.BLUES_STYLES[state.styleId] || Theory.BLUES_STYLES.classic;
+    return Boolean(styleSupportsExtensions(style) && state.focus !== "guide" && state.showExtensions);
+  }
+
   function syncExtensionToggle() {
     const style = Theory.BLUES_STYLES[state.styleId] || Theory.BLUES_STYLES.classic;
-    const hasExt = Boolean(style.hasExtensions);
+    const canExt = styleSupportsExtensions(style) && state.focus !== "guide";
     const chk = $("chkExtensions");
     const chip = $("extChip");
-    chk.disabled = !hasExt;
-    chip.classList.toggle("chip-disabled", !hasExt);
+    chk.disabled = !canExt;
+    chip.classList.toggle("chip-disabled", !canExt);
     syncLegend();
   }
 
@@ -459,7 +468,10 @@
     const isLick = state.mode === "lick";
     const isScales = state.mode === "scales";
     const style = Theory.BLUES_STYLES[state.styleId] || Theory.BLUES_STYLES.classic;
-    const extActive = Boolean(isJam && style.hasExtensions && state.showExtensions);
+    const extActive = Boolean(isJam && isExtensionsActiveNow());
+    const hasAlteredInStyle = Boolean(
+      style && style.bars && style.bars.some((r) => r.includes("#9") || r.includes("b9"))
+    );
 
     $("legRoot").classList.toggle("hidden", false);
     $("legSeven").classList.toggle("hidden", isDrill);
@@ -467,6 +479,7 @@
     $("legThree").classList.toggle("hidden", isDrill);
     $("legFlavor3").classList.toggle("hidden", !isJam || state.focus !== "blues");
     $("legExt").classList.toggle("hidden", !extActive);
+    $("legExtAlt").classList.toggle("hidden", !(extActive && hasAlteredInStyle));
     $("legPent").classList.toggle("hidden", !isJam);
     $("legNext").classList.toggle("hidden", !isJam);
     $("legNext").classList.toggle("leg-dim", state.lookaheadMode === "off");
@@ -668,17 +681,19 @@
     $("currentChordBadge").textContent = curr.chordName;
     $("currentRoman").textContent = curr.roman;
 
+    const extActiveNow = isExtensionsActiveNow();
     const coreText = curr.chord.tones.map((t) => `${t.role}: ${t.note}`).join(" · ");
+    const visualExts = extActiveNow ? Theory.getVisualExtensions(curr.chord) : [];
     const extText =
-      curr.chord.extensions && curr.chord.extensions.length > 0
-        ? " · +" + curr.chord.extensions.map((e) => `${e.role}: ${e.note}`).join(", ")
+      visualExts.length > 0
+        ? " · " + visualExts.map((e) => `${e.role}: ${e.note}`).join(" · ")
         : "";
     $("currentToneSummary").textContent = coreText + extText;
 
     if (next) {
       $("nextChordBadge").textContent =
         next.chordName === curr.chordName ? `${next.chordName} (same)` : next.chordName;
-      $("voiceLeadHint").textContent = Theory.getVoiceLeadingHint(curr, next, state.focus);
+      $("voiceLeadHint").textContent = Theory.getVoiceLeadingHint(curr, next, state.focus, extActiveNow);
     }
 
     $("countInTag").classList.toggle("hidden", !state.isCountInBeat);
@@ -705,7 +720,6 @@
   function renderFretboard() {
     const curr = state.progression[state.currentBarIndex];
     const next = state.progression[state.nextBarIndex];
-    const style = Theory.BLUES_STYLES[state.styleId] || Theory.BLUES_STYLES.classic;
 
     const activeKey =
       state.mode === "jam"
@@ -731,7 +745,7 @@
       hideFilteredStrings: state.hideFilteredStrings,
       labelMode: state.labelMode,
       showPentatonic: state.showPentatonic,
-      showExtensions: Boolean(style.hasExtensions && state.showExtensions),
+      showExtensions: isExtensionsActiveNow(),
       lookaheadActive: isLookaheadBeatNow(),
       clampMin: state.clampMin,
       clampMax: state.clampMax,
@@ -2656,7 +2670,11 @@
     $("styleSelect").addEventListener("change", (ev) => {
       state.styleId = ev.target.value;
       const style = Theory.BLUES_STYLES[state.styleId] || Theory.BLUES_STYLES.classic;
-      state.showExtensions = Boolean(style.hasExtensions);
+      if (style.hasExtensions) {
+        state.showExtensions = true;
+      } else if (!styleSupportsExtensions(style)) {
+        state.showExtensions = false;
+      }
       $("chkExtensions").checked = state.showExtensions;
       rebuildProgression();
     });
@@ -2749,7 +2767,7 @@
         state.lastNonGuideFocus = state.focus;
       }
       setSegmentedActive("focusGroup", "focus", state.focus);
-      syncLegend();
+      syncExtensionToggle();
       updateStatusStrip();
       renderFretboard();
     });
@@ -2809,6 +2827,7 @@
     $("chkExtensions").addEventListener("change", (ev) => {
       state.showExtensions = ev.target.checked;
       syncLegend();
+      updateStatusStrip();
       renderFretboard();
     });
 
@@ -3477,7 +3496,7 @@
         } else if (ev.key === "g" || ev.key === "G") {
           state.focus = state.focus === "guide" ? state.lastNonGuideFocus : "guide";
           setSegmentedActive("focusGroup", "focus", state.focus);
-          syncLegend();
+          syncExtensionToggle();
           updateStatusStrip();
           renderFretboard();
         } else if (ev.key === "c" || ev.key === "C") {
