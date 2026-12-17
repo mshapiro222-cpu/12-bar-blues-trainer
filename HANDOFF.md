@@ -1,8 +1,8 @@
 # 12-Bar Blues Chord-Tone Trainer — Project Handoff
 
 **Project Folder:** `c:\Users\Michael\OneDrive\Documents\Gemini Antigravity\Qwen4-35B-A3B Config\GuitarChordTrainer`  
-**Status:** v15 Complete & Verified (December 17, 2026)  
-**Version History:** See `CHANGELOG.md` for full version-by-version changelog; previous snapshots live in `v1-backup/` through `v14-backup/`.  
+**Status:** v16 Complete & Verified (December 17, 2026)  
+**Version History:** See `CHANGELOG.md` for full version-by-version changelog; previous snapshots live in `v1-backup/` through `v15-backup/`.  
 **Target Environment:** Universal 100% offline single-file HTML (`12BarBluesTrainer.html`) working directly on Windows 11 desktop (Chrome / Edge), Android devices (Samsung S25 Ultra & Galaxy Tablet via Chrome / Samsung Internet), and macOS Safari — zero server, zero external CDN dependencies.
 
 ---
@@ -34,7 +34,7 @@ This custom local web app is built specifically for a **20-year casual guitarist
 
 ---
 
-## 3. Current v15 File Inventory
+## 3. Current v16 File Inventory
 
 | File / Folder | Responsibility |
 | :--- | :--- |
@@ -47,20 +47,20 @@ This custom local web app is built specifically for a **20-year casual guitarist
 | `js/audio.js` | `GCT.Audio` (`BluesAudioEngine`) — Hardened Pure-Code Studio DSP Web Audio engine: **2-Op FM Rhodes**, **Smooth Vintage Bass**, **6-osc metallic FM hi-hat + dual-shell snare + beater kick**, procedural `0.38s` wood-room reverb, calibrated `0.75×` groove bus, **transparent master limiter**, replaceable transport buses for clean instant `Stop`, scheduler stall/resync guard + latency-compensated visuals, **Karplus-Strong physical-modeled clean guitar**, sample-accurate Web Audio metronome & scale sweeps, `Vamp`/`Drone` backing, +20% `playChordAudition()`, Tab-3 singing lead tones (`Lick`, `Both`, `Echo`, `Band`), and Chord-Tone Ear Quiz harmony playback. |
 | `js/fretboard.js` | `GCT.Fretboard` & `GCT.BassFretboard` — Touch-scroll-safe persistent SVG guitar (`0–17` & `0–12`) and bass (`0–17`) fretboards with Jam, Drill multi-marker, Lick spotlight, and Scales & Arpeggios (Box 1–5, adjacent `+ Prev`/`+ Next`, Ghost Pentatonic, 3-string sets, sweep spotlight) renderers. |
 | `js/app.js` | Full 4-tab controller: 12-Bar Jam, 5-Drill suite (`One Note`, `Interval Shapes`, `Find by Ear`, `Interval Ear Quiz`, `Chord-Tone Ear Quiz`), Blues Phrasing TAB (`Echo` Call & Response + feel-synced offbeats), `Scales & Arpeggios`, global `⌨ Shortcuts` popover, focus-safe desktop hotkeys, Wake Lock, and automatic mobile viewport handling. |
-| `CHANGELOG.md` | Master version history covering v1–v15 and all backup snapshots. |
-| `v1-backup/` … `v14-backup/` | Untouched standalone offline snapshots of v1 through v14. |
+| `CHANGELOG.md` | Master version history covering v1–v16 and all backup snapshots. |
+| `v1-backup/` … `v15-backup/` | Untouched standalone offline snapshots of v1 through v15. |
 | `HANDOFF.md` | This handoff reference document. |
 
 ---
 
-## 4. What v15 Does (Verified Working)
+## 4. What v16 Does (Verified Working)
 
 ### Mode 1: 12-Bar Jam & Target
 - **7 Keys:** `A`, `E`, `G`, `B`, `C`, `D`, `Bb` (each auto-selects an ergonomic default fret clamp).
 - **7 Blues Styles (grouped dropdown):**
   - *Major Blues:* `Classic 12-Bar (I7 · IV7 · V7)`, `Quick-Change (IV7 in Bar 2)`, `Smooth Blues (I13 · IV9 · V9)`, `Gritty Blues (I7 · IV9 · V7#9)`.
   - *Minor Blues:* `Minor — Modern (i7 · iv7 · bVI7 · V7#9)`, `Minor — Jazz / iiø–V (Bar 4 I7 · iiø7 · V7b9)`, `Minor — Modal (i7 · iv7 · v7)`.
-- **Groove & Transport:** `Shuffle` or true `Straight`-8th blues-rock groove, `55–150 BPM`, optional 1-bar stick `Count-In` (default Off), independent mix checkboxes (`Keys`, `Bass`, `Drums`, `Click`), and `♪ Hear Chord` (`C`) audition button.
+- **Groove, Band & Mix:** `Shuffle` or true `Straight`-8th blues-rock groove, `55–150 BPM`, optional 1-bar stick `Count-In` (default Off), independent mix checkboxes (`Keys`, `Bass`, `Drums`, `Click`), collapsible **`Band & Mix ▾`** studio drawer (5 Keys tones, 5 Keys rhythm styles, 4 Bass tones defaulting to `Relaxed Upright`, 4 Bass playing styles, 4 Drum kits, and live `0–150%` volume sliders for Keys/Bass/Drums/Click), and `♪ Hear Chord` (`C`) audition button.
 - **Fretboard Controls:**
   - `Blues Targets` (default, Choice B chord-aware) | `All Chord Tones` | `Guide Tones Only` (`G` hotkey).
   - `Labels`: `Intervals` | `Notes`.

@@ -437,6 +437,100 @@ input[type="range"] {
   font-size: 0.81rem;
 }
 
+.band-mix-btn {
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  border-radius: 8px;
+}
+
+.band-mix-drawer {
+  margin-top: 2px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.band-mix-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.band-mix-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mix-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mix-card-title {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #93c5fd;
+}
+
+.mix-field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.mix-field-row label {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mix-field-row strong {
+  color: var(--text);
+  font-weight: 700;
+  min-width: 34px;
+  display: inline-block;
+  text-align: right;
+}
+
+.mix-select {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 7px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+  max-width: 195px;
+}
+
+.mix-field-row input[type="range"] {
+  flex: 1;
+  min-width: 70px;
+  max-width: 185px;
+}
+
+@media (max-width: 900px) {
+  .band-mix-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .strings-row {
   display: flex;
   align-items: center;
@@ -770,7 +864,7 @@ input[type="range"] {
 .dot-5 { background: var(--c-fifth); }
 .dot-ext { background: rgba(250, 204, 21, 0.14); border: 2px solid var(--c-ext-gold); }
 .dot-ext-alt { background: var(--c-ext); }
-.dot-pent { background: rgba(148, 163, 184, 0.45); border: 1.5px solid var(--c-pent); }
+.dot-pent { background: #333c4a; border: 1.8px solid #9ca3af; }
 .dot-next { background: transparent; border: 2px dashed var(--c-next); }
 
 .leg-dim {

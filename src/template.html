@@ -13,7 +13,7 @@
     <header class="topbar">
       <div class="brand">
         <div class="brand-title">Mike's 12-Bar Blues Chord-Tone Trainer</div>
-        <div class="brand-sub">v15 · 0–17 Frets · Universal Offline Single-File · TAB Layout (e → E)</div>
+        <div class="brand-sub">v16 · 0–17 Frets · Universal Offline Single-File · TAB Layout (e → E)</div>
       </div>
 
       <!-- TOUCH DEVICES ONLY: Collapse/expand controls + quick Play/Stop (hidden on mouse desktop) -->
@@ -197,6 +197,93 @@
             <label class="toggle-chip"><input id="chkBass" type="checkbox" checked /><span>Bass</span></label>
             <label class="toggle-chip"><input id="chkDrums" type="checkbox" checked /><span>Drums</span></label>
             <label class="toggle-chip"><input id="chkClick" type="checkbox" /><span>Click</span></label>
+            <button id="bandMixToggleBtn" type="button" class="btn-mini band-mix-btn" aria-expanded="false" title="Customize Keys, Bass &amp; Drums tones, playing styles, and volumes">
+              Band &amp; Mix ▾
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible Band & Mix Studio Drawer (hidden by default for zero clutter) -->
+      <div id="bandMixDrawer" class="band-mix-drawer hidden">
+        <div class="band-mix-head">
+          <span class="label">Band Tone, Groove Style &amp; Volume Mix <span class="muted">(updates live)</span></span>
+          <button id="bandMixResetBtn" type="button" class="btn-link">Reset Defaults</button>
+        </div>
+        <div class="band-mix-grid">
+          <div class="mix-card">
+            <div class="mix-card-title">Keys / Synth</div>
+            <div class="mix-field-row">
+              <label for="keysToneSelect">Sound</label>
+              <select id="keysToneSelect" class="mix-select">
+                <option value="rhodes" selected>FM Rhodes</option>
+                <option value="wurli">Wurlitzer EP</option>
+                <option value="piano">Acoustic Piano</option>
+                <option value="organ">Warm Jazz Organ</option>
+                <option value="pad">Warm Synth Pad</option>
+              </select>
+            </div>
+            <div class="mix-field-row">
+              <label for="keysStyleSelect">Rhythm</label>
+              <select id="keysStyleSelect" class="mix-select">
+                <option value="comp" selected>Classic Comp</option>
+                <option value="pad">Whole-Note Pad</option>
+                <option value="backbeat">Backbeat Chop (2 &amp; 4)</option>
+                <option value="sparse">Sparse Blues (1 &amp; 3)</option>
+                <option value="stabs">Syncopated Stabs</option>
+              </select>
+            </div>
+            <div class="mix-field-row">
+              <label for="volChordsSlider">Volume <strong id="volChordsVal">100%</strong></label>
+              <input id="volChordsSlider" type="range" min="0" max="150" value="100" />
+            </div>
+          </div>
+
+          <div class="mix-card">
+            <div class="mix-card-title">Bass</div>
+            <div class="mix-field-row">
+              <label for="bassToneSelect">Sound</label>
+              <select id="bassToneSelect" class="mix-select">
+                <option value="upright" selected>Relaxed Upright</option>
+                <option value="pbass">Vintage P-Bass</option>
+                <option value="finger">Deep Finger / Sub</option>
+                <option value="muted">Muted Flatwound</option>
+              </select>
+            </div>
+            <div class="mix-field-row">
+              <label for="bassStyleSelect">Style</label>
+              <select id="bassStyleSelect" class="mix-select">
+                <option value="walk" selected>Walking Groove</option>
+                <option value="root5">Root–5th Two-Feel</option>
+                <option value="pulse">Steady Roots</option>
+                <option value="boogie">Boogie Shuffle</option>
+              </select>
+            </div>
+            <div class="mix-field-row">
+              <label for="volBassSlider">Volume <strong id="volBassVal">100%</strong></label>
+              <input id="volBassSlider" type="range" min="0" max="150" value="100" />
+            </div>
+          </div>
+
+          <div class="mix-card">
+            <div class="mix-card-title">Drums &amp; Click</div>
+            <div class="mix-field-row">
+              <label for="drumKitSelect">Drum Kit</label>
+              <select id="drumKitSelect" class="mix-select">
+                <option value="studio" selected>Studio Kit</option>
+                <option value="brushes">Jazz Brushes (Soft)</option>
+                <option value="dry">Tight Dry Kit</option>
+                <option value="rim">Rimshot Lounge</option>
+              </select>
+            </div>
+            <div class="mix-field-row">
+              <label for="volDrumsSlider">Drums <strong id="volDrumsVal">100%</strong></label>
+              <input id="volDrumsSlider" type="range" min="0" max="150" value="100" />
+            </div>
+            <div class="mix-field-row">
+              <label for="volClickSlider">Click <strong id="volClickVal">100%</strong></label>
+              <input id="volClickSlider" type="range" min="0" max="150" value="100" />
+            </div>
           </div>
         </div>
       </div>

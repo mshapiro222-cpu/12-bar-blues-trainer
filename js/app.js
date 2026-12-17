@@ -2869,6 +2869,56 @@
     $("chkDrums").addEventListener("change", (ev) => { audio.mix.drums = ev.target.checked; });
     $("chkClick").addEventListener("change", (ev) => { audio.mix.click = ev.target.checked; });
 
+    // v16: Collapsible Band & Mix Studio Drawer
+    const bandMixBtn = $("bandMixToggleBtn");
+    const bandMixDrawer = $("bandMixDrawer");
+    if (bandMixBtn && bandMixDrawer) {
+      bandMixBtn.addEventListener("click", () => {
+        const open = bandMixDrawer.classList.toggle("hidden") === false;
+        bandMixBtn.classList.toggle("active", open);
+        bandMixBtn.setAttribute("aria-expanded", String(open));
+        bandMixBtn.textContent = open ? "Band & Mix ▴" : "Band & Mix ▾";
+      });
+    }
+    $("keysToneSelect").addEventListener("change", (ev) => { audio.keysTone = ev.target.value; });
+    $("keysStyleSelect").addEventListener("change", (ev) => { audio.keysStyle = ev.target.value; });
+    $("bassToneSelect").addEventListener("change", (ev) => { audio.bassTone = ev.target.value; });
+    $("bassStyleSelect").addEventListener("change", (ev) => { audio.bassStyle = ev.target.value; });
+    $("drumKitSelect").addEventListener("change", (ev) => { audio.drumKit = ev.target.value; });
+
+    const bindVolSlider = (sliderId, valId, key) => {
+      const s = $(sliderId);
+      const v = $(valId);
+      if (!s || !v) return;
+      s.addEventListener("input", (ev) => {
+        const pct = Number(ev.target.value);
+        v.textContent = `${pct}%`;
+        audio.volumes[key] = pct / 100;
+      });
+    };
+    bindVolSlider("volChordsSlider", "volChordsVal", "chords");
+    bindVolSlider("volBassSlider", "volBassVal", "bass");
+    bindVolSlider("volDrumsSlider", "volDrumsVal", "drums");
+    bindVolSlider("volClickSlider", "volClickVal", "click");
+
+    $("bandMixResetBtn").addEventListener("click", () => {
+      audio.keysTone = "rhodes";
+      audio.keysStyle = "comp";
+      audio.bassTone = "upright";
+      audio.bassStyle = "walk";
+      audio.drumKit = "studio";
+      audio.volumes = { chords: 1.0, bass: 1.0, drums: 1.0, click: 1.0 };
+      $("keysToneSelect").value = "rhodes";
+      $("keysStyleSelect").value = "comp";
+      $("bassToneSelect").value = "upright";
+      $("bassStyleSelect").value = "walk";
+      $("drumKitSelect").value = "studio";
+      $("volChordsSlider").value = "100"; $("volChordsVal").textContent = "100%";
+      $("volBassSlider").value = "100";   $("volBassVal").textContent = "100%";
+      $("volDrumsSlider").value = "100";  $("volDrumsVal").textContent = "100%";
+      $("volClickSlider").value = "100";  $("volClickVal").textContent = "100%";
+    });
+
     // --- Tab 2: Drills Controls (All 4 Drills) ---
     function bindSegVal(containerId, cb) {
       const el = $(containerId);

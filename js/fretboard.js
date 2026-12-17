@@ -542,11 +542,11 @@
                 el("circle", {
                   cx: x,
                   cy: y,
-                  r: 8,
-                  fill: "rgba(148, 163, 184, 0.36)",
-                  stroke: "#94a3b8",
-                  "stroke-width": 1.5,
-                  opacity: inFocusArea ? 0.88 : 0.12,
+                  r: 8.5,
+                  fill: "#333c4a",
+                  stroke: "#9ca3af",
+                  "stroke-width": 1.8,
+                  opacity: inFocusArea ? 0.96 : 0.14,
                 })
               );
             }
