@@ -693,7 +693,10 @@
     if (next) {
       $("nextChordBadge").textContent =
         next.chordName === curr.chordName ? `${next.chordName} (same)` : next.chordName;
-      $("voiceLeadHint").textContent = Theory.getVoiceLeadingHint(curr, next, state.focus, extActiveNow);
+      const hintText = Theory.getVoiceLeadingHint(curr, next, state.focus, extActiveNow);
+      const hintEl = $("voiceLeadHint");
+      hintEl.textContent = hintText;
+      hintEl.title = hintText;
     }
 
     $("countInTag").classList.toggle("hidden", !state.isCountInBeat);

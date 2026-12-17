@@ -1,8 +1,8 @@
 # 12-Bar Blues Chord-Tone Trainer — Project Handoff
 
 **Project Folder:** `c:\Users\Michael\OneDrive\Documents\Gemini Antigravity\Qwen4-35B-A3B Config\GuitarChordTrainer`  
-**Status:** v16 Complete & Verified (December 17, 2026)  
-**Version History:** See `CHANGELOG.md` for full version-by-version changelog; previous snapshots live in `v1-backup/` through `v15-backup/`.  
+**Status:** v17 Complete & Verified (December 17, 2026)  
+**Version History:** See `CHANGELOG.md` for full version-by-version changelog; previous snapshots live in `v1-backup/` through `v16-backup/`.  
 **Target Environment:** Universal 100% offline single-file HTML (`12BarBluesTrainer.html`) working directly on Windows 11 desktop (Chrome / Edge), Android devices (Samsung S25 Ultra & Galaxy Tablet via Chrome / Samsung Internet), and macOS Safari — zero server, zero external CDN dependencies.
 
 ---
@@ -34,7 +34,7 @@ This custom local web app is built specifically for a **20-year casual guitarist
 
 ---
 
-## 3. Current v16 File Inventory
+## 3. Current v17 File Inventory
 
 | File / Folder | Responsibility |
 | :--- | :--- |
@@ -47,13 +47,13 @@ This custom local web app is built specifically for a **20-year casual guitarist
 | `js/audio.js` | `GCT.Audio` (`BluesAudioEngine`) — Hardened Pure-Code Studio DSP Web Audio engine: **2-Op FM Rhodes**, **Smooth Vintage Bass**, **6-osc metallic FM hi-hat + dual-shell snare + beater kick**, procedural `0.38s` wood-room reverb, calibrated `0.75×` groove bus, **transparent master limiter**, replaceable transport buses for clean instant `Stop`, scheduler stall/resync guard + latency-compensated visuals, **Karplus-Strong physical-modeled clean guitar**, sample-accurate Web Audio metronome & scale sweeps, `Vamp`/`Drone` backing, +20% `playChordAudition()`, Tab-3 singing lead tones (`Lick`, `Both`, `Echo`, `Band`), and Chord-Tone Ear Quiz harmony playback. |
 | `js/fretboard.js` | `GCT.Fretboard` & `GCT.BassFretboard` — Touch-scroll-safe persistent SVG guitar (`0–17` & `0–12`) and bass (`0–17`) fretboards with Jam, Drill multi-marker, Lick spotlight, and Scales & Arpeggios (Box 1–5, adjacent `+ Prev`/`+ Next`, Ghost Pentatonic, 3-string sets, sweep spotlight) renderers. |
 | `js/app.js` | Full 4-tab controller: 12-Bar Jam, 5-Drill suite (`One Note`, `Interval Shapes`, `Find by Ear`, `Interval Ear Quiz`, `Chord-Tone Ear Quiz`), Blues Phrasing TAB (`Echo` Call & Response + feel-synced offbeats), `Scales & Arpeggios`, global `⌨ Shortcuts` popover, focus-safe desktop hotkeys, Wake Lock, and automatic mobile viewport handling. |
-| `CHANGELOG.md` | Master version history covering v1–v16 and all backup snapshots. |
-| `v1-backup/` … `v15-backup/` | Untouched standalone offline snapshots of v1 through v15. |
+| `CHANGELOG.md` | Master version history covering v1–v17 and all backup snapshots. |
+| `v1-backup/` … `v16-backup/` | Untouched standalone offline snapshots of v1 through v16. |
 | `HANDOFF.md` | This handoff reference document. |
 
 ---
 
-## 4. What v16 Does (Verified Working)
+## 4. What v17 Does (Verified Working)
 
 ### Mode 1: 12-Bar Jam & Target
 - **7 Keys:** `A`, `E`, `G`, `B`, `C`, `D`, `Bb` (each auto-selects an ergonomic default fret clamp).

@@ -875,7 +875,7 @@
 
       const baseHint =
         moves.length > 0
-          ? moves.slice(0, 2).join("  |  ")
+          ? moves.slice(0, 2).join(" | ")
           : `Land on ${nextTargets.map((g) => `${g.note}(${g.role})`).join(" or ")}`;
       return extOn && isV7Sweet ? `${baseHint} · 9/13 dimmed on V7` : baseHint;
     }
@@ -904,7 +904,7 @@
     if (moves.length === 0) {
       return `Target ${nextGuides.map((g) => `${g.note}(${g.role})`).join(" & ")}`;
     }
-    return moves.join("  |  ");
+    return moves.join(" | ");
   }
 
   // ===== v10: ALL 12 KEYS, SCALES, ARPEGGIOS, BOX 1-5 MATH & DRILLS DATA =====
