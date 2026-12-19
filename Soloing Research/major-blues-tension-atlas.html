@@ -183,6 +183,17 @@ html, body {
   color: var(--text-dim);
   border-color: var(--border);
 }
+.deck-status.echo-listen {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.45);
+}
+.deck-status.echo-yourturn {
+  background: rgba(16, 185, 129, 0.24);
+  color: #6ee7b7;
+  border-color: #10b981;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+}
 
 /* Transport Controls Row */
 .transport-row {
@@ -1100,6 +1111,7 @@ html, body {
     <div class="transport-row">
       <button id="btnPlay" class="btn btn-primary" type="button">&#9654; Play</button>
       <button id="btnLoopMode" class="btn btn-toggle active" type="button" title="Toggle between looping the exact 2–4 bar moment or the full 12-bar chorus">Loop: Moment (Bars 1–4)</button>
+      <button id="btnEchoMode" class="btn btn-toggle" type="button" title="Call-and-Response Echo Loop: plays the Guide Phrase on Pass 1, then mutes it on Pass 2 so you play it back">Echo: Off</button>
       <button id="btnCountIn" class="btn btn-toggle" type="button" title="Play a 1-bar rimshot count-in before bar 1">Count-In: Off</button>
 
       <div class="ctrl-group">
@@ -4319,8 +4331,8 @@ window.ATLAS_PAGE = [
       { bar: 2, beat: 0.0, dur: 0.5, str: 1, fretA: 8, bend: 0, role: '4 (IV7 / b7)' },
       { bar: 2, beat: 0.5, dur: 0.5, str: 1, fretA: 7, bend: 0, role: '3 (IV7 / 6)' },
       { bar: 2, beat: 1.0, dur: 0.5, str: 1, fretA: 5, bend: 0, role: '9 (IV7 / 5)' },
-      { bar: 2, beat: 2.0, dur: 0.5, str: 2, fretA: 5, bend: 0, role: 'b3' },
-      { bar: 2, beat: 2.5, dur: 0.5, str: 2, fretA: 6, bend: 0, role: '3 (I7)' },
+      { bar: 2, beat: 3.0, dur: 0.5, str: 2, fretA: 5, bend: 0, role: 'b3 (antic.)' },
+      { bar: 2, beat: 3.5, dur: 0.5, str: 2, fretA: 6, bend: 0, role: '3 (→I7)' },
       { bar: 3, beat: 0.0, dur: 1.5, str: 3, fretA: 7, bend: 0, vib: true, role: 'R (I7)' }
     ],
     practiceDrill: {
@@ -5858,7 +5870,12 @@ window.ATLAS_META = {
   function parseChord(symbol) {
     const s = String(symbol || 'A7').trim();
     const m = /^([A-G][#b]?)(.*)$/.exec(s);
-    if (!m) return { symbol: s, rootName: 'A', rootPc: 9, quality: '7', intervals: [0, 4, 7, 10] };
+    if (!m) {
+      return {
+        symbol: s, rootName: 'A', rootPc: 9, quality: '7',
+        intervals: [0, 4, 7, 10], bassMidi: 45, voicingMidi: [57, 61, 64, 67]
+      };
+    }
     const rootName = m[1];
     const quality = m[2] || '7';
     const rootPc = NOTE_TO_PC[rootName] !== undefined ? NOTE_TO_PC[rootName] : 9;
@@ -6117,11 +6134,30 @@ window.ATLAS_META = {
     ].join('\n');
   }
 
+  // Largest-remainder percentage rounding guaranteeing exact sum === 100
+  function roundTo100(counts) {
+    const total = counts.reduce((a, b) => a + b, 0);
+    if (total <= 0) return counts.map(() => 0);
+    const exact = counts.map(c => (c / total) * 100);
+    const floors = exact.map(Math.floor);
+    let rem = 100 - floors.reduce((a, b) => a + b, 0);
+    const order = exact
+      .map((v, i) => ({ i, frac: v - floors[i] }))
+      .sort((a, b) => b.frac - a.frac);
+    for (let k = 0; k < rem; k++) floors[order[k % order.length].i]++;
+    return floors;
+  }
+
   // Classify a pitch class for Tension Heatmap & Major/Minor Hybrid Split lenses
   function classifyTension(pc, chord, keyPc, bendSemitones) {
     const relC = (pc - chord.rootPc + 12) % 12;
-    const isMinorChord = chord.quality === 'm7' || chord.quality === 'dim7';
     if (bendSemitones && bendSemitones >= 1) return { bucket: 'tension', score: 3, label: 'Bend Peak' };
+    if (chord.quality === 'dim7' || chord.quality === '°7') {
+      if (relC === 0) return { bucket: 'rest', score: 1, label: 'R' };
+      if (relC === 3 || relC === 6 || relC === 9) return { bucket: 'color', score: 2, label: relC === 9 ? 'bb7' : INTERVAL_LABELS[relC] };
+      return { bucket: 'tension', score: 3, label: INTERVAL_LABELS[relC] };
+    }
+    const isMinorChord = chord.quality === 'm7';
     if (relC === 0 || relC === 7) return { bucket: 'rest', score: 1, label: relC === 0 ? 'R' : '5' };
     if (relC === 9 && !isMinorChord) return { bucket: 'rest', score: 1, label: '6/13' };
     if ((relC === 4 && !isMinorChord) || (relC === 3 && isMinorChord) || relC === 10 || relC === 2 || relC === 5) {
@@ -6193,9 +6229,14 @@ window.ATLAS_META = {
         role: (sevIv === 9 ? 'bb7' : 'b7') + ' (' + ch.symbol + ')'
       });
 
-      // Check which phrase notes in this bar hit a 3rd or b7
+      // Check which phrase notes in this bar hit a 3rd or b7 (including double-stop upper voice!)
       const barNotes = transposedNotes.filter(n => n.bar === b);
-      const hits = barNotes.filter(n => n.pc === thirdPc || n.pc === sevPc || (n.bend >= 1 && ((n.pc + Math.round(n.bend)) % 12) === thirdPc));
+      const hits = barNotes.filter(n => {
+        const dsPc = n.doubleStop ? (n.doubleStop.midi % 12) : -1;
+        return n.pc === thirdPc || n.pc === sevPc ||
+          dsPc === thirdPc || dsPc === sevPc ||
+          (n.bend >= 1 && ((n.pc + Math.round(n.bend)) % 12) === thirdPc);
+      });
 
       guideBars.push({
         barNum: startBarIndex + b + 1,
@@ -6230,15 +6271,15 @@ window.ATLAS_META = {
         role: n.role
       };
     });
-    const totalN = Math.max(1, transposedNotes.length);
+    const [restPct, colorPct, tensionPct] = roundTo100([cntRest, cntColor, cntTension]);
     const tensionStats = {
-      restPct: Math.round((cntRest / totalN) * 100),
-      colorPct: Math.round((cntColor / totalN) * 100),
-      tensionPct: Math.max(0, 100 - Math.round((cntRest / totalN) * 100) - Math.round((cntColor / totalN) * 100)),
+      restPct,
+      colorPct,
+      tensionPct,
       points: tensionPoints
     };
 
-    // 3. Major vs. Minor Hybrid Split Analysis
+    // 3. Major vs. Minor Hybrid Split Analysis (includes double-stop upper voice!)
     let cntMaj = 0, cntMin = 0, cntShared = 0;
     const pivots = [];
     let prevFam = null;
@@ -6247,6 +6288,13 @@ window.ATLAS_META = {
       if (fam === 'major') cntMaj++;
       else if (fam === 'minor') cntMin++;
       else cntShared++;
+
+      if (n.doubleStop) {
+        const dsFam = classifyHybrid(n.doubleStop.midi % 12, keyPc);
+        if (dsFam === 'major') cntMaj++;
+        else if (dsFam === 'minor') cntMin++;
+        else cntShared++;
+      }
 
       // Check bend crossing Minor -> Major (e.g. b3 bent +1 to 3!)
       if (n.bend >= 1) {
@@ -6261,10 +6309,11 @@ window.ATLAS_META = {
       }
       if (fam !== 'shared') prevFam = fam;
     });
+    const [majorPct, minorPct, sharedPct] = roundTo100([cntMaj, cntMin, cntShared]);
     const hybridStats = {
-      majorPct: Math.round((cntMaj / totalN) * 100),
-      minorPct: Math.round((cntMin / totalN) * 100),
-      sharedPct: Math.max(0, 100 - Math.round((cntMaj / totalN) * 100) - Math.round((cntMin / totalN) * 100)),
+      majorPct,
+      minorPct,
+      sharedPct,
       pivots: pivots.slice(0, 5)
     };
 
@@ -6296,6 +6345,7 @@ window.ATLAS_META = {
         notes: bNotes
       });
     }
+    const totalN = Math.max(1, transposedNotes.length);
     const activePct = Math.min(100, Math.round((coveredBeats / Math.max(1, totalBeats)) * 100));
     const rhythmStats = {
       isStraight,
@@ -6309,17 +6359,23 @@ window.ATLAS_META = {
       bars: barTimeline
     };
 
-    // 5. Ear-Quiz Ground Truth Detection
+    // 5. Ear-Quiz Ground Truth Detection (includes double-stop upper voices!)
     const earTruth = new Set();
-    transposedNotes.forEach(n => {
-      const rel = (n.pc - keyPc + 12) % 12;
+    const checkPitchTruth = (pc, bend, role) => {
+      const rel = (pc - keyPc + 12) % 12;
       if (rel === 0) earTruth.add('Root Resolution (R)');
-      if ((rel === 3 && n.bend > 0 && n.bend <= 1.2) || (n.role && n.role.indexOf('b3→3') !== -1) || rel === 4) earTruth.add('Major 3rd / b3→3');
+      if ((rel === 3 && bend > 0 && bend <= 1.2) || (role && role.indexOf('b3→3') !== -1) || rel === 4) earTruth.add('Major 3rd / b3→3');
       if (rel === 9) earTruth.add('Major 6th / 13th');
       if (rel === 10) earTruth.add('Flat 7th (b7)');
       if (rel === 2) earTruth.add('9th Extension');
-      if (rel === 6 || (n.bend >= 3 && rel === 3)) earTruth.add('Blue Note (b5)');
-      if (n.doubleStop) earTruth.add('Double-Stop');
+      if (rel === 6 || (bend >= 3 && rel === 3)) earTruth.add('Blue Note (b5)');
+    };
+    transposedNotes.forEach(n => {
+      checkPitchTruth(n.pc, n.bend, n.role);
+      if (n.doubleStop) {
+        earTruth.add('Double-Stop');
+        checkPitchTruth(n.doubleStop.midi % 12, 0, '');
+      }
       if (n.bend >= 2) earTruth.add('Whole / 1.5-Step Bend');
     });
 
@@ -6596,7 +6652,7 @@ window.ATLAS_META = {
       earQuiz: hideSpoilers ? 'Lens 6: Ear-Quiz Blind Mode (Spoilers Hidden)' : 'Lens 6: Ear-Quiz Revealed'
     };
 
-    svg += `<text x="${leftPad}" y="15" font-size="11" font-weight="700" fill="#cbd5e1">Active Chord: <tspan fill="#fbbf24">${hideSpoilers ? '???' : currentChord}</tspan>  ·  Key: <tspan fill="#38bdf8">${activeKey} Major Blues</tspan>  ·  <tspan fill="#a5b4fc">${lensNames[lens] || lensNames.chordTones}</tspan></text>`;
+    svg += `<text x="${leftPad}" y="15" font-size="11" font-weight="700" fill="#cbd5e1">Active Chord: <tspan fill="#fbbf24">${currentChord}</tspan>  ·  Key: <tspan fill="#38bdf8">${activeKey} Major Blues</tspan>  ·  <tspan fill="#a5b4fc">${lensNames[lens] || lensNames.chordTones}</tspan></text>`;
     svg += `</svg>`;
     return svg;
   }
@@ -6631,6 +6687,8 @@ window.ATLAS_META = {
       this.baseBpm = 90;
       this.tempoPct = 100;
       this.countIn = false;
+      this.echoMode = false;    // Call-and-Response: Pass 1 Listen (phrase on) -> Pass 2 Your Turn (phrase muted)
+      this.echoYourTurn = false;
       this.phraseNotes = [];    // already transposed
 
       this.currentBar = 0;      // 0..11
@@ -6638,7 +6696,7 @@ window.ATLAS_META = {
       this.inCountIn = false;
       this.countInLeft = 0;
       this.nextBeatTime = 0;
-      this.uiTimers = [];
+      this.uiTimers = new Set();
       this.onUpdate = null;
     }
 
@@ -6745,11 +6803,25 @@ window.ATLAS_META = {
       }
     }
 
+    clearUiTimers() {
+      this.uiTimers.forEach(t => clearTimeout(t));
+      this.uiTimers.clear();
+    }
+
+    setEchoMode(enabled) {
+      this.echoMode = !!enabled;
+      if (!this.echoMode) {
+        this.echoYourTurn = false;
+        this.clearUiTimers();
+      }
+    }
+
     jumpToBar(barIdx) {
+      this.clearUiTimers();
       this.currentBar = Math.max(0, Math.min(11, barIdx));
       this.currentBeat = 0;
       if (this.onUpdate) {
-        this.onUpdate({ bar: this.currentBar, beat: 0, activeNoteIdx: -1, inCountIn: false });
+        this.onUpdate({ bar: this.currentBar, beat: 0, activeNoteIdx: -1, inCountIn: false, echoYourTurn: this.echoMode && this.echoYourTurn });
       }
     }
 
@@ -6759,6 +6831,7 @@ window.ATLAS_META = {
       this.isPlaying = true;
       this.currentBar = fromBar !== undefined ? fromBar : (this.loopMode === 'moment' ? this.momentBars[0] : 0);
       this.currentBeat = 0;
+      this.echoYourTurn = false;
       this.inCountIn = this.countIn;
       this.countInLeft = this.countIn ? 4 : 0;
       this.nextBeatTime = this.ctx.currentTime + 0.06;
@@ -6767,11 +6840,11 @@ window.ATLAS_META = {
 
     stop() {
       this.isPlaying = false;
+      this.echoYourTurn = false;
       if (this.timerId) { clearInterval(this.timerId); this.timerId = null; }
-      this.uiTimers.forEach(t => clearTimeout(t));
-      this.uiTimers = [];
+      this.clearUiTimers();
       if (this.onUpdate) {
-        this.onUpdate({ bar: this.currentBar, beat: -1, activeNoteIdx: -1, inCountIn: false, stopped: true });
+        this.onUpdate({ bar: this.currentBar, beat: -1, activeNoteIdx: -1, inCountIn: false, echoYourTurn: false, stopped: true });
       }
     }
 
@@ -6799,16 +6872,20 @@ window.ATLAS_META = {
         this.currentBar++;
         const lo = this.loopMode === 'moment' ? this.momentBars[0] : 0;
         const hi = this.loopMode === 'moment' ? this.momentBars[1] : 11;
-        if (this.currentBar > hi) this.currentBar = lo;
+        if (this.currentBar > hi) {
+          this.currentBar = lo;
+          if (this.echoMode) this.echoYourTurn = !this.echoYourTurn;
+        }
       }
     }
 
     scheduleUi(time, payload) {
       const delayMs = Math.max(0, (time - this.ctx.currentTime) * 1000);
       const id = setTimeout(() => {
+        this.uiTimers.delete(id);
         if (this.isPlaying && this.onUpdate) this.onUpdate(payload);
       }, delayMs);
-      this.uiTimers.push(id);
+      this.uiTimers.add(id);
     }
 
     scheduleBeat(t) {
@@ -6817,18 +6894,22 @@ window.ATLAS_META = {
       if (this.inCountIn) {
         const beatNum = 4 - this.countInLeft;
         this.playStickClick(t, beatNum === 0 ? 1.0 : 0.7);
-        this.scheduleUi(t, { bar: this.currentBar, beat: beatNum, activeNoteIdx: -1, inCountIn: true });
+        this.scheduleUi(t, { bar: this.currentBar, beat: beatNum, activeNoteIdx: -1, inCountIn: true, echoYourTurn: false });
         return;
       }
 
       const bar = this.currentBar;
       const beat = this.currentBeat;
+      const isYourTurn = this.echoMode && this.echoYourTurn;
+      const lo = this.loopMode === 'moment' ? this.momentBars[0] : 0;
+      const hi = this.loopMode === 'moment' ? this.momentBars[1] : 11;
+      const nextBarIdx = (bar >= hi) ? lo : (bar + 1);
       const chordSym = this.chords12[bar] || 'A7';
       const chord = parseChord(chordSym);
-      const nextChord = parseChord(this.chords12[(bar + 1) % 12] || chordSym);
+      const nextChord = parseChord(this.chords12[nextBarIdx] || chordSym);
 
       // Update UI beat cursor
-      this.scheduleUi(t, { bar, beat, activeNoteIdx: -1, inCountIn: false });
+      this.scheduleUi(t, { bar, beat, activeNoteIdx: -1, inCountIn: false, echoYourTurn: isYourTurn });
 
       // 1. Drums
       this.scheduleDrums(t, beat, beatSec);
@@ -6839,7 +6920,7 @@ window.ATLAS_META = {
       // 3. Comping Chords
       this.scheduleComp(t, beat, beatSec, chord);
 
-      // 4. Analytical Phrase Lead Synth
+      // 4. Analytical Phrase Lead Synth (automatically muted during "Your Turn" pass in Echo Mode)
       const phraseBarOffset = bar - this.momentBars[0];
       if (phraseBarOffset >= 0 && bar <= this.momentBars[1]) {
         this.phraseNotes.forEach(n => {
@@ -6847,8 +6928,10 @@ window.ATLAS_META = {
             const offsetSec = (n.beat - beat) * beatSec;
             const noteTime = t + offsetSec;
             const durSec = Math.max(0.08, n.dur * beatSec);
-            this.playLeadNote(noteTime, durSec, n);
-            this.scheduleUi(noteTime, { bar, beat, activeNoteIdx: n.idx, inCountIn: false });
+            if (!isYourTurn) {
+              this.playLeadNote(noteTime, durSec, n);
+            }
+            this.scheduleUi(noteTime, { bar, beat, activeNoteIdx: n.idx, inCountIn: false, echoYourTurn: isYourTurn });
           }
         });
       }
@@ -7000,8 +7083,10 @@ window.ATLAS_META = {
         const pattern = [r, r + third, r + fifth, r + sixth];
         this.playBassNote(t, pattern[beat], beatSec * 0.88, beat === 0 ? 0.85 : 0.68);
         if (beat === 3) {
-          // chromatic approach into next bar
-          const approach = nextChord.bassMidi > r ? nextChord.bassMidi - 1 : nextChord.bassMidi + 1;
+          // Smooth approach into next bar's actual chord (avoid b2 clash when chord stays static!)
+          const approach = nextChord.bassMidi === r
+            ? (r + 10) // b7 blues turnaround pickup into static chord
+            : (nextChord.bassMidi > r ? nextChord.bassMidi - 1 : nextChord.bassMidi + 1);
           this.playBassNote(t + (beatSec * 2) / 3, approach, beatSec * 0.35, 0.58);
         }
       } else if (this.feel === 'Straight 8ths') {
@@ -7018,7 +7103,9 @@ window.ATLAS_META = {
         const walk = [r, r + third, r + fifth, r + sixth];
         this.playBassNote(t, walk[beat], beatSec * 0.72, beat === 0 ? 0.85 : 0.70);
         if (this.feel === 'Shuffle' && (beat === 1 || beat === 3)) {
-          const skip = beat === 1 ? r + fifth : (nextChord.bassMidi - 1);
+          const skip = beat === 1
+            ? (r + fifth)
+            : (nextChord.bassMidi === r ? (r + 10) : (nextChord.bassMidi - 1));
           this.playBassNote(t + beatSec * (2 / 3), skip, beatSec * 0.30, 0.55);
         }
       }
@@ -7145,17 +7232,21 @@ window.ATLAS_META = {
       lp.frequency.exponentialRampToValueAtTime(1650, t + Math.min(durSec, 0.45));
 
       const amp = 0.25 * volScale;
+      const attackEnd = t + Math.min(0.012, durSec * 0.2);
+      const decayEnd = Math.max(attackEnd + 0.005, t + Math.min(0.12, durSec * 0.45));
+      const releaseStart = Math.max(decayEnd + 0.005, t + Math.max(0.05, durSec - 0.05));
+      const releaseEnd = Math.max(releaseStart + 0.02, t + durSec + 0.04);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(amp, t + 0.012); // crisp pick transient
-      g.gain.exponentialRampToValueAtTime(amp * 0.62, t + Math.min(0.12, durSec * 0.4));
-      g.gain.setValueAtTime(amp * 0.56, t + Math.max(0.05, durSec - 0.06));
-      g.gain.exponentialRampToValueAtTime(0.0008, t + durSec + 0.04);
+      g.gain.linearRampToValueAtTime(amp, attackEnd);
+      g.gain.exponentialRampToValueAtTime(amp * 0.62, decayEnd);
+      g.gain.linearRampToValueAtTime(amp * 0.56, releaseStart);
+      g.gain.exponentialRampToValueAtTime(0.0008, releaseEnd);
 
       osc1.connect(shaper); osc2.connect(shaper);
       shaper.connect(bp); bp.connect(lp); lp.connect(g); g.connect(this.buses.lead);
 
       osc1.start(t); osc2.start(t);
-      osc1.stop(t + durSec + 0.06); osc2.stop(t + durSec + 0.06);
+      osc1.stop(releaseEnd + 0.02); osc2.stop(releaseEnd + 0.02);
     }
 
     playLeadNote(t, durSec, n) {
@@ -7226,6 +7317,8 @@ window.ATLAS_META = {
     loopMode: 'moment',          // 'moment' | 'full12'
     tempoPct: 100,
     countIn: false,
+    echoMode: false,             // Call-and-Response Echo: Pass 1 Listen -> Pass 2 Your Turn (phrase muted)
+    echoYourTurn: false,
 
     // Strictly Mutually Exclusive Analytical Lens (Single-Select per Example)
     activeLens: 'chordTones',    // 'chordTones' | 'guideTones' | 'tensionHeatmap' | 'hybridSplit' | 'rhythmSpace' | 'earQuiz'
@@ -7261,14 +7354,18 @@ window.ATLAS_META = {
     weeksDone: {}
   };
 
+  function isPlainObj(v) {
+    return !!v && typeof v === 'object' && !Array.isArray(v);
+  }
+
   function loadProgress() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('mbta_progress_v1');
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          state.practiced = parsed.practiced || {};
-          state.weeksDone = parsed.weeksDone || {};
+        if (isPlainObj(parsed)) {
+          state.practiced = isPlainObj(parsed.practiced) ? parsed.practiced : {};
+          state.weeksDone = isPlainObj(parsed.weeksDone) ? parsed.weeksDone : {};
         }
       }
     } catch (e) { /* offline fallback */ }
@@ -7331,7 +7428,14 @@ window.ATLAS_META = {
       const app = META.tensionLab.approaches[state.labApproachId] || META.tensionLab.approaches.hybridMix;
       const activeKey = state.lockToA ? 'A' : state.activeKey;
       const chords12 = T.transposeProgression(variant.chordsA, 'A', activeKey);
-      const transposed = T.transposePhrase(app.notes, activeKey);
+      // Dynamically derive exact 3rd & b7 Guide-Tone Skeleton for ANY selected harmonic variant!
+      let transposed;
+      if (state.labApproachId === 'guideTones') {
+        const dynamicGuide = T.analyzeLensData([], chords12, 0, activeKey, state.labFeel).guideSkeletonNotes;
+        transposed = { shift: 0, notes: dynamicGuide, minFret: 3, maxFret: 14 };
+      } else {
+        transposed = T.transposePhrase(app.notes, activeKey);
+      }
       const bpmMap = { '12/8 Slow Blues': 62, 'Shuffle': 96, 'Straight 8ths': 122 };
       return {
         artistName: 'Tension Lab',
@@ -7387,6 +7491,7 @@ window.ATLAS_META = {
     const sess = getActiveSessionData();
     engine.tempoPct = state.tempoPct;
     engine.countIn = state.countIn;
+    engine.setEchoMode(state.echoMode);
     engine.loadSession({
       chords12: sess.chords12,
       momentBars: sess.momentBars,
@@ -7485,6 +7590,10 @@ window.ATLAS_META = {
       btnLoop.classList.toggle('active', state.loopMode === 'moment');
     }
 
+    const btnEcho = document.getElementById('btnEchoMode');
+    btnEcho.textContent = state.echoMode ? 'Echo: On (Listen → You)' : 'Echo: Off';
+    btnEcho.classList.toggle('active', state.echoMode);
+
     const btnCountIn = document.getElementById('btnCountIn');
     btnCountIn.textContent = state.countIn ? 'Count-In: On (1 Bar)' : 'Count-In: Off';
     btnCountIn.classList.toggle('active', state.countIn);
@@ -7509,7 +7618,15 @@ window.ATLAS_META = {
     const status = document.getElementById('deckStatus');
     if (!engine.isPlaying) {
       status.className = 'deck-status idle';
-      status.textContent = 'Ready — Press Play or Space';
+      status.textContent = state.echoMode ? 'Echo Ready (Pass 1 Listen → Pass 2 You)' : 'Ready — Press Play or Space';
+    } else if (state.echoMode) {
+      if (state.echoYourTurn) {
+        status.className = 'deck-status echo-yourturn';
+        status.textContent = 'YOUR TURN — Play It Back! · Bar ' + (state.currentBar + 1) + ' (' + sess.chords12[state.currentBar] + ')';
+      } else {
+        status.className = 'deck-status echo-listen';
+        status.textContent = 'LISTEN (Guide Phrase) · Bar ' + (state.currentBar + 1) + ' (' + sess.chords12[state.currentBar] + ')';
+      }
     } else {
       const inMoment = state.currentBar >= sess.momentBars[0] && state.currentBar <= sess.momentBars[1];
       status.className = 'deck-status';
@@ -7824,11 +7941,11 @@ window.ATLAS_META = {
       <!-- Active Mutually Exclusive Lens Panel -->
       ${renderActiveLensPanel(ex, sess)}
 
-      <!-- Dynamic ASCII TAB (Hidden while Ear-Quiz Blind Mode is unrevealed) -->
+      <!-- Dynamic ASCII TAB & 5-Min Practice Drill (Hidden while Ear-Quiz Blind Mode is unrevealed) -->
       ${hideSpoilers ? `
         <div class="spoiler-hidden">
-          <b>ASCII TAB &amp; Interval Readout Hidden (Ear-Quiz Blind Mode)</b><br>
-          Use your ear first, then click <b>Check &amp; Reveal Answer</b> above to display the full transposed TAB.
+          <b>ASCII TAB, Interval Readout &amp; Practice Drill Hidden (Ear-Quiz Blind Mode)</b><br>
+          Use your ear first, then click <b>Check &amp; Reveal Answer</b> above to display the full transposed TAB and practice guide.
         </div>
       ` : `
         <div class="tab-readout-box">
@@ -7838,17 +7955,17 @@ window.ATLAS_META = {
           </div>
           <pre class="tab-pre">${escapeHtml(asciiTab)}</pre>
         </div>
-      `}
 
-      <div class="drill-box">
-        <h3>5-Minute Guitar Practice Drill</h3>
-        <div class="drill-grid">
-          <div><b>Goal</b>${escapeHtml(ex.practiceDrill.goal)}</div>
-          <div><b>Step-by-Step Routine</b>${escapeHtml(ex.practiceDrill.steps)}</div>
-          <div><b>What to Listen For</b>${escapeHtml(ex.practiceDrill.listenFor)}</div>
-          <div><b>Common Mistake to Avoid</b>${escapeHtml(ex.practiceDrill.avoid)}</div>
+        <div class="drill-box">
+          <h3>5-Minute Guitar Practice Drill</h3>
+          <div class="drill-grid">
+            <div><b>Goal</b>${escapeHtml(ex.practiceDrill.goal)}</div>
+            <div><b>Step-by-Step Routine</b>${escapeHtml(ex.practiceDrill.steps)}</div>
+            <div><b>What to Listen For</b>${escapeHtml(ex.practiceDrill.listenFor)}</div>
+            <div><b>Common Mistake to Avoid</b>${escapeHtml(ex.practiceDrill.avoid)}</div>
+          </div>
         </div>
-      </div>
+      `}
     `;
 
     const container = document.getElementById('deepCardView');
@@ -8196,6 +8313,13 @@ window.ATLAS_META = {
       syncEngineAndDeck(false);
     });
 
+    document.getElementById('btnEchoMode').addEventListener('click', () => {
+      state.echoMode = !state.echoMode;
+      engine.setEchoMode(state.echoMode);
+      if (!state.echoMode) state.echoYourTurn = false;
+      renderStudioDeck(getActiveSessionData());
+    });
+
     document.getElementById('btnCountIn').addEventListener('click', () => {
       state.countIn = !state.countIn;
       engine.countIn = state.countIn;
@@ -8246,6 +8370,12 @@ window.ATLAS_META = {
       if (!cell) return;
       const barIdx = parseInt(cell.dataset.bar, 10);
       if (isNaN(barIdx)) return;
+      const curSess = getActiveSessionData();
+      if (state.activeTab !== 'lab' && state.loopMode === 'moment' &&
+          (barIdx < curSess.momentBars[0] || barIdx > curSess.momentBars[1])) {
+        state.loopMode = 'full12';
+        engine.loopMode = 'full12';
+      }
       state.currentBar = barIdx;
       state.currentBeat = 0;
       engine.jumpToBar(barIdx);
@@ -8339,6 +8469,7 @@ window.ATLAS_META = {
       state.currentBar = payload.bar;
       state.currentBeat = payload.beat;
       state.activeNoteIdx = payload.activeNoteIdx;
+      state.echoYourTurn = !!payload.echoYourTurn;
       const sess = getActiveSessionData();
       renderStudioDeck(sess);
       if (state.activeTab === 'lab' && Math.floor(prevBar / 4) !== Math.floor(state.currentBar / 4)) {

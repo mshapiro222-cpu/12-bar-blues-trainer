@@ -176,6 +176,17 @@ html, body {
   color: var(--text-dim);
   border-color: var(--border);
 }
+.deck-status.echo-listen {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.45);
+}
+.deck-status.echo-yourturn {
+  background: rgba(16, 185, 129, 0.24);
+  color: #6ee7b7;
+  border-color: #10b981;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+}
 
 /* Transport Controls Row */
 .transport-row {

@@ -38,6 +38,8 @@
     loopMode: 'moment',          // 'moment' | 'full12'
     tempoPct: 100,
     countIn: false,
+    echoMode: false,             // Call-and-Response Echo: Pass 1 Listen -> Pass 2 Your Turn (phrase muted)
+    echoYourTurn: false,
 
     // Strictly Mutually Exclusive Analytical Lens (Single-Select per Example)
     activeLens: 'chordTones',    // 'chordTones' | 'guideTones' | 'tensionHeatmap' | 'hybridSplit' | 'rhythmSpace' | 'earQuiz'
@@ -73,14 +75,18 @@
     weeksDone: {}
   };
 
+  function isPlainObj(v) {
+    return !!v && typeof v === 'object' && !Array.isArray(v);
+  }
+
   function loadProgress() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('mbta_progress_v1');
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          state.practiced = parsed.practiced || {};
-          state.weeksDone = parsed.weeksDone || {};
+        if (isPlainObj(parsed)) {
+          state.practiced = isPlainObj(parsed.practiced) ? parsed.practiced : {};
+          state.weeksDone = isPlainObj(parsed.weeksDone) ? parsed.weeksDone : {};
         }
       }
     } catch (e) { /* offline fallback */ }
@@ -143,7 +149,14 @@
       const app = META.tensionLab.approaches[state.labApproachId] || META.tensionLab.approaches.hybridMix;
       const activeKey = state.lockToA ? 'A' : state.activeKey;
       const chords12 = T.transposeProgression(variant.chordsA, 'A', activeKey);
-      const transposed = T.transposePhrase(app.notes, activeKey);
+      // Dynamically derive exact 3rd & b7 Guide-Tone Skeleton for ANY selected harmonic variant!
+      let transposed;
+      if (state.labApproachId === 'guideTones') {
+        const dynamicGuide = T.analyzeLensData([], chords12, 0, activeKey, state.labFeel).guideSkeletonNotes;
+        transposed = { shift: 0, notes: dynamicGuide, minFret: 3, maxFret: 14 };
+      } else {
+        transposed = T.transposePhrase(app.notes, activeKey);
+      }
       const bpmMap = { '12/8 Slow Blues': 62, 'Shuffle': 96, 'Straight 8ths': 122 };
       return {
         artistName: 'Tension Lab',
@@ -199,6 +212,7 @@
     const sess = getActiveSessionData();
     engine.tempoPct = state.tempoPct;
     engine.countIn = state.countIn;
+    engine.setEchoMode(state.echoMode);
     engine.loadSession({
       chords12: sess.chords12,
       momentBars: sess.momentBars,
@@ -297,6 +311,10 @@
       btnLoop.classList.toggle('active', state.loopMode === 'moment');
     }
 
+    const btnEcho = document.getElementById('btnEchoMode');
+    btnEcho.textContent = state.echoMode ? 'Echo: On (Listen → You)' : 'Echo: Off';
+    btnEcho.classList.toggle('active', state.echoMode);
+
     const btnCountIn = document.getElementById('btnCountIn');
     btnCountIn.textContent = state.countIn ? 'Count-In: On (1 Bar)' : 'Count-In: Off';
     btnCountIn.classList.toggle('active', state.countIn);
@@ -321,7 +339,15 @@
     const status = document.getElementById('deckStatus');
     if (!engine.isPlaying) {
       status.className = 'deck-status idle';
-      status.textContent = 'Ready — Press Play or Space';
+      status.textContent = state.echoMode ? 'Echo Ready (Pass 1 Listen → Pass 2 You)' : 'Ready — Press Play or Space';
+    } else if (state.echoMode) {
+      if (state.echoYourTurn) {
+        status.className = 'deck-status echo-yourturn';
+        status.textContent = 'YOUR TURN — Play It Back! · Bar ' + (state.currentBar + 1) + ' (' + sess.chords12[state.currentBar] + ')';
+      } else {
+        status.className = 'deck-status echo-listen';
+        status.textContent = 'LISTEN (Guide Phrase) · Bar ' + (state.currentBar + 1) + ' (' + sess.chords12[state.currentBar] + ')';
+      }
     } else {
       const inMoment = state.currentBar >= sess.momentBars[0] && state.currentBar <= sess.momentBars[1];
       status.className = 'deck-status';
@@ -636,11 +662,11 @@
       <!-- Active Mutually Exclusive Lens Panel -->
       ${renderActiveLensPanel(ex, sess)}
 
-      <!-- Dynamic ASCII TAB (Hidden while Ear-Quiz Blind Mode is unrevealed) -->
+      <!-- Dynamic ASCII TAB & 5-Min Practice Drill (Hidden while Ear-Quiz Blind Mode is unrevealed) -->
       ${hideSpoilers ? `
         <div class="spoiler-hidden">
-          <b>ASCII TAB &amp; Interval Readout Hidden (Ear-Quiz Blind Mode)</b><br>
-          Use your ear first, then click <b>Check &amp; Reveal Answer</b> above to display the full transposed TAB.
+          <b>ASCII TAB, Interval Readout &amp; Practice Drill Hidden (Ear-Quiz Blind Mode)</b><br>
+          Use your ear first, then click <b>Check &amp; Reveal Answer</b> above to display the full transposed TAB and practice guide.
         </div>
       ` : `
         <div class="tab-readout-box">
@@ -650,17 +676,17 @@
           </div>
           <pre class="tab-pre">${escapeHtml(asciiTab)}</pre>
         </div>
-      `}
 
-      <div class="drill-box">
-        <h3>5-Minute Guitar Practice Drill</h3>
-        <div class="drill-grid">
-          <div><b>Goal</b>${escapeHtml(ex.practiceDrill.goal)}</div>
-          <div><b>Step-by-Step Routine</b>${escapeHtml(ex.practiceDrill.steps)}</div>
-          <div><b>What to Listen For</b>${escapeHtml(ex.practiceDrill.listenFor)}</div>
-          <div><b>Common Mistake to Avoid</b>${escapeHtml(ex.practiceDrill.avoid)}</div>
+        <div class="drill-box">
+          <h3>5-Minute Guitar Practice Drill</h3>
+          <div class="drill-grid">
+            <div><b>Goal</b>${escapeHtml(ex.practiceDrill.goal)}</div>
+            <div><b>Step-by-Step Routine</b>${escapeHtml(ex.practiceDrill.steps)}</div>
+            <div><b>What to Listen For</b>${escapeHtml(ex.practiceDrill.listenFor)}</div>
+            <div><b>Common Mistake to Avoid</b>${escapeHtml(ex.practiceDrill.avoid)}</div>
+          </div>
         </div>
-      </div>
+      `}
     `;
 
     const container = document.getElementById('deepCardView');
@@ -1008,6 +1034,13 @@
       syncEngineAndDeck(false);
     });
 
+    document.getElementById('btnEchoMode').addEventListener('click', () => {
+      state.echoMode = !state.echoMode;
+      engine.setEchoMode(state.echoMode);
+      if (!state.echoMode) state.echoYourTurn = false;
+      renderStudioDeck(getActiveSessionData());
+    });
+
     document.getElementById('btnCountIn').addEventListener('click', () => {
       state.countIn = !state.countIn;
       engine.countIn = state.countIn;
@@ -1058,6 +1091,12 @@
       if (!cell) return;
       const barIdx = parseInt(cell.dataset.bar, 10);
       if (isNaN(barIdx)) return;
+      const curSess = getActiveSessionData();
+      if (state.activeTab !== 'lab' && state.loopMode === 'moment' &&
+          (barIdx < curSess.momentBars[0] || barIdx > curSess.momentBars[1])) {
+        state.loopMode = 'full12';
+        engine.loopMode = 'full12';
+      }
       state.currentBar = barIdx;
       state.currentBeat = 0;
       engine.jumpToBar(barIdx);
@@ -1151,6 +1190,7 @@
       state.currentBar = payload.bar;
       state.currentBeat = payload.beat;
       state.activeNoteIdx = payload.activeNoteIdx;
+      state.echoYourTurn = !!payload.echoYourTurn;
       const sess = getActiveSessionData();
       renderStudioDeck(sess);
       if (state.activeTab === 'lab' && Math.floor(prevBar / 4) !== Math.floor(state.currentBar / 4)) {

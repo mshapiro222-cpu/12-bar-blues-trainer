@@ -39,7 +39,12 @@
   function parseChord(symbol) {
     const s = String(symbol || 'A7').trim();
     const m = /^([A-G][#b]?)(.*)$/.exec(s);
-    if (!m) return { symbol: s, rootName: 'A', rootPc: 9, quality: '7', intervals: [0, 4, 7, 10] };
+    if (!m) {
+      return {
+        symbol: s, rootName: 'A', rootPc: 9, quality: '7',
+        intervals: [0, 4, 7, 10], bassMidi: 45, voicingMidi: [57, 61, 64, 67]
+      };
+    }
     const rootName = m[1];
     const quality = m[2] || '7';
     const rootPc = NOTE_TO_PC[rootName] !== undefined ? NOTE_TO_PC[rootName] : 9;
@@ -298,11 +303,30 @@
     ].join('\n');
   }
 
+  // Largest-remainder percentage rounding guaranteeing exact sum === 100
+  function roundTo100(counts) {
+    const total = counts.reduce((a, b) => a + b, 0);
+    if (total <= 0) return counts.map(() => 0);
+    const exact = counts.map(c => (c / total) * 100);
+    const floors = exact.map(Math.floor);
+    let rem = 100 - floors.reduce((a, b) => a + b, 0);
+    const order = exact
+      .map((v, i) => ({ i, frac: v - floors[i] }))
+      .sort((a, b) => b.frac - a.frac);
+    for (let k = 0; k < rem; k++) floors[order[k % order.length].i]++;
+    return floors;
+  }
+
   // Classify a pitch class for Tension Heatmap & Major/Minor Hybrid Split lenses
   function classifyTension(pc, chord, keyPc, bendSemitones) {
     const relC = (pc - chord.rootPc + 12) % 12;
-    const isMinorChord = chord.quality === 'm7' || chord.quality === 'dim7';
     if (bendSemitones && bendSemitones >= 1) return { bucket: 'tension', score: 3, label: 'Bend Peak' };
+    if (chord.quality === 'dim7' || chord.quality === '°7') {
+      if (relC === 0) return { bucket: 'rest', score: 1, label: 'R' };
+      if (relC === 3 || relC === 6 || relC === 9) return { bucket: 'color', score: 2, label: relC === 9 ? 'bb7' : INTERVAL_LABELS[relC] };
+      return { bucket: 'tension', score: 3, label: INTERVAL_LABELS[relC] };
+    }
+    const isMinorChord = chord.quality === 'm7';
     if (relC === 0 || relC === 7) return { bucket: 'rest', score: 1, label: relC === 0 ? 'R' : '5' };
     if (relC === 9 && !isMinorChord) return { bucket: 'rest', score: 1, label: '6/13' };
     if ((relC === 4 && !isMinorChord) || (relC === 3 && isMinorChord) || relC === 10 || relC === 2 || relC === 5) {
@@ -374,9 +398,14 @@
         role: (sevIv === 9 ? 'bb7' : 'b7') + ' (' + ch.symbol + ')'
       });
 
-      // Check which phrase notes in this bar hit a 3rd or b7
+      // Check which phrase notes in this bar hit a 3rd or b7 (including double-stop upper voice!)
       const barNotes = transposedNotes.filter(n => n.bar === b);
-      const hits = barNotes.filter(n => n.pc === thirdPc || n.pc === sevPc || (n.bend >= 1 && ((n.pc + Math.round(n.bend)) % 12) === thirdPc));
+      const hits = barNotes.filter(n => {
+        const dsPc = n.doubleStop ? (n.doubleStop.midi % 12) : -1;
+        return n.pc === thirdPc || n.pc === sevPc ||
+          dsPc === thirdPc || dsPc === sevPc ||
+          (n.bend >= 1 && ((n.pc + Math.round(n.bend)) % 12) === thirdPc);
+      });
 
       guideBars.push({
         barNum: startBarIndex + b + 1,
@@ -411,15 +440,15 @@
         role: n.role
       };
     });
-    const totalN = Math.max(1, transposedNotes.length);
+    const [restPct, colorPct, tensionPct] = roundTo100([cntRest, cntColor, cntTension]);
     const tensionStats = {
-      restPct: Math.round((cntRest / totalN) * 100),
-      colorPct: Math.round((cntColor / totalN) * 100),
-      tensionPct: Math.max(0, 100 - Math.round((cntRest / totalN) * 100) - Math.round((cntColor / totalN) * 100)),
+      restPct,
+      colorPct,
+      tensionPct,
       points: tensionPoints
     };
 
-    // 3. Major vs. Minor Hybrid Split Analysis
+    // 3. Major vs. Minor Hybrid Split Analysis (includes double-stop upper voice!)
     let cntMaj = 0, cntMin = 0, cntShared = 0;
     const pivots = [];
     let prevFam = null;
@@ -428,6 +457,13 @@
       if (fam === 'major') cntMaj++;
       else if (fam === 'minor') cntMin++;
       else cntShared++;
+
+      if (n.doubleStop) {
+        const dsFam = classifyHybrid(n.doubleStop.midi % 12, keyPc);
+        if (dsFam === 'major') cntMaj++;
+        else if (dsFam === 'minor') cntMin++;
+        else cntShared++;
+      }
 
       // Check bend crossing Minor -> Major (e.g. b3 bent +1 to 3!)
       if (n.bend >= 1) {
@@ -442,10 +478,11 @@
       }
       if (fam !== 'shared') prevFam = fam;
     });
+    const [majorPct, minorPct, sharedPct] = roundTo100([cntMaj, cntMin, cntShared]);
     const hybridStats = {
-      majorPct: Math.round((cntMaj / totalN) * 100),
-      minorPct: Math.round((cntMin / totalN) * 100),
-      sharedPct: Math.max(0, 100 - Math.round((cntMaj / totalN) * 100) - Math.round((cntMin / totalN) * 100)),
+      majorPct,
+      minorPct,
+      sharedPct,
       pivots: pivots.slice(0, 5)
     };
 
@@ -477,6 +514,7 @@
         notes: bNotes
       });
     }
+    const totalN = Math.max(1, transposedNotes.length);
     const activePct = Math.min(100, Math.round((coveredBeats / Math.max(1, totalBeats)) * 100));
     const rhythmStats = {
       isStraight,
@@ -490,17 +528,23 @@
       bars: barTimeline
     };
 
-    // 5. Ear-Quiz Ground Truth Detection
+    // 5. Ear-Quiz Ground Truth Detection (includes double-stop upper voices!)
     const earTruth = new Set();
-    transposedNotes.forEach(n => {
-      const rel = (n.pc - keyPc + 12) % 12;
+    const checkPitchTruth = (pc, bend, role) => {
+      const rel = (pc - keyPc + 12) % 12;
       if (rel === 0) earTruth.add('Root Resolution (R)');
-      if ((rel === 3 && n.bend > 0 && n.bend <= 1.2) || (n.role && n.role.indexOf('b3→3') !== -1) || rel === 4) earTruth.add('Major 3rd / b3→3');
+      if ((rel === 3 && bend > 0 && bend <= 1.2) || (role && role.indexOf('b3→3') !== -1) || rel === 4) earTruth.add('Major 3rd / b3→3');
       if (rel === 9) earTruth.add('Major 6th / 13th');
       if (rel === 10) earTruth.add('Flat 7th (b7)');
       if (rel === 2) earTruth.add('9th Extension');
-      if (rel === 6 || (n.bend >= 3 && rel === 3)) earTruth.add('Blue Note (b5)');
-      if (n.doubleStop) earTruth.add('Double-Stop');
+      if (rel === 6 || (bend >= 3 && rel === 3)) earTruth.add('Blue Note (b5)');
+    };
+    transposedNotes.forEach(n => {
+      checkPitchTruth(n.pc, n.bend, n.role);
+      if (n.doubleStop) {
+        earTruth.add('Double-Stop');
+        checkPitchTruth(n.doubleStop.midi % 12, 0, '');
+      }
       if (n.bend >= 2) earTruth.add('Whole / 1.5-Step Bend');
     });
 
@@ -777,7 +821,7 @@
       earQuiz: hideSpoilers ? 'Lens 6: Ear-Quiz Blind Mode (Spoilers Hidden)' : 'Lens 6: Ear-Quiz Revealed'
     };
 
-    svg += `<text x="${leftPad}" y="15" font-size="11" font-weight="700" fill="#cbd5e1">Active Chord: <tspan fill="#fbbf24">${hideSpoilers ? '???' : currentChord}</tspan>  ·  Key: <tspan fill="#38bdf8">${activeKey} Major Blues</tspan>  ·  <tspan fill="#a5b4fc">${lensNames[lens] || lensNames.chordTones}</tspan></text>`;
+    svg += `<text x="${leftPad}" y="15" font-size="11" font-weight="700" fill="#cbd5e1">Active Chord: <tspan fill="#fbbf24">${currentChord}</tspan>  ·  Key: <tspan fill="#38bdf8">${activeKey} Major Blues</tspan>  ·  <tspan fill="#a5b4fc">${lensNames[lens] || lensNames.chordTones}</tspan></text>`;
     svg += `</svg>`;
     return svg;
   }
@@ -812,6 +856,8 @@
       this.baseBpm = 90;
       this.tempoPct = 100;
       this.countIn = false;
+      this.echoMode = false;    // Call-and-Response: Pass 1 Listen (phrase on) -> Pass 2 Your Turn (phrase muted)
+      this.echoYourTurn = false;
       this.phraseNotes = [];    // already transposed
 
       this.currentBar = 0;      // 0..11
@@ -819,7 +865,7 @@
       this.inCountIn = false;
       this.countInLeft = 0;
       this.nextBeatTime = 0;
-      this.uiTimers = [];
+      this.uiTimers = new Set();
       this.onUpdate = null;
     }
 
@@ -926,11 +972,25 @@
       }
     }
 
+    clearUiTimers() {
+      this.uiTimers.forEach(t => clearTimeout(t));
+      this.uiTimers.clear();
+    }
+
+    setEchoMode(enabled) {
+      this.echoMode = !!enabled;
+      if (!this.echoMode) {
+        this.echoYourTurn = false;
+        this.clearUiTimers();
+      }
+    }
+
     jumpToBar(barIdx) {
+      this.clearUiTimers();
       this.currentBar = Math.max(0, Math.min(11, barIdx));
       this.currentBeat = 0;
       if (this.onUpdate) {
-        this.onUpdate({ bar: this.currentBar, beat: 0, activeNoteIdx: -1, inCountIn: false });
+        this.onUpdate({ bar: this.currentBar, beat: 0, activeNoteIdx: -1, inCountIn: false, echoYourTurn: this.echoMode && this.echoYourTurn });
       }
     }
 
@@ -940,6 +1000,7 @@
       this.isPlaying = true;
       this.currentBar = fromBar !== undefined ? fromBar : (this.loopMode === 'moment' ? this.momentBars[0] : 0);
       this.currentBeat = 0;
+      this.echoYourTurn = false;
       this.inCountIn = this.countIn;
       this.countInLeft = this.countIn ? 4 : 0;
       this.nextBeatTime = this.ctx.currentTime + 0.06;
@@ -948,11 +1009,11 @@
 
     stop() {
       this.isPlaying = false;
+      this.echoYourTurn = false;
       if (this.timerId) { clearInterval(this.timerId); this.timerId = null; }
-      this.uiTimers.forEach(t => clearTimeout(t));
-      this.uiTimers = [];
+      this.clearUiTimers();
       if (this.onUpdate) {
-        this.onUpdate({ bar: this.currentBar, beat: -1, activeNoteIdx: -1, inCountIn: false, stopped: true });
+        this.onUpdate({ bar: this.currentBar, beat: -1, activeNoteIdx: -1, inCountIn: false, echoYourTurn: false, stopped: true });
       }
     }
 
@@ -980,16 +1041,20 @@
         this.currentBar++;
         const lo = this.loopMode === 'moment' ? this.momentBars[0] : 0;
         const hi = this.loopMode === 'moment' ? this.momentBars[1] : 11;
-        if (this.currentBar > hi) this.currentBar = lo;
+        if (this.currentBar > hi) {
+          this.currentBar = lo;
+          if (this.echoMode) this.echoYourTurn = !this.echoYourTurn;
+        }
       }
     }
 
     scheduleUi(time, payload) {
       const delayMs = Math.max(0, (time - this.ctx.currentTime) * 1000);
       const id = setTimeout(() => {
+        this.uiTimers.delete(id);
         if (this.isPlaying && this.onUpdate) this.onUpdate(payload);
       }, delayMs);
-      this.uiTimers.push(id);
+      this.uiTimers.add(id);
     }
 
     scheduleBeat(t) {
@@ -998,18 +1063,22 @@
       if (this.inCountIn) {
         const beatNum = 4 - this.countInLeft;
         this.playStickClick(t, beatNum === 0 ? 1.0 : 0.7);
-        this.scheduleUi(t, { bar: this.currentBar, beat: beatNum, activeNoteIdx: -1, inCountIn: true });
+        this.scheduleUi(t, { bar: this.currentBar, beat: beatNum, activeNoteIdx: -1, inCountIn: true, echoYourTurn: false });
         return;
       }
 
       const bar = this.currentBar;
       const beat = this.currentBeat;
+      const isYourTurn = this.echoMode && this.echoYourTurn;
+      const lo = this.loopMode === 'moment' ? this.momentBars[0] : 0;
+      const hi = this.loopMode === 'moment' ? this.momentBars[1] : 11;
+      const nextBarIdx = (bar >= hi) ? lo : (bar + 1);
       const chordSym = this.chords12[bar] || 'A7';
       const chord = parseChord(chordSym);
-      const nextChord = parseChord(this.chords12[(bar + 1) % 12] || chordSym);
+      const nextChord = parseChord(this.chords12[nextBarIdx] || chordSym);
 
       // Update UI beat cursor
-      this.scheduleUi(t, { bar, beat, activeNoteIdx: -1, inCountIn: false });
+      this.scheduleUi(t, { bar, beat, activeNoteIdx: -1, inCountIn: false, echoYourTurn: isYourTurn });
 
       // 1. Drums
       this.scheduleDrums(t, beat, beatSec);
@@ -1020,7 +1089,7 @@
       // 3. Comping Chords
       this.scheduleComp(t, beat, beatSec, chord);
 
-      // 4. Analytical Phrase Lead Synth
+      // 4. Analytical Phrase Lead Synth (automatically muted during "Your Turn" pass in Echo Mode)
       const phraseBarOffset = bar - this.momentBars[0];
       if (phraseBarOffset >= 0 && bar <= this.momentBars[1]) {
         this.phraseNotes.forEach(n => {
@@ -1028,8 +1097,10 @@
             const offsetSec = (n.beat - beat) * beatSec;
             const noteTime = t + offsetSec;
             const durSec = Math.max(0.08, n.dur * beatSec);
-            this.playLeadNote(noteTime, durSec, n);
-            this.scheduleUi(noteTime, { bar, beat, activeNoteIdx: n.idx, inCountIn: false });
+            if (!isYourTurn) {
+              this.playLeadNote(noteTime, durSec, n);
+            }
+            this.scheduleUi(noteTime, { bar, beat, activeNoteIdx: n.idx, inCountIn: false, echoYourTurn: isYourTurn });
           }
         });
       }
@@ -1181,8 +1252,10 @@
         const pattern = [r, r + third, r + fifth, r + sixth];
         this.playBassNote(t, pattern[beat], beatSec * 0.88, beat === 0 ? 0.85 : 0.68);
         if (beat === 3) {
-          // chromatic approach into next bar
-          const approach = nextChord.bassMidi > r ? nextChord.bassMidi - 1 : nextChord.bassMidi + 1;
+          // Smooth approach into next bar's actual chord (avoid b2 clash when chord stays static!)
+          const approach = nextChord.bassMidi === r
+            ? (r + 10) // b7 blues turnaround pickup into static chord
+            : (nextChord.bassMidi > r ? nextChord.bassMidi - 1 : nextChord.bassMidi + 1);
           this.playBassNote(t + (beatSec * 2) / 3, approach, beatSec * 0.35, 0.58);
         }
       } else if (this.feel === 'Straight 8ths') {
@@ -1199,7 +1272,9 @@
         const walk = [r, r + third, r + fifth, r + sixth];
         this.playBassNote(t, walk[beat], beatSec * 0.72, beat === 0 ? 0.85 : 0.70);
         if (this.feel === 'Shuffle' && (beat === 1 || beat === 3)) {
-          const skip = beat === 1 ? r + fifth : (nextChord.bassMidi - 1);
+          const skip = beat === 1
+            ? (r + fifth)
+            : (nextChord.bassMidi === r ? (r + 10) : (nextChord.bassMidi - 1));
           this.playBassNote(t + beatSec * (2 / 3), skip, beatSec * 0.30, 0.55);
         }
       }
@@ -1326,17 +1401,21 @@
       lp.frequency.exponentialRampToValueAtTime(1650, t + Math.min(durSec, 0.45));
 
       const amp = 0.25 * volScale;
+      const attackEnd = t + Math.min(0.012, durSec * 0.2);
+      const decayEnd = Math.max(attackEnd + 0.005, t + Math.min(0.12, durSec * 0.45));
+      const releaseStart = Math.max(decayEnd + 0.005, t + Math.max(0.05, durSec - 0.05));
+      const releaseEnd = Math.max(releaseStart + 0.02, t + durSec + 0.04);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(amp, t + 0.012); // crisp pick transient
-      g.gain.exponentialRampToValueAtTime(amp * 0.62, t + Math.min(0.12, durSec * 0.4));
-      g.gain.setValueAtTime(amp * 0.56, t + Math.max(0.05, durSec - 0.06));
-      g.gain.exponentialRampToValueAtTime(0.0008, t + durSec + 0.04);
+      g.gain.linearRampToValueAtTime(amp, attackEnd);
+      g.gain.exponentialRampToValueAtTime(amp * 0.62, decayEnd);
+      g.gain.linearRampToValueAtTime(amp * 0.56, releaseStart);
+      g.gain.exponentialRampToValueAtTime(0.0008, releaseEnd);
 
       osc1.connect(shaper); osc2.connect(shaper);
       shaper.connect(bp); bp.connect(lp); lp.connect(g); g.connect(this.buses.lead);
 
       osc1.start(t); osc2.start(t);
-      osc1.stop(t + durSec + 0.06); osc2.stop(t + durSec + 0.06);
+      osc1.stop(releaseEnd + 0.02); osc2.stop(releaseEnd + 0.02);
     }
 
     playLeadNote(t, durSec, n) {

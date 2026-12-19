@@ -267,8 +267,8 @@ window.ATLAS_PAGE = [
       { bar: 2, beat: 0.0, dur: 0.5, str: 1, fretA: 8, bend: 0, role: '4 (IV7 / b7)' },
       { bar: 2, beat: 0.5, dur: 0.5, str: 1, fretA: 7, bend: 0, role: '3 (IV7 / 6)' },
       { bar: 2, beat: 1.0, dur: 0.5, str: 1, fretA: 5, bend: 0, role: '9 (IV7 / 5)' },
-      { bar: 2, beat: 2.0, dur: 0.5, str: 2, fretA: 5, bend: 0, role: 'b3' },
-      { bar: 2, beat: 2.5, dur: 0.5, str: 2, fretA: 6, bend: 0, role: '3 (I7)' },
+      { bar: 2, beat: 3.0, dur: 0.5, str: 2, fretA: 5, bend: 0, role: 'b3 (antic.)' },
+      { bar: 2, beat: 3.5, dur: 0.5, str: 2, fretA: 6, bend: 0, role: '3 (→I7)' },
       { bar: 3, beat: 0.0, dur: 1.5, str: 3, fretA: 7, bend: 0, vib: true, role: 'R (I7)' }
     ],
     practiceDrill: {
