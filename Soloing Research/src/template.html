@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Major Blues Tension &amp; Resolution Atlas — Offline Interactive Studio</title>
+<style>
+/*__INLINE_CSS__*/
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <h1>Major Blues <span>Tension &amp; Resolution</span> Atlas</h1>
+      <p class="brand-sub">100% Pure Major / Dominant-7th Blues · 80 Verified Moments (8 Legends: T-Bone · B.B. · Freddie · Albert · Clapton · Hendrix · Page · SRV) · 6 Analytical Lenses</p>
+    </div>
+    <div class="top-stats">
+      <span class="pill-stat">Examples: <b id="statTotal">80</b></span>
+      <span class="pill-stat">Practiced: <b id="statPracticed">0 / 80</b></span>
+      <span class="pill-stat">12-Week Plan: <b id="statWeeks">0 / 12</b></span>
+    </div>
+  </header>
+
+  <!-- Primary Navigation -->
+  <nav class="nav-tabs" role="tablist">
+    <button class="nav-tab active" data-tab="atlas" role="tab" aria-selected="true">1. Atlas &amp; Library (80)</button>
+    <button class="nav-tab" data-tab="ab" role="tab" aria-selected="false">2. A/B Compare (8 Legends)</button>
+    <button class="nav-tab" data-tab="lab" role="tab" aria-selected="false">3. Ear-Training &amp; Tension Lab</button>
+    <button class="nav-tab" data-tab="roadmap" role="tab" aria-selected="false">4. 12-Week Practice Plan</button>
+  </nav>
+
+  <!-- Master Studio Deck (Shared Audio Engine, 12-Bar Strip & Live SVG Fretboard) -->
+  <section id="studioDeck" class="studio-deck" aria-label="Interactive Blues Backing Track and Fretboard Studio">
+    <div class="deck-header">
+      <div class="deck-title-group">
+        <span id="deckArtistBadge" class="artist-badge" style="background:#f59e0b;">B.B. King</span>
+        <span id="deckSongTitle" class="deck-song">Sweet Little Angel</span>
+        <span id="deckModePill" class="deck-meta-pill">Analytical Phrase Model</span>
+        <span id="deckFeelPill" class="deck-meta-pill">12/8 Slow Blues</span>
+      </div>
+      <span id="deckStatus" class="deck-status idle">Ready — Press Play or Space</span>
+    </div>
+
+    <!-- Transport & Transposition -->
+    <div class="transport-row">
+      <button id="btnPlay" class="btn btn-primary" type="button">&#9654; Play</button>
+      <button id="btnLoopMode" class="btn btn-toggle active" type="button" title="Toggle between looping the exact 2–4 bar moment or the full 12-bar chorus">Loop: Moment (Bars 1–4)</button>
+      <button id="btnCountIn" class="btn btn-toggle" type="button" title="Play a 1-bar rimshot count-in before bar 1">Count-In: Off</button>
+
+      <div class="ctrl-group">
+        <label for="selKey">Key:</label>
+        <select id="selKey"></select>
+        <button id="btnLockA" class="btn btn-sm btn-lock" type="button" title="Lock all examples to A Major Blues for instant ear comparison">Lock All to A</button>
+      </div>
+
+      <div class="ctrl-group">
+        <label for="rngTempo">Tempo:</label>
+        <input id="rngTempo" type="range" min="50" max="120" step="5" value="100">
+        <span id="tempoReadout" class="tempo-readout">100% · 60</span>
+      </div>
+    </div>
+
+    <!-- Individual Stem Mixer -->
+    <div class="mixer-row">
+      <div class="mix-ch">
+        <button class="mix-mute" data-stem="chords" type="button">Chords</button>
+        <input type="range" data-stem="chords" min="0" max="100" value="72" aria-label="Chords volume">
+      </div>
+      <div class="mix-ch">
+        <button class="mix-mute" data-stem="bass" type="button">Bass</button>
+        <input type="range" data-stem="bass" min="0" max="100" value="80" aria-label="Bass volume">
+      </div>
+      <div class="mix-ch">
+        <button class="mix-mute" data-stem="drums" type="button">Drums</button>
+        <input type="range" data-stem="drums" min="0" max="100" value="72" aria-label="Drums volume">
+      </div>
+      <div class="mix-ch">
+        <button class="mix-mute" data-stem="lead" type="button">Phrase</button>
+        <input type="range" data-stem="lead" min="0" max="100" value="88" aria-label="Guide Phrase volume">
+      </div>
+    </div>
+
+    <!-- Clickable Bar-by-Bar 12-Bar Chord Strip -->
+    <div id="chordStrip" class="chord-strip" aria-label="12-Bar Chord Progression Strip"></div>
+
+    <!-- Live Synchronized SVG Fretboard -->
+    <div class="fb-panel">
+      <div class="fb-toolbar">
+        <div class="ctrl-group">
+          <label for="selScaleOverlay">Scale Overlay:</label>
+          <select id="selScaleOverlay">
+            <option value="none">Chord Tones + Tension Only</option>
+            <option value="minorPent">Minor Pentatonic</option>
+            <option value="majorPent">Major Pentatonic</option>
+            <option value="mixolydian" selected>Mixolydian</option>
+            <option value="blues">Blues Scale (b5)</option>
+          </select>
+        </div>
+        <div id="fbLegend" class="fb-legend"></div>
+      </div>
+      <div id="fretboardWrap" class="fb-wrap"></div>
+    </div>
+  </section>
+
+  <!-- TAB 1: ATLAS & LIBRARY -->
+  <section id="tab-atlas" class="tab-pane active">
+    <!-- Deep Card View for Selected Moment -->
+    <article id="deepCardView" class="deep-card"></article>
+
+    <!-- Collapsible Artist DNA Comparison Matrix -->
+    <details class="dna-panel">
+      <summary>Artist DNA Comparison Matrix — Tension, Release, Note Density &amp; Major/Minor Coloring</summary>
+      <div id="dnaMatrixWrap" class="dna-table-wrap"></div>
+    </details>
+
+    <!-- Filterable Library -->
+    <div class="filter-bar">
+      <input id="searchInput" type="search" placeholder="Search song, album, concept, or harmonic device (e.g., #iv°7, turnaround, Red House)...">
+      <div id="artistPills" class="artist-pills"></div>
+      <select id="filterTag" aria-label="Filter by Technique Tag"></select>
+      <select id="filterFeel" aria-label="Filter by Feel"></select>
+      <select id="filterKey" aria-label="Filter by Original Key"></select>
+      <button id="btnResetFilters" class="btn btn-sm" type="button">Reset</button>
+    </div>
+
+    <div class="lib-count">
+      <span id="libCountText">Showing 40 of 40 verified major-blues moments</span>
+      <span style="font-size:0.75rem;color:var(--text-muted);">Click any card to load into the Studio Player &amp; Deep Card above</span>
+    </div>
+    <div id="libraryGrid" class="lib-grid"></div>
+  </section>
+
+  <!-- TAB 2: A/B COMPARISON (PLAY OVER SAME BACKING TRACK) -->
+  <section id="tab-ab" class="tab-pane">
+    <div class="deep-card">
+      <div class="deep-card-head">
+        <div>
+          <h2>Play Over Same Backing Track — 8-Artist A/B Comparison</h2>
+          <p class="brand-sub" style="margin:0;">Pick a classic 12-bar major-blues moment, hit Play above, and switch live between all 8 legends over the exact same harmony and groove.</p>
+        </div>
+      </div>
+      <div id="abMomentTabs" class="ab-moment-tabs"></div>
+      <div id="abArtistGrid" class="ab-artist-grid"></div>
+      <div class="tab-readout-box">
+        <div class="tab-readout-head">
+          <span id="abTabTitle">Analytical Phrase Model TAB</span>
+          <span style="color:var(--text-dim);font-weight:600;text-transform:none;">b = bend · ^ = quarter-tone curl · ~ = vibrato</span>
+        </div>
+        <pre id="abTabPre" class="tab-pre"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: EAR-TRAINING & TENSION LAB -->
+  <section id="tab-lab" class="tab-pane">
+    <div class="lab-controls">
+      <div class="ctrl-group" style="flex-direction:column;align-items:flex-start;">
+        <label for="labFeel">Groove Feel:</label>
+        <select id="labFeel" style="width:100%;">
+          <option value="12/8 Slow Blues">12/8 Slow Blues (62 BPM)</option>
+          <option value="Shuffle" selected>Classic Shuffle (96 BPM)</option>
+          <option value="Straight 8ths">Straight 8ths Rock Blues (122 BPM)</option>
+        </select>
+      </div>
+      <div class="ctrl-group" style="flex-direction:column;align-items:flex-start;">
+        <label for="labHarmonic">Harmonic Progression / Turnaround Substitution:</label>
+        <select id="labHarmonic" style="width:100%;"></select>
+      </div>
+      <div class="ctrl-group" style="flex-direction:column;align-items:flex-start;">
+        <label>Active Harmonic Color:</label>
+        <div id="labHarmonicDesc" style="font-size:0.78rem;color:var(--text-dim);"></div>
+      </div>
+    </div>
+
+    <div class="deep-card">
+      <div class="deep-card-head">
+        <div>
+          <h2>Click to Hear &amp; See the Tension-to-Release Contrast Live</h2>
+          <p class="brand-sub" style="margin:0;">Switch between these 4 approaches while the 12-bar major blues loops. Try muting the Chords slider on "Guide-Tone Skeleton" to test your ear!</p>
+        </div>
+      </div>
+      <div id="labApproachGrid" class="lab-approach-grid"></div>
+      <div class="tab-readout-box">
+        <div class="tab-readout-head">
+          <span id="labTabTitle">Tension Lab 12-Bar Analytical Phrase TAB (Bars 1–4 Preview &amp; Full Chorus Active)</span>
+        </div>
+        <pre id="labTabPre" class="tab-pre"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: 12-WEEK PRACTICE PLAN -->
+  <section id="tab-roadmap" class="tab-pane">
+    <div class="deep-card">
+      <div class="deep-card-head">
+        <div>
+          <h2>Structured 12-Week Major Blues Practice Roadmap</h2>
+          <p class="brand-sub" style="margin:0;">Designed for 15–20 minutes/day, 4–5 days/week. Progresses systematically from b3→3 vocal bends &amp; silence → I7→IV7 guide tones → Mixolydian hybrids → secondary dominants &amp; full turnarounds.</p>
+        </div>
+      </div>
+      <div id="roadmapContainer"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+/*__INLINE_JS__*/
+</script>
+</body>
+</html>
